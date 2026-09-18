@@ -11,6 +11,7 @@ import { createRafflesTable } from "./raffles.ts";
 import { createRaidsTable } from "./raids.ts";
 import { createRemindersTable } from "./reminders.ts";
 import { createSettingsTable } from "./settings.ts";
+import { createStarboardTable } from "./starboard.ts";
 import { createTagsTable } from "./tags.ts";
 import type { DB } from "./types.ts";
 
@@ -59,6 +60,7 @@ export function createDatabase(connectionString: string) {
     raids: createRaidsTable(db),
     reminders: createRemindersTable(db),
     settings: createSettingsTable(db),
+    starboard: createStarboardTable(db),
     tags: createTagsTable(db),
   };
 }

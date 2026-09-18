@@ -74,6 +74,16 @@ export const schema = z.object({
   // Jousting (Time-Twitching Tower)
   JOUST_CHANNEL_ID: snowflake.optional(),
 
+  // Starboard
+  STARBOARD_CHANNEL_ID: snowflake.optional(),
+  STARBOARD_THRESHOLD: z.coerce.number().int().default(5),
+  STARBOARD_EXCLUDED_CHANNEL_IDS: z
+    .string()
+    .regex(
+      new RegExp(`${SNOWFLAKE_PATTERN.source}(,${SNOWFLAKE_PATTERN.source})*`),
+    )
+    .optional(),
+
   // Piloted moderator notices
   MODERATOR_NOTICES_CHANNEL_ID: snowflake.optional(),
 });
