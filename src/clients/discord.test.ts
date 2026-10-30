@@ -38,9 +38,6 @@ test("loads every member of the server when starting", async () => {
   void client.destroy();
 });
 
-// Alerting is the last thing a failed handler does, and handlers are fired with
-// `void`, so an alert that throws reaches the unhandledRejection handler in
-// index.ts and takes the whole bot down over a failed error report.
 describe("alerting", () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
