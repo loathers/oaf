@@ -74,6 +74,23 @@ export async function execute(interaction: ChatInputCommandInteraction) {
           : "0",
     });
 
+    const commendations = (
+      [
+        ["⭐", player.goldStars],
+        ["🌙", player.silverMoons],
+        ["🔘", player.bronzeButtons],
+      ] as const
+    )
+      .filter(([, count]) => count > 0)
+      .map(([emoji, count]) => `${emoji} ${count.toLocaleString()}`);
+
+    if (commendations.length > 0) {
+      fields.push({
+        name: "Commendations",
+        value: commendations.join(" • "),
+      });
+    }
+
     if (player.favoriteFood)
       fields.push({ name: "Favorite Food", value: player.favoriteFood });
     if (player.favoriteBooze)
