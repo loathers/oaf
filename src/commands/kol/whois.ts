@@ -127,6 +127,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     });
   }
 
+  if (
+    (player?.goldStars ?? 0) +
+    (player?.silverMoons ?? 0) +
+    (player?.bronzeButtons ?? 0)
+  ) {
+    fields.push({
+      name: "Commendations",
+      value: `${"<a:goldstar:603327398901055555>".repeat(player?.goldStars ?? 0)}${"<a:silvermoon:644770911261818901>".repeat(player?.silverMoons ?? 0)}${"<a:bronzebutton:644770997743910912>".repeat(player?.bronzeButtons ?? 0)}`,
+    });
+  }
+
   if (knownPlayer?.raffleWins?.length) {
     const [first, second] = knownPlayer.raffleWins.reduce<[number, number]>(
       (acc, w) => [
