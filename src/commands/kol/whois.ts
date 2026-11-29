@@ -68,11 +68,26 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       value:
         player.ascensions > 0
           ? hyperlink(
-              player.ascensions.toLocaleString(),
-              toSamsaraLink(player.id),
-            )
+            player.ascensions.toLocaleString(),
+            toSamsaraLink(player.id),
+          )
           : "0",
     });
+
+    const commendations = (
+      [
+        ["⭐", player.goldStars],
+        ["🌙", player.silverMoons],
+        ["🔘", player.bronzeButtons],
+      ] as const
+    ).filter(([, count]) => count > 0).map(([emoji, count]) => `${emoji} ${count.toLocaleString()}`);
+
+    if (commendations.length > 0) {
+      fields.push({
+        name: "Commendations",
+        value: commendations.join(" • "),
+      });
+    }
 
     if (player.favoriteFood)
       fields.push({ name: "Favorite Food", value: player.favoriteFood });
