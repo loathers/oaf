@@ -68,9 +68,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       value:
         player.ascensions > 0
           ? hyperlink(
-            player.ascensions.toLocaleString(),
-            toSamsaraLink(player.id),
-          )
+              player.ascensions.toLocaleString(),
+              toSamsaraLink(player.id),
+            )
           : "0",
     });
 
@@ -80,7 +80,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
         ["🌙", player.silverMoons],
         ["🔘", player.bronzeButtons],
       ] as const
-    ).filter(([, count]) => count > 0).map(([emoji, count]) => `${emoji} ${count.toLocaleString()}`);
+    )
+      .filter(([, count]) => count > 0)
+      .map(([emoji, count]) => `${emoji} ${count.toLocaleString()}`);
 
     if (commendations.length > 0) {
       fields.push({
