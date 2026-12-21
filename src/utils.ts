@@ -23,7 +23,7 @@ export function toMuseumLink(id: number): string {
 }
 
 export function clamp(num: number, min: number, max: number): number {
-  return num <= min ? min : num >= max ? max : num;
+  return Math.min(Math.max(num, min), max);
 }
 
 export const lf = new Intl.ListFormat("en");
