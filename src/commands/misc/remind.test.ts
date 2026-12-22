@@ -1,6 +1,5 @@
-import { afterEach, beforeEach } from "node:test";
 import { add } from "date-fns";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { parseDuration } from "./remind.js";
 
