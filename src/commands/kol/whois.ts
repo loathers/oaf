@@ -8,15 +8,22 @@ import {
   SlashCommandBuilder,
   time,
 } from "discord.js";
+import type { KoLElement } from "kol.js";
 
 import { upsertPlayerInfo } from "../../clients/database.js";
 import { createEmbed, discordClient } from "../../clients/discord.js";
 import { greenboxClient } from "../../clients/greenbox.js";
 import { snapshotClient } from "../../clients/snapshot.js";
-import { formatPlayer } from "../../discordUtils.js";
+import { ELEMENT_EMOJI, formatPlayer } from "../../discordUtils.js";
 import { renderSvg } from "../../svgConverter.js";
 import { toMuseumLink, toSamsaraLink } from "../../utils.js";
 import { findPlayer, identifyPlayer } from "../_player.js";
+
+function decorateName(name: string, effect: KoLElement | null) {
+  if (!effect) return bold(name);
+  const emoji = ELEMENT_EMOJI[effect];
+  return `${emoji} ${bold(name)} ${emoji}`;
+}
 
 export const data = new SlashCommandBuilder()
   .setName("whois")
@@ -181,7 +188,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 
   const playerEmbed = createEmbed()
-    .setTitle(`${bold(player.name)} (#${player.id})${isOnline ? " 📶" : ""}`)
+    .setTitle(
+      `${decorateName(player.name, player.nameEffect)} (#${player.id})${isOnline ? " 📶" : ""}`,
+    )
     .setThumbnail(avatar)
     .addFields(fields);
 
