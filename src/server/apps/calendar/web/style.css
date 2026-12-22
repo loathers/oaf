@@ -1,3 +1,5 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the flagged button rules sit under containers that never nest, so no button matches more than one */
+
 * {
   box-sizing: border-box;
   margin: 0;
