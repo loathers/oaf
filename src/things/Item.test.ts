@@ -167,3 +167,12 @@ describe("Foldable", () => {
     );
   });
 });
+
+describe("Packages", () => {
+  test("Can describe the package an item comes in", async () => {
+    const icePick = await loadItem(1426);
+    expect(await icePick.getDescription()).toContain(
+      "Enclosed in: **[iceberglet](https://wiki.kingdomofloathing.com/iceberglet)**",
+    );
+  });
+});

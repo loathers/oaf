@@ -66,9 +66,7 @@ export class Item extends Thing<DolItem> {
     if (item.name in packages) {
       this.contents = packages[item.name as keyof typeof packages];
     }
-    if (item.name in reversedPackages) {
-      this.container = reversedPackages.get(item.name)!;
-    }
+    this.container = reversedPackages.get(item.name);
 
     if (shallow) {
       this.foldGroup = [];
