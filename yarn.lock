@@ -1049,24 +1049,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-is@npm:^19":
-  version: 19.2.0
-  resolution: "@types/react-is@npm:19.2.0"
-  dependencies:
-    "@types/react": "npm:*"
-  checksum: 10c0/ff49ac8b8d439c3377e11d2f9f491ed4f8c8ee800225a40093c7941715ca8ccbde1b3833c5435354a8e39305fd0a163019d97f033c9402bc4b46f515851d2290
-  languageName: node
-  linkType: hard
-
-"@types/react@npm:*":
-  version: 19.3.0
-  resolution: "@types/react@npm:19.3.0"
-  dependencies:
-    csstype: "npm:^3.2.2"
-  checksum: 10c0/fbcabf303f935ca9f36ed2dcf81751cf84744098c5a683c8a62a0fa7edd31714b48d5c46b12fd0014f7f2dfe4d9ec6de428a850748eec719a70294e51029551b
-  languageName: node
-  linkType: hard
-
 "@types/react@npm:^19.3.4":
   version: 19.3.4
   resolution: "@types/react@npm:19.3.4"
@@ -1082,15 +1064,6 @@ __metadata:
   dependencies:
     "@types/node": "npm:*"
   checksum: 10c0/7673747f8c2d8e67f3b1b3b57e9d4d681801a4f7b526ecf09987bb9a84a61cf94aa411c736183884dc762c1c402a61681eb1ef200d8d45d7e5ec0ab67ea5f6c1
-  languageName: node
-  linkType: hard
-
-"@types/serialize-error@npm:^4.0.1":
-  version: 4.0.1
-  resolution: "@types/serialize-error@npm:4.0.1"
-  dependencies:
-    serialize-error: "npm:*"
-  checksum: 10c0/92a60f0adee0ad601702238f9034cab1814219d078885c04c22458606787581c3a5e205b08429e0885fbcbfb35f69e292cf8f56777522110d51f69f75035799f
   languageName: node
   linkType: hard
 
@@ -2301,13 +2274,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fast-equals@npm:^6.4.4":
-  version: 6.4.4
-  resolution: "fast-equals@npm:6.4.4"
-  checksum: 10c0/355c72f9ef23202c076bb2e7174e61862bc8d74aba07501259378e4cc3c9f1a1bd9d02855daf43f325bda82d5d5b09ac438aefc998ad92af94909b566f75ac61
-  languageName: node
-  linkType: hard
-
 "fdir@npm:^6.5.0":
   version: 6.5.0
   resolution: "fdir@npm:6.5.0"
@@ -3185,8 +3151,6 @@ __metadata:
     "@types/proj4": "npm:^2.19.0"
     "@types/react": "npm:^19.3.4"
     "@types/react-dom": "npm:^19.3.0"
-    "@types/react-is": "npm:^19"
-    "@types/serialize-error": "npm:^4.0.1"
     "@types/unidecode": "npm:^1.1.0"
     "@vitejs/plugin-react": "npm:^6.3.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -3198,7 +3162,6 @@ __metadata:
     discord.js: "npm:^14.28.1"
     entities: "npm:^9.0.0"
     express: "npm:^5.3.0"
-    fast-equals: "npm:^6.4.4"
     http-status-codes: "npm:^2.3.0"
     husky: "npm:^9.1.7"
     js-sha256: "npm:^1.1.0"
@@ -3854,16 +3817,6 @@ __metadata:
     range-parser: "npm:^1.2.1"
     statuses: "npm:^2.0.2"
   checksum: 10c0/fbbbbdc902a913d65605274be23f3d604065cfc3ee3d78bf9fc8af1dc9fc82667c50d3d657f5e601ac657bac9b396b50ee97bd29cd55436320cf1cddebdcec72
-  languageName: node
-  linkType: hard
-
-"serialize-error@npm:*":
-  version: 13.0.1
-  resolution: "serialize-error@npm:13.0.1"
-  dependencies:
-    non-error: "npm:^0.1.0"
-    type-fest: "npm:^5.4.1"
-  checksum: 10c0/bca59e7b1d6ad6f8f50d698f2851b65a907a7a0fe63bb35fb8e1712781d7d7634fde49a2df1586d5aa6874e56c2e2304514725ef0810c7b964941d9bc7b7ae02
   languageName: node
   linkType: hard
 
