@@ -1,5 +1,6 @@
 import type { Player } from "kol.js";
 
+import { config } from "../config.js";
 import { fetchWithRetry } from "../utils.js";
 
 type GreenboxResponse = {
@@ -23,7 +24,7 @@ export class GreenboxClient {
       {
         method: "POST",
         body: JSON.stringify({ playerId, playerName, greenboxString }),
-        headers: { Authorization: `Bearer ${process.env.GREENBOX_TOKEN}` },
+        headers: { Authorization: `Bearer ${config.GREENBOX_TOKEN}` },
       },
     );
 
@@ -42,7 +43,7 @@ export class GreenboxClient {
       {
         method: "POST",
         body: JSON.stringify({ playerId }),
-        headers: { Authorization: `Bearer ${process.env.GREENBOX_TOKEN}` },
+        headers: { Authorization: `Bearer ${config.GREENBOX_TOKEN}` },
       },
     );
 
