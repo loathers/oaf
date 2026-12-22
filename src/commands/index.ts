@@ -1,4 +1,3 @@
-import type { CommandHandler } from "../clients/discord.js";
 import * as brainiac from "./clan/brainiac.js";
 import * as brains from "./clan/brains.js";
 import * as clan from "./clan/clan.js";
@@ -7,6 +6,7 @@ import * as skills from "./clan/skills.js";
 import * as status from "./clan/status.js";
 import * as unwhitelist from "./clan/unwhitelist.js";
 import * as whitelist from "./clan/whitelist.js";
+import type { CommandHandler } from "./dispatch.js";
 import * as automatedfuture from "./kol/automatedfuture.js";
 import * as bookmobile from "./kol/bookmobile.js";
 import * as claim from "./kol/claim.js";

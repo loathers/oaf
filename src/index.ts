@@ -4,26 +4,10 @@ import { codeBlock, Events, inlineCode } from "discord.js";
 import { dataOfLoathingClient } from "./clients/dataOfLoathing.js";
 import { discordClient } from "./clients/discord.js";
 import { kolClient } from "./clients/kol.js";
-import { COMMANDS } from "./commands/index.js";
+import { initCommands } from "./commands/dispatch.js";
 import { initFeatures } from "./features/index.js";
 import { startApiServer } from "./server/index.js";
 import { waitForPendingRetries } from "./utils/general.js";
-
-async function loadSlashCommands() {
-  for (const command of COMMANDS) {
-    discordClient.commands.set(command.data.name, command);
-    try {
-      await command.init?.();
-    } catch (error) {
-      console.error(`Init failed for /${command.data.name}:`, error);
-    }
-  }
-
-  await discordClient.registerApplicationCommands(
-    COMMANDS.map((c) => c.data.toJSON()),
-  );
-  console.log(`Loaded ${COMMANDS.length} commands`);
-}
 
 async function main() {
   console.log("Starting API server");
@@ -41,7 +25,7 @@ async function main() {
   }
 
   console.log("Loading commands and syncing relevant data");
-  await loadSlashCommands();
+  await initCommands();
   initFeatures();
 
   // Start chatbot

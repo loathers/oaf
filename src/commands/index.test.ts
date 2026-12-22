@@ -3,13 +3,17 @@ import { expect, test } from "vitest";
 
 import { COMMANDS } from "./index.js";
 
+const INFRASTRUCTURE = ["index.ts", "dispatch.ts"].map(
+  (f) => `${import.meta.dirname}/${f}`,
+);
+
 test("Every command module is registered", async () => {
   const files = (
     await readdir(import.meta.dirname, { recursive: true, withFileTypes: true })
   )
     .filter((f) => f.isFile() && /(?<!\.test)\.ts$/.test(f.name))
     .map((f) => `${f.parentPath}/${f.name}`)
-    .filter((f) => f !== `${import.meta.dirname}/index.ts`);
+    .filter((f) => !INFRASTRUCTURE.includes(f));
 
   const modules = await Promise.all(files.map((f) => import(f)));
   for (const [i, module] of modules.entries()) {
