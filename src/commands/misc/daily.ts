@@ -22,16 +22,16 @@ import { discordClient } from "../../clients/discord.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";
 import type { Player } from "../../database-types.js";
-import { formatPlayer } from "../../discordUtils.js";
 import { buildGlobals } from "../../features/dailyGlobals.js";
 import { checkStore } from "../../features/mrStore.js";
-import { renderSvg } from "../../svgConverter.js";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
   TIME_TWITCHING_TOWER,
-} from "../../timeTwitchingTower.js";
-import { englishJoin, getRandom } from "../../utils.js";
+} from "../../features/timeTwitchingTower.js";
+import { formatPlayer } from "../../utils/discord.js";
+import { englishJoin, getRandom } from "../../utils/general.js";
+import { renderSvg } from "../../utils/svg.js";
 import { postRaffleOnRollover } from "../kol/raffle.js";
 
 const ADJECTIVES = [

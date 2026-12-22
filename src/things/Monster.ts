@@ -5,7 +5,7 @@ import {
 import { bold, hyperlink } from "discord.js";
 import { type KoLElement, toWikiLink } from "kol.js";
 
-import { ELEMENT_EMOJI, inlineExpression } from "../discordUtils.js";
+import { ELEMENT_EMOJI, inlineExpression } from "../utils/discord.js";
 import { memoize } from "../utils/memoize.js";
 import { Thing } from "./Thing.js";
 

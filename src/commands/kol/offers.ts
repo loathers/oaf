@@ -14,8 +14,8 @@ import {
 } from "../../clients/database.js";
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
 import { createEmbed } from "../../clients/discord.js";
-import { formatPlayer } from "../../discordUtils.js";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.js";
+import { formatPlayer } from "../../utils/discord.js";
 
 const numberFormat = new Intl.NumberFormat();
 

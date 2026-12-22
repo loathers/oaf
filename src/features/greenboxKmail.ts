@@ -1,8 +1,8 @@
 import type { KmailMessage } from "kol.js/domains/KmailMailbox";
 
-import { discordClient } from "./clients/discord.js";
-import { greenboxClient } from "./clients/greenbox.js";
-import { kolClient } from "./clients/kol.js";
+import { discordClient } from "../clients/discord.js";
+import { greenboxClient } from "../clients/greenbox.js";
+import { kolClient } from "../clients/kol.js";
 
 export async function handleGreenboxKmail(message: KmailMessage) {
   // Remove spaces - KoL adds weird spaces to long messages.

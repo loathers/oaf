@@ -11,7 +11,7 @@ import {
 } from "../../clients/database.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import type { Player } from "../../database-types.js";
-import { formatPlayer } from "../../discordUtils.js";
+import { formatPlayer } from "../../utils/discord.js";
 
 const BASE_CLASSES = [
   "Seal Clubber",

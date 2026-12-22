@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { Router } from "express";
-import { signToken, verifyToken } from "../../../../jwt.js";
+import { signToken, verifyToken } from "../../../../utils/jwt.js";
 
 export type User = {
   id: string;

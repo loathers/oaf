@@ -15,7 +15,7 @@ import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
 import { blankEmbed, discordClient } from "../../clients/discord.js";
 import { getPissLevel } from "../../clients/iss.js";
 import { WikiSearchError, wikiClient } from "../../clients/wiki.js";
-import { lf } from "../../utils.js";
+import { lf } from "../../utils/general.js";
 
 const ITEMMATCHER = /\[\[([^[\]]*)\]\]/g;
 

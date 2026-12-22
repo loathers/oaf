@@ -5,7 +5,7 @@ import * as z from "zod";
 
 import { discordClient } from "../../../../clients/discord.js";
 import { config } from "../../../../config.js";
-import { titleCase } from "../../../../utils.js";
+import { titleCase } from "../../../../utils/general.js";
 
 const boardSchema = z.object({
   value: z.string(),

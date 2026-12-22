@@ -4,7 +4,7 @@ import {
 } from "discord.js";
 import { statsForLevel } from "kol.js";
 
-import { clamp } from "../../utils.js";
+import { clamp } from "../../utils/general.js";
 
 export const data = new SlashCommandBuilder()
   .setName("level")

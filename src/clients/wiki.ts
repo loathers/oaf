@@ -1,5 +1,5 @@
+import { resolveWikiLink } from "../utils/general.js";
 import { memoize, memoizeExpiring } from "../utils/memoize.js";
-import { resolveWikiLink } from "../utils.js";
 
 type FoundName = {
   name: string;

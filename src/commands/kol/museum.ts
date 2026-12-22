@@ -8,7 +8,7 @@ import { resolveKoLImage } from "kol.js";
 
 import { createEmbed } from "../../clients/discord.js";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.js";
-import { groupToMap } from "../../utils.js";
+import { groupToMap } from "../../utils/general.js";
 
 interface MuseumResponse {
   name: string;

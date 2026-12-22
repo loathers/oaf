@@ -16,10 +16,10 @@ import {
 } from "../../clients/database.js";
 import { discordClient } from "../../clients/discord.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import { columnsByMaxLength, formatPlayer } from "../../discordUtils.js";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.js";
 import { identifyPlayer } from "../../features/identifyPlayer.js";
-import { pluralize } from "../../utils.js";
+import { columnsByMaxLength, formatPlayer } from "../../utils/discord.js";
+import { pluralize } from "../../utils/general.js";
 
 const dungeon = new DreadsylvaniaDungeon(kolClient);
 

@@ -17,7 +17,7 @@ import { config } from "../../config.js";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
-} from "../../timeTwitchingTower.js";
+} from "../../features/timeTwitchingTower.js";
 
 const renaissanceTimes = new RenaissanceTimes(kolClient);
 

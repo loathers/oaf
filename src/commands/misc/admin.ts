@@ -4,7 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { config } from "../../config.js";
-import { signToken } from "../../jwt.js";
+import { signToken } from "../../utils/jwt.js";
 
 export const data = new SlashCommandBuilder()
   .setName("admin")

@@ -4,7 +4,7 @@ import {
 } from "discord.js";
 import { levelForMainstat, statsForLevel } from "kol.js";
 
-import { pluralize } from "../../utils.js";
+import { pluralize } from "../../utils/general.js";
 
 export const data = new SlashCommandBuilder()
   .setName("stat")

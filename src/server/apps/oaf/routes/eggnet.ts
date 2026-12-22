@@ -6,7 +6,7 @@ import * as z from "zod";
 import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
 import { createEmbed, discordClient } from "../../../../clients/discord.js";
 import { config } from "../../../../config.js";
-import { fetchWithRetry } from "../../../../utils.js";
+import { fetchWithRetry } from "../../../../utils/general.js";
 
 const bodySchema = z.object({
   monsterId: z.number(),

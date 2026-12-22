@@ -1,6 +1,6 @@
 import { type JWTPayload, jwtVerify, SignJWT } from "jose";
 
-import { config } from "./config.js";
+import { config } from "../config.js";
 
 const ALGORITHM = "HS256";
 

@@ -7,7 +7,7 @@ import {
 import unidecode from "unidecode";
 
 import { discordClient } from "../../clients/discord.js";
-import { getRandom, lowercaseLeadingLetter } from "../../utils.js";
+import { getRandom, lowercaseLeadingLetter } from "../../utils/general.js";
 
 const ITOM_MATCHER = /(?:\W|^)(ito(m|y)s?)(?:[^a-z]|$)/i;
 

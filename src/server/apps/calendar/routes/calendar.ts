@@ -16,7 +16,7 @@ import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.js";
 import {
   getTowerOpenGamedays,
   TIME_TWITCHING_TOOLBELT,
-} from "../../../../timeTwitchingTower.js";
+} from "../../../../features/timeTwitchingTower.js";
 import type {
   CalendarData,
   MrStoreItemEvent,

@@ -1,4 +1,4 @@
-import { TIME_TWITCHING_TOWER } from "../../../timeTwitchingTower.js";
+import { TIME_TWITCHING_TOWER } from "../../../features/timeTwitchingTower.js";
 import type { MrStoreItemEvent, PvpSeasonInfo } from "../types/calendar.js";
 
 export const HOLIDAY_EMOJI: Record<string, string> = {

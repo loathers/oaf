@@ -12,9 +12,9 @@ import {
   type ModalHandler,
 } from "./clients/discord.js";
 import { displayCase, kolClient } from "./clients/kol.js";
-import { handleGreenboxKmail } from "./greenbox.js";
+import { handleGreenboxKmail } from "./features/greenboxKmail.js";
 import { startApiServer } from "./server/index.js";
-import { waitForPendingRetries } from "./utils.js";
+import { waitForPendingRetries } from "./utils/general.js";
 
 async function* walk(dir: string): AsyncGenerator<string> {
   for await (const d of await fs.opendir(dir)) {

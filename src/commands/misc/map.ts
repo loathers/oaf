@@ -14,8 +14,8 @@ import {
   getMapPositions,
   updatePlayersByDiscordId,
 } from "../../clients/database.js";
-import { renderSvg } from "../../svgConverter.js";
-import { bufferToDataUri } from "../../utils.js";
+import { bufferToDataUri } from "../../utils/general.js";
+import { renderSvg } from "../../utils/svg.js";
 
 export const data = new SlashCommandBuilder()
   .setName("map")

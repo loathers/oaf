@@ -7,8 +7,8 @@ import { bold, hyperlink } from "discord.js";
 import { toWikiLink } from "kol.js";
 
 import { getMallPrice, kolClient } from "../clients/kol.js";
+import { pluralize, titleCase } from "../utils/general.js";
 import { memoizeExpiring } from "../utils/memoize.js";
-import { pluralize, titleCase } from "../utils.js";
 import type { Familiar } from "./Familiar.js";
 import packages from "./iotmPackages.json" with { type: "json" };
 import { Thing } from "./Thing.js";
