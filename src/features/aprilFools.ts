@@ -1,5 +1,5 @@
 import { type Duration, milliseconds } from "date-fns";
-import { Events, TextChannel } from "discord.js";
+import { TextChannel } from "discord.js";
 import { LoathingDate } from "kol.js";
 
 import { discordClient } from "../clients/discord.js";
@@ -25,9 +25,5 @@ async function startTyping() {
 }
 
 export function init() {
-  discordClient.once(
-    Events.ClientReady,
-    () =>
-      void setInterval(() => void startTyping(), milliseconds(CHECK_DURATION)),
-  );
+  setInterval(() => void startTyping(), milliseconds(CHECK_DURATION));
 }

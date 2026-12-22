@@ -1,7 +1,6 @@
 import { milliseconds } from "date-fns";
 import {
   type ChatInputCommandInteraction,
-  Events,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -163,9 +162,5 @@ async function checkPrices() {
 }
 
 export function init() {
-  discordClient.once(
-    Events.ClientReady,
-    () =>
-      void setInterval(() => void checkPrices(), milliseconds(CHECK_DURATION)),
-  );
+  setInterval(() => void checkPrices(), milliseconds(CHECK_DURATION));
 }

@@ -24,17 +24,15 @@ async function main() {
     );
   }
 
+  console.log("Starting bot.");
+  const { user } = await discordClient.start();
+  console.log(`Logged in as ${user.tag}!`);
+
   console.log("Loading commands and syncing relevant data");
   await initCommands();
   initFeatures();
 
-  // Start chatbot
   await kolClient.startChatBot();
-
-  // Tell us when you're online!
-  discordClient.on(Events.ClientReady, ({ user }) => {
-    console.log(`Logged in as ${user.tag}!`);
-  });
 
   // Register message logger
   discordClient.on(Events.MessageCreate, (message) => {
@@ -46,9 +44,6 @@ async function main() {
       `"${message.content}"`,
     );
   });
-
-  console.log("Starting bot.");
-  discordClient.start();
 
   const shutdown = async (signal: string) => {
     await waitForPendingRetries();

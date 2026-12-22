@@ -1,4 +1,4 @@
-import { Events, type MessageCreateOptions } from "discord.js";
+import type { MessageCreateOptions } from "discord.js";
 import { LoathingDate } from "kol.js";
 import {
   type JoustOdds,
@@ -157,5 +157,5 @@ async function loop(retries: number) {
 
 export function init() {
   if (!config.JOUST_CHANNEL_ID) return;
-  discordClient.once(Events.ClientReady, () => void loop(0));
+  void loop(0);
 }

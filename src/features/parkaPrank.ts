@@ -1,5 +1,5 @@
 import { type Duration, differenceInMinutes, milliseconds } from "date-fns";
-import { blockQuote, Events, ThreadAutoArchiveDuration } from "discord.js";
+import { blockQuote, ThreadAutoArchiveDuration } from "discord.js";
 import { dedent } from "ts-dedent";
 
 import { discordClient } from "../clients/discord.js";
@@ -41,12 +41,5 @@ async function checkAnnounceParka() {
 }
 
 export function init() {
-  discordClient.once(
-    Events.ClientReady,
-    () =>
-      void setInterval(
-        () => void checkAnnounceParka(),
-        milliseconds(CHECK_DURATION),
-      ),
-  );
+  setInterval(() => void checkAnnounceParka(), milliseconds(CHECK_DURATION));
 }

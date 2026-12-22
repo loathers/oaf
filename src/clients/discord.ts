@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import {
   type APIEmbed,
   Client,
@@ -31,6 +32,7 @@ function safeStringify(value: unknown): string {
 
 export class DiscordClient extends Client {
   private clientId: string;
+  private alertsChannelId: string;
   private alertsQueue: MessageCreateOptions[] = [];
   private alertsChannel: SendableChannels | null = null;
   parka: Date | null = null;
@@ -59,16 +61,7 @@ export class DiscordClient extends Client {
 
     this.clientId = clientId;
     this.token = token;
-
-    this.setMaxListeners(20);
-
-    this.on(Events.ClientReady, (client) => {
-      void (async () => {
-        const channel = await client.channels.fetch(alertsChannelId);
-        if (!channel?.isSendable()) return;
-        await this.initAlertsChannel(channel);
-      })();
-    });
+    this.alertsChannelId = alertsChannelId;
   }
 
   async registerApplicationCommands(
@@ -164,8 +157,15 @@ export class DiscordClient extends Client {
     return await this.alertsChannel.send(alert);
   }
 
-  start(): void {
-    void this.login();
+  async start(): Promise<Client<true>> {
+    const ready = once(this, Events.ClientReady) as Promise<[Client<true>]>;
+    await this.login();
+    const [client] = await ready;
+
+    const channel = await client.channels.fetch(this.alertsChannelId);
+    if (channel?.isSendable()) await this.initAlertsChannel(channel);
+
+    return client;
   }
 }
 

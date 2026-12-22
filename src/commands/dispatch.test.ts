@@ -2,12 +2,17 @@ import type { Interaction } from "discord.js";
 import { RolloverError } from "kol.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const { alert, execute } = vi.hoisted(() => ({
+const { alert, execute, ignoreButton } = vi.hoisted(() => ({
   alert: vi.fn(),
   execute: vi.fn(),
+  ignoreButton: vi.fn(),
 }));
 
 vi.mock("../clients/discord.js", () => ({ discordClient: { alert } }));
+vi.mock("../features/crowdsource.js", () => ({
+  IGNORE_BUTTON_PREFIX: "ignore:",
+  handleIgnoreButton: ignoreButton,
+}));
 vi.mock("./index.js", () => ({
   COMMANDS: [{ data: { name: "roll" }, execute }],
 }));
@@ -19,10 +24,21 @@ function slashInteraction(commandName: string) {
     commandName,
     deferred: false,
     replied: false,
+    isButton: () => false,
     isChatInputCommand: () => true,
     isContextMenuCommand: () => false,
     isAutocomplete: () => false,
     isRepliable: () => true,
+    reply: vi.fn(),
+  };
+}
+
+function buttonInteraction(customId: string) {
+  return {
+    customId,
+    deferred: false,
+    replied: false,
+    isButton: () => true,
     reply: vi.fn(),
   };
 }
@@ -56,5 +72,26 @@ describe("handleInteraction", () => {
         content: expect.stringContaining("rollover"),
       }),
     );
+  });
+
+  test("Routes a button by its custom ID prefix", async () => {
+    const interaction = buttonInteraction("ignore:123");
+    await handleInteraction(interaction as unknown as Interaction);
+    expect(ignoreButton).toHaveBeenCalledWith(interaction);
+  });
+
+  test("Ignores buttons it has no handler for", async () => {
+    const interaction = buttonInteraction("other:123");
+    await handleInteraction(interaction as unknown as Interaction);
+    expect(ignoreButton).not.toHaveBeenCalled();
+    expect(interaction.reply).not.toHaveBeenCalled();
+  });
+
+  test("Replies when a button handler fails", async () => {
+    ignoreButton.mockRejectedValueOnce(new Error("boom"));
+    const interaction = buttonInteraction("ignore:123");
+    await handleInteraction(interaction as unknown as Interaction);
+    expect(alert).toHaveBeenCalled();
+    expect(interaction.reply).toHaveBeenCalled();
   });
 });

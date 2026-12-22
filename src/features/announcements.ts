@@ -1,4 +1,4 @@
-import { blockQuote, Events, ThreadAutoArchiveDuration } from "discord.js";
+import { blockQuote, ThreadAutoArchiveDuration } from "discord.js";
 import type { ChatMessage } from "kol.js/domains/ChatMailbox";
 import { dedent } from "ts-dedent";
 
@@ -54,5 +54,5 @@ function listenForAnnouncements() {
 }
 
 export function init() {
-  discordClient.once(Events.ClientReady, listenForAnnouncements);
+  listenForAnnouncements();
 }

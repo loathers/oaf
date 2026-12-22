@@ -237,10 +237,7 @@ export function init() {
     })();
   });
 
-  discordClient.on(
-    Events.ClientReady,
-    (client) => void synchroniseRoles(client),
-  );
+  void synchroniseRoles(discordClient);
   discordClient.on(
     Events.GuildMemberRemove,
     (member) => void removeVerification(member),

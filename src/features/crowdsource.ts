@@ -3,7 +3,6 @@ import {
   ButtonBuilder,
   type ButtonInteraction,
   ButtonStyle,
-  Events,
   MessageFlags,
   userMention,
 } from "discord.js";
@@ -63,7 +62,7 @@ function formatDissenter(d: {
   return `- ${d.playerName}${mention}: ${d.value}`;
 }
 
-const IGNORE_BUTTON_PREFIX = "ignore-crowdsource:";
+export const IGNORE_BUTTON_PREFIX = "ignore-crowdsource:";
 
 function ignoreButtonsFor(
   dissenters: { playerId: number; playerName: string }[],
@@ -86,7 +85,7 @@ function ignoreButtonsFor(
   return rows;
 }
 
-async function handleIgnoreButton(interaction: ButtonInteraction) {
+export async function handleIgnoreButton(interaction: ButtonInteraction) {
   if (!interaction.inCachedGuild()) {
     await interaction.reply({
       flags: [MessageFlags.Ephemeral],
@@ -211,11 +210,5 @@ export function init() {
   kolClient.on("rollover", (time) => {
     const gameday = LoathingDate.gameDayFromRealDate(time);
     void clearDailySubmissions(gameday);
-  });
-
-  discordClient.on(Events.InteractionCreate, (interaction) => {
-    if (!interaction.isButton()) return;
-    if (!interaction.customId.startsWith(IGNORE_BUTTON_PREFIX)) return;
-    void handleIgnoreButton(interaction);
   });
 }

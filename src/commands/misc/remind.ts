@@ -8,7 +8,6 @@ import {
 import {
   type ChatInputCommandInteraction,
   DiscordAPIError,
-  Events,
   MessageFlags,
   SlashCommandBuilder,
   TimestampStyles,
@@ -183,12 +182,5 @@ async function checkReminders() {
 
 export async function init() {
   await clearOldReminders();
-  discordClient.once(
-    Events.ClientReady,
-    () =>
-      void setInterval(
-        () => void checkReminders(),
-        milliseconds(CHECK_DURATION),
-      ),
-  );
+  setInterval(() => void checkReminders(), milliseconds(CHECK_DURATION));
 }

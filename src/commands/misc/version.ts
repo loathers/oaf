@@ -1,6 +1,5 @@
 import {
   type ChatInputCommandInteraction,
-  Events,
   inlineCode,
   MessageFlags,
   SlashCommandBuilder,
@@ -38,8 +37,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 }
 
 export function init() {
-  discordClient.on(Events.ClientReady, () => {
-    START_TIME = Date.now();
-    void discordClient.alert(`${inlineCode("oaf")} started`);
-  });
+  START_TIME = Date.now();
+  void discordClient.alert(`${inlineCode("oaf")} started`);
 }

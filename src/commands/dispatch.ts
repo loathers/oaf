@@ -1,5 +1,6 @@
 import {
   type AutocompleteInteraction,
+  type ButtonInteraction,
   type ChatInputCommandInteraction,
   ContextMenuCommandBuilder,
   type ContextMenuCommandInteraction,
@@ -8,11 +9,16 @@ import {
   type Interaction,
   MessageFlags,
   RESTJSONErrorCodes,
+  type RepliableInteraction,
   type SlashCommandBuilder,
 } from "discord.js";
 import { AuthError, RolloverError } from "kol.js";
 
 import { discordClient } from "../clients/discord.js";
+import {
+  handleIgnoreButton,
+  IGNORE_BUTTON_PREFIX,
+} from "../features/crowdsource.js";
 import { COMMANDS } from "./index.js";
 
 type SlashCommand = {
@@ -78,7 +84,45 @@ function describeCommandError(error: unknown): {
 
 const COMMANDS_BY_NAME = new Map(COMMANDS.map((c) => [c.data.name, c]));
 
+async function replyWithError(
+  interaction: RepliableInteraction,
+  error: unknown,
+) {
+  const message = describeCommandError(error);
+  if (message.alert) {
+    await discordClient.alert("Recovered from a crash", interaction, error);
+  }
+  if (interaction.deferred) {
+    await interaction.editReply(message.reply);
+  } else if (interaction.replied) {
+    await interaction.followUp(message.reply);
+  } else {
+    await interaction.reply({
+      content: message.reply,
+      ...(message.ephemeral ? { flags: [MessageFlags.Ephemeral] } : {}),
+    });
+  }
+}
+
+const BUTTONS: [
+  prefix: string,
+  handler: (interaction: ButtonInteraction) => Promise<void>,
+][] = [[IGNORE_BUTTON_PREFIX, handleIgnoreButton]];
+
 export async function handleInteraction(interaction: Interaction) {
+  if (interaction.isButton()) {
+    const handler = BUTTONS.find(([prefix]) =>
+      interaction.customId.startsWith(prefix),
+    )?.[1];
+    if (!handler) return;
+    try {
+      await handler(interaction);
+    } catch (error) {
+      await replyWithError(interaction, error);
+    }
+    return;
+  }
+
   if ("commandName" in interaction) {
     const command = COMMANDS_BY_NAME.get(interaction.commandName);
 
@@ -102,24 +146,7 @@ export async function handleInteraction(interaction: Interaction) {
       try {
         await executeCommand(command, interaction);
       } catch (error) {
-        const message = describeCommandError(error);
-        if (message.alert) {
-          await discordClient.alert(
-            "Recovered from a crash",
-            interaction,
-            error,
-          );
-        }
-        if (interaction.deferred) {
-          await interaction.editReply(message.reply);
-        } else if (interaction.replied) {
-          await interaction.followUp(message.reply);
-        } else {
-          await interaction.reply({
-            content: message.reply,
-            ...(message.ephemeral ? { flags: [MessageFlags.Ephemeral] } : {}),
-          });
-        }
+        await replyWithError(interaction, error);
       }
       return;
     }
@@ -152,6 +179,10 @@ export async function handleInteraction(interaction: Interaction) {
 }
 
 export async function initCommands() {
+  discordClient.on(Events.InteractionCreate, (interaction) => {
+    void handleInteraction(interaction);
+  });
+
   for (const command of COMMANDS) {
     try {
       await command.init?.();
@@ -159,10 +190,6 @@ export async function initCommands() {
       console.error(`Init failed for /${command.data.name}:`, error);
     }
   }
-
-  discordClient.on(Events.InteractionCreate, (interaction) => {
-    void handleInteraction(interaction);
-  });
 
   await discordClient.registerApplicationCommands(
     COMMANDS.map((c) => c.data.toJSON()),

@@ -45,8 +45,5 @@ export function init() {
     (member) => void onJoinServer(member),
   );
 
-  discordClient.on(
-    Events.ClientReady,
-    (client) => void synchroniseRoles(client),
-  );
+  void synchroniseRoles(discordClient);
 }
