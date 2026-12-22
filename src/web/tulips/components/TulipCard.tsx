@@ -9,7 +9,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { formatTime, type Range } from "../../types.js";
+import { formatTime, type Range } from "../../../server/apps/tulips/types.js";
 
 const numberFormat = new Intl.NumberFormat();
 

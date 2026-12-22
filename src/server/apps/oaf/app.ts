@@ -3,7 +3,7 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
-import { spaFallback } from "../../spaFallback.js";
+import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
 import {
   authRouter,
   loginHandler,
@@ -28,11 +28,7 @@ export function createOafApp(viteDevServer: ViteDevServer | null): Express {
   app
     .use(cors())
     .use(cookieParser())
-    .use(
-      viteDevServer
-        ? viteDevServer.middlewares
-        : express.static("build/client/oaf"),
-    )
+    .use(viteDevServer ? viteDevServer.middlewares : serveBuiltAssets())
     .use(express.json())
     .get("/favicon.ico", (_req, res) => void res.send())
     // Public data exports

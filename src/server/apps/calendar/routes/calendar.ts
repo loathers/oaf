@@ -23,7 +23,7 @@ import type {
   PvpSeasonInfo,
   TextSegment,
   YamBatteryEffect,
-} from "../web/types/calendar.js";
+} from "../../../../web/calendar/types/calendar.js";
 
 const numberFormat = new Intl.NumberFormat();
 

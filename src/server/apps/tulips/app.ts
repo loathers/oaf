@@ -2,7 +2,7 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
-import { spaFallback } from "../../spaFallback.js";
+import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
 import { pricesRouter } from "./routes/prices.js";
 
 export function createTulipsApp(viteDevServer: ViteDevServer | null): Express {
@@ -10,11 +10,7 @@ export function createTulipsApp(viteDevServer: ViteDevServer | null): Express {
 
   app
     .use(cors())
-    .use(
-      viteDevServer
-        ? viteDevServer.middlewares
-        : express.static("build/client/tulips"),
-    )
+    .use(viteDevServer ? viteDevServer.middlewares : serveBuiltAssets())
     .get("/favicon.ico", (_req, res) => void res.send())
     .use("/api/prices", pricesRouter)
     // SPA fallback
