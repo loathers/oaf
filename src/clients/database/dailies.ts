@@ -188,14 +188,11 @@ export async function getSubmissionCountsForGameday(gameday: number) {
 }
 
 export async function getLatestDailies() {
-  const results = await sql<{
-    key: string;
-    value: string;
-    gameday: number;
-  }>`
-    SELECT DISTINCT ON ("key") "key", "value", "gameday"
-    FROM "Daily"
-    ORDER BY "key", "gameday" DESC
-  `.execute(db);
-  return results.rows;
+  return await db
+    .selectFrom("Daily")
+    .select(["key", "value", "gameday"])
+    .distinctOn("key")
+    .orderBy("key")
+    .orderBy("gameday", "desc")
+    .execute();
 }

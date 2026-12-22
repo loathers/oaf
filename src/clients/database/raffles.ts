@@ -1,4 +1,8 @@
+import type { ExpressionBuilder } from "kysely";
+import { jsonArrayFrom } from "kysely/helpers/postgres";
+
 import { db } from "./client.js";
+import type { DB } from "./types.js";
 
 export async function findRaffle(gameday: number) {
   return await db
@@ -17,74 +21,30 @@ export async function createRaffle(data: {
   await db.insertInto("Raffle").values(data).execute();
 }
 
-export async function getRafflesWithWinners() {
-  const raffles = await db
-    .selectFrom("Raffle")
-    .selectAll()
-    .orderBy("gameday", "desc")
-    .execute();
-
-  const wins = await db
-    .selectFrom("RaffleWins")
-    .innerJoin("Player", "Player.playerId", "RaffleWins.playerId")
-    .selectAll("RaffleWins")
-    .selectAll("Player")
-    .execute();
-
-  const winsByGameday = Map.groupBy(wins, (w) => w.gameday);
-
-  return raffles.map((r) => ({
-    ...r,
-    winners: (winsByGameday.get(r.gameday) ?? []).map((w) => ({
-      gameday: w.gameday,
-      playerId: w.playerId,
-      place: w.place,
-      tickets: w.tickets,
-      player: {
-        playerId: w.playerId,
-        playerName: w.playerName,
-        accountCreationDate: w.accountCreationDate,
-        doneWithSkills: w.doneWithSkills,
-        brainiac: w.brainiac,
-        discordId: w.discordId,
-        latitude: w.latitude,
-        longitude: w.longitude,
-        thiccEntered: w.thiccEntered,
-        thiccGifteeId: w.thiccGifteeId,
-      },
-    })),
-  }));
+function winners(eb: ExpressionBuilder<DB, "Raffle">) {
+  return jsonArrayFrom(
+    eb
+      .selectFrom("RaffleWins")
+      .innerJoin("Player", "Player.playerId", "RaffleWins.playerId")
+      .select([
+        "RaffleWins.place",
+        "RaffleWins.tickets",
+        "Player.playerId",
+        "Player.playerName",
+        "Player.discordId",
+      ])
+      .whereRef("RaffleWins.gameday", "=", "Raffle.gameday")
+      .orderBy("RaffleWins.place"),
+  ).as("winners");
 }
 
-export async function getRafflesForCsv() {
-  const raffles = await db
+export async function getRafflesWithWinners(order: "asc" | "desc" = "desc") {
+  return await db
     .selectFrom("Raffle")
     .selectAll()
-    .orderBy("gameday", "asc")
+    .select(winners)
+    .orderBy("gameday", order)
     .execute();
-
-  const wins = await db
-    .selectFrom("RaffleWins")
-    .innerJoin("Player", "Player.playerId", "RaffleWins.playerId")
-    .select([
-      "RaffleWins.gameday",
-      "RaffleWins.place",
-      "RaffleWins.tickets",
-      "Player.playerId",
-      "Player.playerName",
-    ])
-    .execute();
-
-  const winsByGameday = Map.groupBy(wins, (w) => w.gameday);
-
-  return raffles.map((r) => ({
-    ...r,
-    winners: (winsByGameday.get(r.gameday) ?? []).map((w) => ({
-      place: w.place,
-      tickets: w.tickets,
-      player: { playerId: w.playerId, playerName: w.playerName },
-    })),
-  }));
 }
 
 export async function createRaffleWin(data: {
@@ -130,40 +90,12 @@ export async function createRaffleWin(data: {
 }
 
 export async function getRafflesForGamedayRange(from: number, to: number) {
-  const raffles = await db
+  return await db
     .selectFrom("Raffle")
     .selectAll()
+    .select(winners)
     .where("gameday", ">=", from)
     .where("gameday", "<=", to)
     .orderBy("gameday", "asc")
     .execute();
-
-  if (raffles.length === 0) return [];
-
-  const gamedays = raffles.map((r) => r.gameday);
-
-  const wins = await db
-    .selectFrom("RaffleWins")
-    .innerJoin("Player", "Player.playerId", "RaffleWins.playerId")
-    .select([
-      "RaffleWins.gameday",
-      "RaffleWins.place",
-      "RaffleWins.tickets",
-      "Player.playerId",
-      "Player.playerName",
-    ])
-    .where("RaffleWins.gameday", "in", gamedays)
-    .execute();
-
-  const winsByGameday = Map.groupBy(wins, (w) => w.gameday);
-
-  return raffles.map((r) => ({
-    ...r,
-    winners: (winsByGameday.get(r.gameday) ?? []).map((w) => ({
-      place: w.place,
-      tickets: w.tickets,
-      playerName: w.playerName,
-      playerId: w.playerId,
-    })),
-  }));
 }

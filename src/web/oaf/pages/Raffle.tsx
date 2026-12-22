@@ -6,9 +6,9 @@ type Winner = Jsonify<RaffleResponse>["raffles"][number]["winners"][number];
 
 function formatWinners(winners: Winner[]) {
   return winners.map((w) => (
-    <div key={w.player.playerId}>
-      {w.player.playerName} (#{w.player.playerId})
-      {w.player.discordId && " (verified)"}, {w.tickets} tickets
+    <div key={w.playerId}>
+      {w.playerName} (#{w.playerId}){w.discordId && " (verified)"}, {w.tickets}{" "}
+      tickets
     </div>
   ));
 }

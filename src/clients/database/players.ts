@@ -1,4 +1,5 @@
 import { type NotNull, sql } from "kysely";
+import { jsonArrayFrom } from "kysely/helpers/postgres";
 
 import { db } from "./client.js";
 import type { Player } from "./types.js";
@@ -37,7 +38,19 @@ export async function findPlayerWithRaffleWins(where: {
   let query = db
     .selectFrom("Player")
     .selectAll("Player")
-    .leftJoin("RaffleWins", "RaffleWins.playerId", "Player.playerId");
+    .select((eb) =>
+      jsonArrayFrom(
+        eb
+          .selectFrom("RaffleWins")
+          .select([
+            "RaffleWins.gameday",
+            "RaffleWins.playerId",
+            "RaffleWins.place",
+            "RaffleWins.tickets",
+          ])
+          .whereRef("RaffleWins.playerId", "=", "Player.playerId"),
+      ).as("raffleWins"),
+    );
 
   if (where.playerId !== undefined) {
     query = query.where("Player.playerId", "=", where.playerId);
@@ -46,32 +59,7 @@ export async function findPlayerWithRaffleWins(where: {
     query = query.where("Player.discordId", "=", where.discordId);
   }
 
-  const rows = await query
-    .select(["RaffleWins.gameday", "RaffleWins.place", "RaffleWins.tickets"])
-    .execute();
-
-  if (rows.length === 0) return null;
-
-  const player = {
-    playerId: rows[0].playerId,
-    playerName: rows[0].playerName,
-    accountCreationDate: rows[0].accountCreationDate,
-    doneWithSkills: rows[0].doneWithSkills,
-    brainiac: rows[0].brainiac,
-    discordId: rows[0].discordId,
-    latitude: rows[0].latitude,
-    longitude: rows[0].longitude,
-    thiccEntered: rows[0].thiccEntered,
-    thiccGifteeId: rows[0].thiccGifteeId,
-    crowdsourcingIgnored: rows[0].crowdsourcingIgnored,
-  } satisfies Player;
-
-  const raffleWins = rows.flatMap(({ gameday, place, tickets }) => {
-    if (gameday === null || place === null || tickets === null) return [];
-    return [{ gameday, playerId: player.playerId, place, tickets }];
-  });
-
-  return { ...player, raffleWins };
+  return (await query.executeTakeFirst()) ?? null;
 }
 
 export async function clearDiscordId(discordId: string) {
@@ -254,10 +242,19 @@ export async function batchUpdatePlayerNames(
 }
 
 export async function getBirthdays() {
-  return await sql<Player>`
-    SELECT * FROM "Player"
-    WHERE "discordId" IS NOT NULL
-      AND EXTRACT(MONTH FROM "accountCreationDate") = EXTRACT(MONTH FROM CURRENT_DATE)
-      AND EXTRACT(DAY FROM "accountCreationDate") = EXTRACT(DAY FROM CURRENT_DATE)
-  `.execute(db);
+  return await db
+    .selectFrom("Player")
+    .selectAll()
+    .where("discordId", "is not", null)
+    .where(
+      sql`EXTRACT(MONTH FROM "accountCreationDate")`,
+      "=",
+      sql`EXTRACT(MONTH FROM CURRENT_DATE)`,
+    )
+    .where(
+      sql`EXTRACT(DAY FROM "accountCreationDate")`,
+      "=",
+      sql`EXTRACT(DAY FROM CURRENT_DATE)`,
+    )
+    .execute();
 }

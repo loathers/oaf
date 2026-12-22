@@ -130,8 +130,7 @@ async function buildTitleMessage(adjective: string): Promise<Message> {
 }
 
 async function birthdaySection(): Promise<string | null> {
-  const result = await getBirthdays();
-  const birthdays = result.rows;
+  const birthdays = await getBirthdays();
 
   if (birthdays.length === 0) return null;
 
