@@ -8,9 +8,9 @@ import {
 import {
   batchUpdatePlayerNames,
   getPlayersEligibleForBrains,
-} from "../../clients/database.js";
+} from "../../clients/database/players.js";
+import type { Player } from "../../clients/database/types.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import type { Player } from "../../database-types.js";
 import { formatPlayer } from "../../utils/discord.js";
 
 const BASE_CLASSES = [

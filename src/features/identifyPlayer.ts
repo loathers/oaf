@@ -5,7 +5,7 @@ import {
 } from "discord.js";
 import type { Player } from "kol.js";
 
-import { findPlayerWithRaffleWins } from "../clients/database.js";
+import { findPlayerWithRaffleWins } from "../clients/database/players.js";
 import { kolClient } from "../clients/kol.js";
 
 export function validPlayerIdentifier(identifier: string) {

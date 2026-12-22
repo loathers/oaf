@@ -3,7 +3,7 @@ import { roleMention, ThreadAutoArchiveDuration } from "discord.js";
 import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 
-import { upsertSubsRoll } from "../../../../clients/database.js";
+import { upsertSubsRoll } from "../../../../clients/database/mrStore.js";
 import { discordClient } from "../../../../clients/discord.js";
 import { config } from "../../../../config.js";
 

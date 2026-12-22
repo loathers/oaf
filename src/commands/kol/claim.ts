@@ -22,7 +22,7 @@ import {
   findPlayerByDiscordId,
   getVerifiedPlayers,
   setPlayerDiscordId,
-} from "../../clients/database.js";
+} from "../../clients/database/players.js";
 import { discordClient } from "../../clients/discord.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";

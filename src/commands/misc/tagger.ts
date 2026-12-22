@@ -22,7 +22,7 @@ import {
   findTagByMessage,
   findTagByName,
   replaceTag,
-} from "../../clients/database.js";
+} from "../../clients/database/tags.js";
 import { config } from "../../config.js";
 import { init } from "./tag.js";
 

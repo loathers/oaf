@@ -7,7 +7,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { findTagByName, getAllTagNames } from "../../clients/database.js";
+import { findTagByName, getAllTagNames } from "../../clients/database/tags.js";
 
 export const data = new SlashCommandBuilder()
   .setName("tag")

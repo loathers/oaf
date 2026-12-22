@@ -8,10 +8,10 @@ import { resolveKoLImage } from "kol.js";
 import {
   countBetterOffers,
   deleteOffer,
-  findPlayerByDiscordId,
   getTopOffersForItem,
   upsertOffer,
-} from "../../clients/database.js";
+} from "../../clients/database/offers.js";
+import { findPlayerByDiscordId } from "../../clients/database/players.js";
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
 import { createEmbed } from "../../clients/discord.js";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.js";

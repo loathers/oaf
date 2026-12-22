@@ -10,7 +10,7 @@ import {
 } from "discord.js";
 import type { KoLElement } from "kol.js";
 
-import { upsertPlayerInfo } from "../../clients/database.js";
+import { upsertPlayerInfo } from "../../clients/database/players.js";
 import { createEmbed, discordClient } from "../../clients/discord.js";
 import { greenboxClient } from "../../clients/greenbox.js";
 import { snapshotClient } from "../../clients/snapshot.js";

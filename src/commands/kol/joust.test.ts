@@ -32,8 +32,8 @@ const { config } = vi.hoisted(() => {
   return { config };
 });
 
-vi.mock("../../clients/database.js", () => ({
-  getMrStoreItemByName,
+vi.mock("../../clients/database/mrStore.js", () => ({ getMrStoreItemByName }));
+vi.mock("../../clients/database/settings.js", () => ({
   getJoustState,
   setJoustState,
 }));

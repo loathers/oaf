@@ -8,17 +8,17 @@ import {
 } from "discord.js";
 import type { Player as KoLPlayer } from "kol.js";
 import { Raffle, type RaffleResult } from "kol.js/domains/Raffle";
+import { getPlayersByIdsWithDiscord } from "../../clients/database/players.js";
 import {
   createRaffle,
   createRaffleWin,
   findRaffle,
-  getPlayersByIdsWithDiscord,
-} from "../../clients/database.js";
+} from "../../clients/database/raffles.js";
+import type { Player } from "../../clients/database/types.js";
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
 import { createEmbed, discordClient } from "../../clients/discord.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";
-import type { Player } from "../../database-types.js";
 import { formatPlayer } from "../../utils/discord.js";
 import { embedForItem } from "../wiki/item.js";
 

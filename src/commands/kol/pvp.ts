@@ -1,6 +1,9 @@
 import { Pvp } from "kol.js/domains/Pvp";
 
-import { getLatestPvpSeason, upsertPvpSeason } from "../../clients/database.js";
+import {
+  getLatestPvpSeason,
+  upsertPvpSeason,
+} from "../../clients/database/pvp.js";
 import { discordClient } from "../../clients/discord.js";
 import { kolClient } from "../../clients/kol.js";
 

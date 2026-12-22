@@ -13,12 +13,13 @@ import {
 // runs when a DATABASE_URL is provided (skipped otherwise, e.g. local `yarn test`
 // without a DB); CI supplies a throwaway Postgres service. We inject the URL into
 // `config` because src/config.ts deliberately returns `{}` under Vitest.
-vi.mock("../config.js", () => ({
+vi.mock("../../config.js", () => ({
   config: { DATABASE_URL: process.env.DATABASE_URL },
 }));
 
-const { db, upsertMrStoreItemByName, setMrStoreItemRemovedFromStore } =
-  await import("./database.js");
+const { db } = await import("./client.js");
+const { upsertMrStoreItemByName, setMrStoreItemRemovedFromStore } =
+  await import("./mrStore.js");
 
 const NAME = "__test_mrstoreitem_upsert__";
 const MONTH = new Date("2099-01-01");

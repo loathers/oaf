@@ -19,7 +19,7 @@ const { getCurrentSeason } = vi.hoisted(() => ({ getCurrentSeason: vi.fn() }));
 
 const { on } = vi.hoisted(() => ({ on: vi.fn() }));
 
-vi.mock("../../clients/database.js", () => ({
+vi.mock("../../clients/database/pvp.js", () => ({
   getLatestPvpSeason,
   upsertPvpSeason,
 }));

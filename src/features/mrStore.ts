@@ -6,7 +6,7 @@ import {
   getMrStoreItemsInStore,
   setMrStoreItemRemovedFromStore,
   upsertMrStoreItemByName,
-} from "../clients/database.js";
+} from "../clients/database/mrStore.js";
 import { discordClient } from "../clients/discord.js";
 import { kolClient } from "../clients/kol.js";
 import { determineIotmMonth } from "../server/apps/oaf/routes/subs.js";

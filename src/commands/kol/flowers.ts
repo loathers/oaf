@@ -13,11 +13,11 @@ import {
 import {
   createFlowerPrices,
   deleteFlowerAlert,
-  findPlayerByDiscordId,
   getLatestFlowerPrices,
   getTriggeredAlerts,
   upsertFlowerAlert,
-} from "../../clients/database.js";
+} from "../../clients/database/flowers.js";
+import { findPlayerByDiscordId } from "../../clients/database/players.js";
 import { createEmbed, discordClient } from "../../clients/discord.js";
 import { kolClient } from "../../clients/kol.js";
 

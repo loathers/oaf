@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import type { SubmissionSummary } from "../../clients/database.js";
+import type { SubmissionSummary } from "../../clients/database/dailies.js";
 
 const {
   upsertPlayerInfo,
@@ -36,8 +36,7 @@ const { playersResolve } = vi.hoisted(() => ({
   playersResolve: vi.fn(),
 }));
 
-vi.mock("../../clients/database.js", () => ({
-  upsertPlayerInfo,
+vi.mock("../../clients/database/dailies.js", () => ({
   upsertDailySubmission,
   clearDailySubmissions,
   getSubmissionSummaryForKey,
@@ -47,6 +46,7 @@ vi.mock("../../clients/database.js", () => ({
   getDissentersForKey,
   isPlayerIgnoredForCrowdsourcing,
 }));
+vi.mock("../../clients/database/players.js", () => ({ upsertPlayerInfo }));
 
 vi.mock("../../clients/discord.js", () => ({
   discordClient: { alert, on: vi.fn() },

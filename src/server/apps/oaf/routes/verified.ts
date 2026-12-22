@@ -3,7 +3,7 @@ import { Router } from "express";
 import {
   getVerifiedPlayerIds,
   getVerifiedPlayers,
-} from "../../../../clients/database.js";
+} from "../../../../clients/database/players.js";
 
 export const verifiedRouter = Router();
 

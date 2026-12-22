@@ -3,9 +3,9 @@ import { LoathingDate } from "kol.js";
 import { SkeletonOfCrimboPast } from "kol.js/domains/SkeletonOfCrimboPast";
 import {
   getDailiesForGameday,
-  getGlobalsMessage,
   upsertDaily,
-} from "../clients/database.js";
+} from "../clients/database/dailies.js";
+import { getGlobalsMessage } from "../clients/database/settings.js";
 import { dataOfLoathingClient } from "../clients/dataOfLoathing.js";
 import { discordClient } from "../clients/discord.js";
 import { getMallPrice, kolClient } from "../clients/kol.js";

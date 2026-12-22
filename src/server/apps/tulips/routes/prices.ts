@@ -5,7 +5,7 @@ import { StatusCodes } from "http-status-codes";
 import {
   getFlowerPriceHistory,
   getFlowerPriceHistoryBucketed,
-} from "../../../../clients/database.js";
+} from "../../../../clients/database/flowers.js";
 import { RANGES, type Range } from "../types.js";
 
 export const pricesRouter = Router();

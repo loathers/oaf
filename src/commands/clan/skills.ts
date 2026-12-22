@@ -9,11 +9,11 @@ import {
   DreadsylvaniaRaid,
 } from "kol.js/domains/Dreadsylvania";
 
+import { getPlayersWithRaidParticipation } from "../../clients/database/players.js";
 import {
   createRaidsWithParticipation,
   getParsedRaidIds,
-  getPlayersWithRaidParticipation,
-} from "../../clients/database.js";
+} from "../../clients/database/raids.js";
 import { discordClient } from "../../clients/discord.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.js";

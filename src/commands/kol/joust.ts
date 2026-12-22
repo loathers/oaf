@@ -6,11 +6,11 @@ import {
   RenaissanceTimes,
 } from "kol.js/domains/RenaissanceTimes";
 
+import { getMrStoreItemByName } from "../../clients/database/mrStore.js";
 import {
   getJoustState,
-  getMrStoreItemByName,
   setJoustState,
-} from "../../clients/database.js";
+} from "../../clients/database/settings.js";
 import { createEmbed, discordClient } from "../../clients/discord.js";
 import { kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";

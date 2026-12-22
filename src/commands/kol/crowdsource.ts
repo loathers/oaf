@@ -20,8 +20,8 @@ import {
   setCrowdsourcingIgnored,
   upsertDaily,
   upsertDailySubmission,
-  upsertPlayerInfo,
-} from "../../clients/database.js";
+} from "../../clients/database/dailies.js";
+import { upsertPlayerInfo } from "../../clients/database/players.js";
 import { discordClient } from "../../clients/discord.js";
 import { kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";

@@ -4,7 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { setPlayerDoneWithSkills } from "../../clients/database.js";
+import { setPlayerDoneWithSkills } from "../../clients/database/players.js";
 import { identifyPlayer } from "../../features/identifyPlayer.js";
 
 export const data = new SlashCommandBuilder()

@@ -17,7 +17,7 @@ const { alert } = vi.hoisted(() => ({ alert: vi.fn() }));
 
 const { getCurrentItems } = vi.hoisted(() => ({ getCurrentItems: vi.fn() }));
 
-vi.mock("../clients/database.js", () => ({
+vi.mock("../clients/database/mrStore.js", () => ({
   upsertMrStoreItemByName,
   clearMrStoreItemRemovedFromStore,
   setMrStoreItemRemovedFromStore,

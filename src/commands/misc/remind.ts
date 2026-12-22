@@ -23,7 +23,7 @@ import {
   deleteOldSentReminders,
   getDueReminders,
   markReminderSent,
-} from "../../clients/database.js";
+} from "../../clients/database/reminders.js";
 import { discordClient } from "../../clients/discord.js";
 
 const CHECK_DURATION: Duration = { seconds: 10 };

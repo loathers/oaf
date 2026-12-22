@@ -2,7 +2,7 @@ import { Router } from "express";
 import {
   getRafflesForCsv,
   getRafflesWithWinners,
-} from "../../../../clients/database.js";
+} from "../../../../clients/database/raffles.js";
 import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
 
 function arrayToCsv<T extends object>(data: T[], headers: (keyof T)[]): string {
