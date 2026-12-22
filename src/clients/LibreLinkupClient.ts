@@ -1,5 +1,5 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
-import { sha256 } from "js-sha256";
 
 type Patient = {
   id: string;
@@ -34,7 +34,13 @@ export class LibreLinkUpClient {
       "content-type": "application/json",
       product: "llu.android",
       version: "4.12.0",
-      ...(this.accountId ? { "account-id": sha256(this.accountId) } : {}),
+      ...(this.accountId
+        ? {
+            "account-id": createHash("sha256")
+              .update(this.accountId)
+              .digest("hex"),
+          }
+        : {}),
       ...(this.token ? { authorization: `Bearer ${this.token}` } : {}),
     };
   }

@@ -1,4 +1,3 @@
-import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
@@ -34,7 +33,7 @@ export function createOafApp(viteDevServer: ViteDevServer | null): Express {
         ? viteDevServer.middlewares
         : express.static("build/client/oaf"),
     )
-    .use(bodyParser.json())
+    .use(express.json())
     .get("/favicon.ico", (_req, res) => void res.send())
     // Public data exports
     .use("/verified.json", verifiedJsonRouter)
