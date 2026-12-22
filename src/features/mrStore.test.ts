@@ -17,22 +17,22 @@ const { alert } = vi.hoisted(() => ({ alert: vi.fn() }));
 
 const { getCurrentItems } = vi.hoisted(() => ({ getCurrentItems: vi.fn() }));
 
-vi.mock("../../clients/database.js", () => ({
+vi.mock("../clients/database.js", () => ({
   upsertMrStoreItemByName,
   clearMrStoreItemRemovedFromStore,
   setMrStoreItemRemovedFromStore,
   getMrStoreItemsInStore,
 }));
 
-vi.mock("../../clients/discord.js", () => ({
+vi.mock("../clients/discord.js", () => ({
   discordClient: { alert, on: vi.fn() },
 }));
 
-vi.mock("../../clients/kol.js", () => ({
+vi.mock("../clients/kol.js", () => ({
   kolClient: { on: vi.fn() },
 }));
 
-vi.mock("../../server/apps/oaf/routes/subs.js", () => ({
+vi.mock("../server/apps/oaf/routes/subs.js", () => ({
   determineIotmMonth: () => new Date("2026-06-01T00:00:00Z"),
 }));
 
@@ -50,7 +50,7 @@ vi.mock("kol.js/domains/MrStore", () => ({
   MrStoreUrgency: { None: 0, Soon: 1, Today: 2 } as const,
 }));
 
-const { checkStore } = await import("./_mrstore.js");
+const { checkStore } = await import("./mrStore.js");
 
 function item(name: string, urgency = 0): MrStoreItem {
   return {

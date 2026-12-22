@@ -59,7 +59,7 @@ vi.mock("../../clients/kol.js", () => ({
   },
 }));
 
-vi.mock("../misc/_globals.js", () => ({
+vi.mock("../../features/dailyGlobals.js", () => ({
   CONSENSUS_THRESHOLD: 5,
   DAILY_GLOBALS: [
     { key: "snootee", displayName: "Chez Snootée", crowdsourced: true },

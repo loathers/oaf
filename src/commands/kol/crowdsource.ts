@@ -29,7 +29,7 @@ import {
   CONSENSUS_THRESHOLD,
   DAILY_GLOBALS,
   updateGlobalsMessage,
-} from "../misc/_globals.js";
+} from "../../features/dailyGlobals.js";
 
 function isInquorateUnanimous(summary: SubmissionSummary) {
   return summary.topCount === summary.totalCount;

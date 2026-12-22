@@ -6,7 +6,7 @@ import {
 
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
 import { createEmbed } from "../../clients/discord.js";
-import { itemAutocomplete, itemOption } from "../_options.js";
+import { itemAutocomplete, itemOption } from "../../utils/commandOptions.js";
 
 export const data = new SlashCommandBuilder()
   .setName("item")

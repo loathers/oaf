@@ -6,8 +6,8 @@ import {
 
 import { assertNotRollover, clan } from "../../clients/kol.js";
 import { config } from "../../config.js";
-import { identifyPlayer } from "../_player.js";
-import { DUNGEON_CLANS } from "./_clans.js";
+import { DUNGEON_CLANS } from "../../features/dungeonClans.js";
+import { identifyPlayer } from "../../features/identifyPlayer.js";
 
 const PERMITTED_ROLE_IDS = config.WHITELIST_ROLE_IDS.split(",");
 

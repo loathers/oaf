@@ -73,7 +73,7 @@ async function loadSlashCommands() {
     new URL("./commands", import.meta.url),
   );
   for await (const filePath of walk(commandsPath)) {
-    if (!/\/[^_][^/]*(?<!\.test)\.(ts|js)$/.test(filePath)) continue;
+    if (!/(?<!\.test)\.[jt]s$/.test(filePath)) continue;
     const command: unknown = await import(filePath);
 
     if (!(await registerHandler(command, filePath))) {

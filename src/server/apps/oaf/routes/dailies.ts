@@ -7,7 +7,7 @@ import {
   getSubmissionCountsForGameday,
   setCrowdsourcingIgnored,
 } from "../../../../clients/database.js";
-import { DAILY_GLOBALS } from "../../../../commands/misc/_globals.js";
+import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.js";
 
 export const dailiesRouter = Router();
 

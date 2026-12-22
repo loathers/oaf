@@ -23,6 +23,8 @@ import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";
 import type { Player } from "../../database-types.js";
 import { formatPlayer } from "../../discordUtils.js";
+import { buildGlobals } from "../../features/dailyGlobals.js";
+import { checkStore } from "../../features/mrStore.js";
 import { renderSvg } from "../../svgConverter.js";
 import {
   getTowerStatus,
@@ -30,9 +32,7 @@ import {
   TIME_TWITCHING_TOWER,
 } from "../../timeTwitchingTower.js";
 import { englishJoin, getRandom } from "../../utils.js";
-import { checkStore } from "../kol/_mrstore.js";
 import { postRaffleOnRollover } from "../kol/raffle.js";
-import { buildGlobals } from "./_globals.js";
 
 const ADJECTIVES = [
   // Butt jokes

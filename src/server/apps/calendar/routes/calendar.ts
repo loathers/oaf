@@ -12,7 +12,7 @@ import {
   getRafflesForGamedayRange,
 } from "../../../../clients/database.js";
 import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
-import { DAILY_GLOBALS } from "../../../../commands/misc/_globals.js";
+import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.js";
 import {
   getTowerOpenGamedays,
   TIME_TWITCHING_TOOLBELT,

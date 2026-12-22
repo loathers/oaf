@@ -10,8 +10,8 @@ import { DreadsylvaniaDungeon } from "kol.js/domains/Dreadsylvania";
 import { discordClient } from "../../clients/discord.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";
+import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.js";
 import { pluralize } from "../../utils.js";
-import { DUNGEON_RUNNING_CLANS } from "./_clans.js";
 
 const dungeon = new DreadsylvaniaDungeon(kolClient);
 

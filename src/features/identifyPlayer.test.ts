@@ -14,7 +14,7 @@ vi.mock("../clients/kol.js", () => ({
 }));
 
 const { identifyPlayer, identifyPlayerOrSelf, validPlayerIdentifier } =
-  await import("./_player.js");
+  await import("./identifyPlayer.js");
 
 const GAUSIE = { id: 1197090, name: "gausie" };
 

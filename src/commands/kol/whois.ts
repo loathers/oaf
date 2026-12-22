@@ -15,9 +15,9 @@ import { createEmbed, discordClient } from "../../clients/discord.js";
 import { greenboxClient } from "../../clients/greenbox.js";
 import { snapshotClient } from "../../clients/snapshot.js";
 import { ELEMENT_EMOJI, formatPlayer } from "../../discordUtils.js";
+import { findPlayer, identifyPlayer } from "../../features/identifyPlayer.js";
 import { renderSvg } from "../../svgConverter.js";
 import { toMuseumLink, toSamsaraLink } from "../../utils.js";
-import { findPlayer, identifyPlayer } from "../_player.js";
 
 function decorateName(name: string, effect: KoLElement | null) {
   if (!effect) return bold(name);

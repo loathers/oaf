@@ -5,11 +5,11 @@ import {
   getDailiesForGameday,
   getGlobalsMessage,
   upsertDaily,
-} from "../../clients/database.js";
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
-import { discordClient } from "../../clients/discord.js";
-import { getMallPrice, kolClient } from "../../clients/kol.js";
-import { config } from "../../config.js";
+} from "../clients/database.js";
+import { dataOfLoathingClient } from "../clients/dataOfLoathing.js";
+import { discordClient } from "../clients/discord.js";
+import { getMallPrice, kolClient } from "../clients/kol.js";
+import { config } from "../config.js";
 
 // ── Daily key definitions ──
 
