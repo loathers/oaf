@@ -5,10 +5,11 @@ import {
   type MessageCreateOptions,
   messageLink,
 } from "discord.js";
-import { Router } from "express";
+import { type Response, Router } from "express";
 
 import { discordClient } from "../../../../clients/discord.js";
 import { config } from "../../../../config.js";
+import type { ApiError } from "../../../../utils/json.js";
 
 export const pilotRouter = Router();
 
@@ -48,7 +49,21 @@ async function crosspostModeratorNotice(message: Message) {
   await message.forward(await fetchSendableChannel(channelId));
 }
 
-pilotRouter.get("/", (_req, res) => {
+export type PilotOptionsResponse = {
+  channels: { name: string; id: string }[];
+  emoji: { name: string | null; id: string; url: string }[];
+};
+
+export type PilotRequest = {
+  channelId?: string;
+  content?: string;
+  reply?: string;
+  moderatorNotice?: boolean;
+};
+
+export type PilotResponse = { success: boolean; warning?: string };
+
+pilotRouter.get("/", (_req, res: Response<PilotOptionsResponse>) => {
   const guild = discordClient.guild;
 
   const channels = guild
@@ -68,19 +83,15 @@ pilotRouter.get("/", (_req, res) => {
   res.json({ channels, emoji });
 });
 
-pilotRouter.post("/", async (req, res) => {
+pilotRouter.post("/", async (req, res: Response<PilotResponse | ApiError>) => {
   const user = req.user;
   if (!user) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
 
-  const { channelId, content, reply, moderatorNotice } = req.body as {
-    channelId?: string;
-    content?: string;
-    reply?: string;
-    moderatorNotice?: boolean;
-  };
+  const { channelId, content, reply, moderatorNotice } =
+    req.body as PilotRequest;
 
   if (!channelId || !content) {
     res.json({ success: false });

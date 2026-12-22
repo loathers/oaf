@@ -1,4 +1,4 @@
-import type { PvpSeasonInfo } from "../types/calendar.js";
+import type { PvpSeasonInfo } from "../../../server/apps/calendar/types.js";
 
 type Props = {
   gameday: number;

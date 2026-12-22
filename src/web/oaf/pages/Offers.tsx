@@ -1,32 +1,10 @@
-import { useEffect, useState } from "react";
-
-type Offer = {
-  itemId: number;
-  itemName: string;
-  price: number;
-  buyer: {
-    playerId: number;
-    playerName: string;
-  };
-};
+import type { OffersResponse } from "../../../server/apps/oaf/routes/offers.js";
+import { useApi } from "../../api.js";
 
 export default function Offers() {
-  const [offers, setOffers] = useState<Offer[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch("/api/admin/offers");
-        const data = (await r.json()) as { offers: Offer[] };
-        setOffers(data.offers);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
+  const { data, error, loading } = useApi<OffersResponse>("/api/admin/offers");
   if (loading) return <p>Loading...</p>;
+  if (error) return <p>Couldn't load this page: {error.message}</p>;
 
   return (
     <table>
@@ -38,7 +16,7 @@ export default function Offers() {
         </tr>
       </thead>
       <tbody>
-        {offers.map((o) => (
+        {data.offers.map((o) => (
           <tr key={`${o.buyer.playerId}-${o.itemId}`}>
             <td>
               {o.buyer.playerName} (#{o.buyer.playerId})

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { type Response, Router } from "express";
 import {
   getRafflesForCsv,
   getRafflesWithWinners,
@@ -15,7 +15,11 @@ function arrayToCsv<T extends object>(data: T[], headers: (keyof T)[]): string {
 
 export const raffleRouter = Router();
 
-raffleRouter.get("/", async (_req, res) => {
+export type RaffleResponse = {
+  raffles: Awaited<ReturnType<typeof getRafflesWithWinners>>;
+};
+
+raffleRouter.get("/", async (_req, res: Response<RaffleResponse>) => {
   const raffles = await getRafflesWithWinners();
   res.json({ raffles });
 });

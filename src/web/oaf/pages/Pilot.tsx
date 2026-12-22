@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import type {
+  PilotOptionsResponse,
+  PilotRequest,
+  PilotResponse,
+} from "../../../server/apps/oaf/routes/pilot.js";
+import type { Jsonify } from "../../../utils/json.js";
+import { fetchJson, useApi } from "../../api.js";
 
-type Channel = { name: string; id: string };
-type Emoji = { name: string | null; id: string; url: string };
-type Result = { success: boolean; warning?: string };
+type Emoji = Jsonify<PilotOptionsResponse>["emoji"][number];
+type Result = Jsonify<PilotResponse>;
 
 function describeResult(result: Result) {
   if (!result.success)
@@ -12,29 +18,12 @@ function describeResult(result: Result) {
 }
 
 export default function Pilot() {
-  const [channels, setChannels] = useState<Channel[]>([]);
-  const [emoji, setEmoji] = useState<Emoji[]>([]);
+  const { data, error, loading } =
+    useApi<PilotOptionsResponse>("/api/admin/pilot");
   const [showEmoji, setShowEmoji] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [loading, setLoading] = useState(true);
   const messageInput = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch("/api/admin/pilot");
-        const data = (await r.json()) as {
-          channels: Channel[];
-          emoji: Emoji[];
-        };
-        setChannels(data.channels.sort((a, b) => a.name.localeCompare(b.name)));
-        setEmoji(data.emoji);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
 
   function addEmoji(e: Emoji) {
     const el = messageInput.current;
@@ -49,7 +38,7 @@ export default function Pilot() {
     setResult(null);
 
     const form = new FormData(ev.currentTarget);
-    const body = {
+    const body: PilotRequest = {
       channelId: form.get("channelId") as string,
       content: form.get("content") as string,
       reply: form.get("reply") as string,
@@ -57,14 +46,13 @@ export default function Pilot() {
     };
 
     try {
-      const r = await fetch("/api/admin/pilot", {
+      const sent = await fetchJson<PilotResponse>("/api/admin/pilot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = (await r.json()) as Result;
-      setResult(data);
-      if (data.success && messageInput.current) {
+      setResult(sent);
+      if (sent.success && messageInput.current) {
         messageInput.current.value = "";
       }
     } catch {
@@ -75,6 +63,12 @@ export default function Pilot() {
   }
 
   if (loading) return <p>Loading...</p>;
+  if (error) return <p>Couldn't load this page: {error.message}</p>;
+
+  const { emoji } = data;
+  const channels = data.channels.toSorted((a, b) =>
+    a.name.localeCompare(b.name),
+  );
 
   const alert = result && describeResult(result);
 

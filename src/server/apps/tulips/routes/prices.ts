@@ -1,16 +1,28 @@
 import { startOfYear, sub } from "date-fns";
-import { Router } from "express";
+import { type Response, Router } from "express";
 import { StatusCodes } from "http-status-codes";
 
 import {
   getFlowerPriceHistory,
   getFlowerPriceHistoryBucketed,
 } from "../../../../clients/database/flowers.js";
+import type { ApiError } from "../../../../utils/json.js";
 import { RANGES, type Range } from "../types.js";
 
 export const pricesRouter = Router();
 
-pricesRouter.get("/", async (req, res) => {
+type OHLC = { open: number; high: number; low: number; close: number };
+
+export type PricesResponse = {
+  prices: {
+    createdAt: Date;
+    red: number | OHLC;
+    white: number | OHLC;
+    blue: number | OHLC;
+  }[];
+};
+
+pricesRouter.get("/", async (req, res: Response<PricesResponse | ApiError>) => {
   const range = typeof req.query.range === "string" ? req.query.range : "1D";
   const config = RANGES[range as Range] ?? RANGES["1D"];
   const since =

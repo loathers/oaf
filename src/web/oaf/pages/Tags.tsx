@@ -1,34 +1,12 @@
-import { useEffect, useState } from "react";
-
+import type { TagsResponse } from "../../../server/apps/oaf/routes/tags.js";
+import { useApi } from "../../api.js";
 import { DynamicDiscordMessage } from "../components/DiscordMessage.js";
 import { DiscordUser } from "../components/DiscordUser.js";
 
-type Tag = {
-  tag: string;
-  guildId: string;
-  channelId: string;
-  messageId: string;
-  createdAt: string;
-  createdBy: string;
-};
-
 export default function Tags() {
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch("/api/admin/tags");
-        const data = (await r.json()) as { tags: Tag[] };
-        setTags(data.tags);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
+  const { data, error, loading } = useApi<TagsResponse>("/api/admin/tags");
   if (loading) return <p>Loading...</p>;
+  if (error) return <p>Couldn't load this page: {error.message}</p>;
 
   return (
     <table>
@@ -41,7 +19,7 @@ export default function Tags() {
         </tr>
       </thead>
       <tbody>
-        {tags.map((t) => (
+        {data.tags.map((t) => (
           <tr key={t.tag}>
             <td>
               <code>{t.tag}</code>

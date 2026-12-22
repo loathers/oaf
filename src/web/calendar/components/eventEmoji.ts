@@ -1,5 +1,8 @@
 import { TIME_TWITCHING_TOWER } from "../../../features/timeTwitchingTower.js";
-import type { MrStoreItemEvent, PvpSeasonInfo } from "../types/calendar.js";
+import type {
+  MrStoreItemEvent,
+  PvpSeasonInfo,
+} from "../../../server/apps/calendar/types.js";
 
 export const HOLIDAY_EMOJI: Record<string, string> = {
   "Festival of Jarlsberg": "🪄",

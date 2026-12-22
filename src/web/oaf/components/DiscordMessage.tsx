@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import type { MessageResponse } from "../../../server/apps/oaf/routes/message.js";
+import type { Jsonify } from "../../../utils/json.js";
+import { useApi } from "../../api.js";
 
 const formatDate = (d: Date) => {
   const days = Math.ceil(((Date.now() - d.getTime()) / 1000) * 60 * 60 * 24);
@@ -7,15 +9,10 @@ const formatDate = (d: Date) => {
   } ${d.toLocaleTimeString(undefined, { timeStyle: "short" })}`;
 };
 
-type MessageData = {
-  authorAvatar: string;
-  authorName: string;
-  createdAt: string;
-  content: string;
-};
+type MessageData = Jsonify<MessageResponse>["message"];
 
 type Props = {
-  message: MessageData | null;
+  message: MessageData;
 };
 
 export default function DiscordMessage({ message }: Props) {
@@ -66,21 +63,8 @@ export function DynamicDiscordMessage({
   channelId,
   messageId,
 }: DynamicProps) {
-  const [message, setMessage] = useState<MessageData | null>(null);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch(
-          `/api/resources/message?guildId=${guildId}&channelId=${channelId}&messageId=${messageId}`,
-        );
-        const data = (await r.json()) as { message: MessageData | null };
-        setMessage(data.message);
-      } catch {
-        setMessage(null);
-      }
-    })();
-  }, [guildId, channelId, messageId]);
-
-  return <DiscordMessage message={message} />;
+  const { data } = useApi<MessageResponse>(
+    `/api/resources/message?${new URLSearchParams({ guildId, channelId, messageId })}`,
+  );
+  return <DiscordMessage message={data?.message ?? null} />;
 }

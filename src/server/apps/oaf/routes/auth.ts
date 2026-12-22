@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { Router } from "express";
+import type { ApiError } from "../../../../utils/json.js";
 import { signToken, verifyToken } from "../../../../utils/jwt.js";
 
 export type User = {
@@ -67,11 +68,16 @@ export function logoutHandler(_req: Request, res: Response) {
 
 export const authRouter = Router();
 
-authRouter.get("/me", async (req: Request, res: Response) => {
-  const user = await getUserFromCookie(req);
-  if (!user) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  res.json({ user });
-});
+export type MeResponse = { user: User };
+
+authRouter.get(
+  "/me",
+  async (req: Request, res: Response<MeResponse | ApiError>) => {
+    const user = await getUserFromCookie(req);
+    if (!user) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    res.json({ user });
+  },
+);

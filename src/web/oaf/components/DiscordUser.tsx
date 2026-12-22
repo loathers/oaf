@@ -1,23 +1,11 @@
-import { useEffect, useState } from "react";
+import type { UserResponse } from "../../../server/apps/oaf/routes/user.js";
+import { useApi } from "../../api.js";
 
 type Props = {
   id: string;
 };
 
 export function DiscordUser({ id }: Props) {
-  const [name, setName] = useState<string | null>(null);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch(`/api/resources/user?id=${id}`);
-        const data = (await r.json()) as { user: { name: string } | null };
-        setName(data.user?.name ?? null);
-      } catch {
-        setName(null);
-      }
-    })();
-  }, [id]);
-
-  return <span>{name ?? id}</span>;
+  const { data } = useApi<UserResponse>(`/api/resources/user?id=${id}`);
+  return <span>{data?.user?.name ?? id}</span>;
 }

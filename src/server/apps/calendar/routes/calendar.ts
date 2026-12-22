@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { type Response, Router } from "express";
 import { LoathingDate, toWikiLink } from "kol.js";
 import {
   MAYAM_CALENDAR_START_GAMEDAY,
@@ -17,13 +17,14 @@ import {
   getTowerOpenGamedays,
   TIME_TWITCHING_TOOLBELT,
 } from "../../../../features/timeTwitchingTower.js";
+import type { ApiError } from "../../../../utils/json.js";
 import type {
   CalendarData,
   MrStoreItemEvent,
   PvpSeasonInfo,
   TextSegment,
   YamBatteryEffect,
-} from "../../../../web/calendar/types/calendar.js";
+} from "../types.js";
 
 const numberFormat = new Intl.NumberFormat();
 
@@ -124,7 +125,7 @@ const dateToGameday = (d: Date) =>
 
 export const calendarRouter = Router();
 
-calendarRouter.get("/", async (req, res) => {
+calendarRouter.get("/", async (req, res: Response<CalendarData | ApiError>) => {
   const from = Number(req.query.from);
   const to = Number(req.query.to);
 

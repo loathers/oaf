@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { type Response, Router } from "express";
 
 import {
   getVerifiedPlayerIds,
@@ -7,7 +7,11 @@ import {
 
 export const verifiedRouter = Router();
 
-verifiedRouter.get("/", async (_req, res) => {
+export type VerifiedResponse = {
+  players: Awaited<ReturnType<typeof getVerifiedPlayers>>;
+};
+
+verifiedRouter.get("/", async (_req, res: Response<VerifiedResponse>) => {
   const players = await getVerifiedPlayers();
   res.json({ players });
 });

@@ -1,7 +1,10 @@
 import { LoathingDate } from "kol.js";
 import React from "react";
 
-import type { MrStoreItemEvent, PvpSeasonInfo } from "../types/calendar.js";
+import type {
+  MrStoreItemEvent,
+  PvpSeasonInfo,
+} from "../../../server/apps/calendar/types.js";
 import { BouncingEmoji } from "./BouncingEmoji.js";
 import CalendarNav from "./CalendarNav.js";
 import { getDayEvents } from "./eventEmoji.js";

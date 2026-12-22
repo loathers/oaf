@@ -1,10 +1,10 @@
 import { LoathingDate } from "kol.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
-
+import type { CalendarData } from "../../../server/apps/calendar/types.js";
+import { fetchJson } from "../../api.js";
 import DayDetail from "../components/DayDetail.js";
 import GregorianCalendar from "../components/GregorianCalendar.js";
 import KolCalendar from "../components/KolCalendar.js";
-import type { CalendarData } from "../types/calendar.js";
 
 type View = "gregorian" | "kol";
 
@@ -35,6 +35,15 @@ function getGamedayFromHash(): number | null {
   const n = Number(hash);
   return hash && Number.isInteger(n) ? n : null;
 }
+
+const EMPTY_CALENDAR: CalendarData = {
+  dailies: {},
+  raffles: {},
+  mrStoreItemEvents: {},
+  towerOpenDays: [],
+  pvpSeasons: {},
+  yamBattery: {},
+};
 
 export default function CalendarPage() {
   const now = useMemo(() => {
@@ -71,14 +80,7 @@ export default function CalendarPage() {
     return () => document.body.classList.remove("moonlight-mode");
   }, [moonlightMode]);
 
-  const [data, setData] = useState<CalendarData>({
-    dailies: {},
-    raffles: {},
-    mrStoreItemEvents: {},
-    towerOpenDays: [],
-    pvpSeasons: {},
-    yamBattery: {},
-  });
+  const [data, setData] = useState<CalendarData>(EMPTY_CALENDAR);
   const [loading, setLoading] = useState(false);
 
   const range = useMemo(
@@ -90,21 +92,23 @@ export default function CalendarPage() {
   );
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    fetch(`/api/calendar?from=${range.from}&to=${range.to}`)
-      .then((r) => r.json() as Promise<CalendarData>)
-      .then(setData)
-      .catch(() =>
-        setData({
-          dailies: {},
-          raffles: {},
-          mrStoreItemEvents: {},
-          towerOpenDays: [],
-          pvpSeasons: {},
-          yamBattery: {},
-        }),
-      )
-      .finally(() => setLoading(false));
+    void (async () => {
+      try {
+        const calendar = await fetchJson<CalendarData>(
+          `/api/calendar?from=${range.from}&to=${range.to}`,
+        );
+        if (!cancelled) setData(calendar);
+      } catch {
+        if (!cancelled) setData(EMPTY_CALENDAR);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [range.from, range.to]);
 
   const navigateGregorian = useCallback(

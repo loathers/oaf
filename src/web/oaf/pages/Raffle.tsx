@@ -1,21 +1,8 @@
-import { useEffect, useState } from "react";
+import type { RaffleResponse } from "../../../server/apps/oaf/routes/raffle.js";
+import type { Jsonify } from "../../../utils/json.js";
+import { useApi } from "../../api.js";
 
-type Winner = {
-  tickets: number;
-  place: number;
-  player: {
-    playerName: string;
-    playerId: number;
-    discordId: string | null;
-  };
-};
-
-type Raffle = {
-  gameday: number;
-  firstPrize: number;
-  secondPrize: number;
-  winners: Winner[];
-};
+type Winner = Jsonify<RaffleResponse>["raffles"][number]["winners"][number];
 
 function formatWinners(winners: Winner[]) {
   return winners.map((w) => (
@@ -27,22 +14,9 @@ function formatWinners(winners: Winner[]) {
 }
 
 export default function Raffle() {
-  const [raffles, setRaffles] = useState<Raffle[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch("/api/admin/raffle");
-        const data = (await r.json()) as { raffles: Raffle[] };
-        setRaffles(data.raffles);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
+  const { data, error, loading } = useApi<RaffleResponse>("/api/admin/raffle");
   if (loading) return <p>Loading...</p>;
+  if (error) return <p>Couldn't load this page: {error.message}</p>;
 
   return (
     <table>
@@ -56,7 +30,7 @@ export default function Raffle() {
         </tr>
       </thead>
       <tbody>
-        {raffles.map((r) => (
+        {data.raffles.map((r) => (
           <tr key={r.gameday}>
             <td>{r.gameday}</td>
             <td>{r.firstPrize}</td>

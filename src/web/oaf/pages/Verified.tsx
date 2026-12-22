@@ -1,30 +1,13 @@
-import { useEffect, useState } from "react";
-
+import type { VerifiedResponse } from "../../../server/apps/oaf/routes/verified.js";
+import { useApi } from "../../api.js";
 import { DiscordUser } from "../components/DiscordUser.js";
 
-type Player = {
-  playerId: number;
-  playerName: string;
-  discordId: string | null;
-};
-
 export default function Verified() {
-  const [players, setPlayers] = useState<Player[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch("/api/admin/verified");
-        const data = (await r.json()) as { players: Player[] };
-        setPlayers(data.players);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
+  const { data, error, loading } = useApi<VerifiedResponse>(
+    "/api/admin/verified",
+  );
   if (loading) return <p>Loading...</p>;
+  if (error) return <p>Couldn't load this page: {error.message}</p>;
 
   return (
     <table>
@@ -35,7 +18,7 @@ export default function Verified() {
         </tr>
       </thead>
       <tbody>
-        {players.map((p) => (
+        {data.players.map((p) => (
           <tr key={p.playerId}>
             <td>
               {p.playerName} (#{p.playerId})

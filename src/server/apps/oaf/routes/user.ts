@@ -1,10 +1,14 @@
-import { Router } from "express";
+import { type Response, Router } from "express";
 
 import { discordClient } from "../../../../clients/discord.js";
 
 export const userRouter = Router();
 
-userRouter.get("/", async (req, res) => {
+export type UserResponse = {
+  user: { name: string; avatar: string } | null;
+};
+
+userRouter.get("/", async (req, res: Response<UserResponse>) => {
   const id = req.query.id as string | undefined;
 
   if (!id) {

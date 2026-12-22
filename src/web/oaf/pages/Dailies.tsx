@@ -1,31 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import type {
+  DailiesResponse,
+  DailySubmissionsResponse,
+  IgnoreResponse,
+} from "../../../server/apps/oaf/routes/dailies.js";
+import type { Jsonify } from "../../../utils/json.js";
+import { fetchJson, useApi } from "../../api.js";
 
-type DailyEntry = {
-  key: string;
-  displayName: string;
-  crowdsourced: boolean;
-  value: string | null;
-  thresholdReached: boolean | null;
-  submissionCount: number;
-};
-
-type Submission = {
-  playerId: number;
-  playerName: string;
-  value: string;
-  submittedAt: string;
-  crowdsourcingIgnored: boolean;
-};
+type Submission = Jsonify<DailySubmissionsResponse>["submissions"][number];
 
 export default function Dailies() {
-  const [dailies, setDailies] = useState<DailyEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, error, loading } =
+    useApi<DailiesResponse>("/api/admin/dailies");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
 
   const ignore = async (playerId: number) => {
-    await fetch(`/api/admin/dailies/ignore/${playerId}`, { method: "POST" });
+    await fetchJson<IgnoreResponse>(`/api/admin/dailies/ignore/${playerId}`, {
+      method: "POST",
+    });
     setSubmissions((prev) =>
       prev.map((s) =>
         s.playerId === playerId ? { ...s, crowdsourcingIgnored: true } : s,
@@ -34,27 +28,15 @@ export default function Dailies() {
   };
 
   const unignore = async (playerId: number) => {
-    await fetch(`/api/admin/dailies/ignore/${playerId}`, { method: "DELETE" });
+    await fetchJson<IgnoreResponse>(`/api/admin/dailies/ignore/${playerId}`, {
+      method: "DELETE",
+    });
     setSubmissions((prev) =>
       prev.map((s) =>
         s.playerId === playerId ? { ...s, crowdsourcingIgnored: false } : s,
       ),
     );
   };
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const r = await fetch("/api/admin/dailies");
-        const data = (await r.json()) as {
-          dailies: DailyEntry[];
-        };
-        setDailies(data.dailies);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
 
   const loadDetail = async (key: string) => {
     if (selectedKey === key) {
@@ -64,16 +46,19 @@ export default function Dailies() {
     setSelectedKey(key);
     setDetailLoading(true);
     try {
-      const r = await fetch(`/api/admin/dailies/${key}`);
-      const data = (await r.json()) as { submissions: Submission[] };
-      setSubmissions(data.submissions);
+      const detail = await fetchJson<DailySubmissionsResponse>(
+        `/api/admin/dailies/${key}`,
+      );
+      setSubmissions(detail.submissions);
     } finally {
       setDetailLoading(false);
     }
   };
 
   if (loading) return <p>Loading...</p>;
+  if (error) return <p>Couldn't load this page: {error.message}</p>;
 
+  const { dailies } = data;
   const consensusValue = dailies.find((d) => d.key === selectedKey)?.value;
 
   const grouped = submissions.reduce<Record<string, Submission[]>>((acc, s) => {

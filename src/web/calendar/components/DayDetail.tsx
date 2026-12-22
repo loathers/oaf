@@ -1,4 +1,4 @@
-import type { CalendarData } from "../types/calendar.js";
+import type { CalendarData } from "../../../server/apps/calendar/types.js";
 import DailiesSection from "./DailiesSection.js";
 import DateSection from "./DateSection.js";
 import HolidaysSection from "./HolidaysSection.js";

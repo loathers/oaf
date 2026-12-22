@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 
+import type { PricesResponse } from "../../server/apps/tulips/routes/prices.js";
 import { RANGES, type Range } from "../../server/apps/tulips/types.js";
+import type { Jsonify } from "../../utils/json.js";
+import { fetchJson } from "../api.js";
 import TulipCard from "./components/TulipCard.js";
 
-type OHLC = { open: number; high: number; low: number; close: number };
-type ColorValue = number | OHLC;
-
-type PriceEntry = {
-  red: ColorValue;
-  white: ColorValue;
-  blue: ColorValue;
-  createdAt: string;
-};
+type PriceEntry = Jsonify<PricesResponse>["prices"][number];
+type ColorValue = PriceEntry["red"];
+type OHLC = Exclude<ColorValue, number>;
 
 function isOHLC(v: ColorValue): v is OHLC {
   return typeof v === "object";
@@ -56,9 +53,9 @@ export default function App() {
 
   const fetchPrices = useCallback(async () => {
     try {
-      const r = await fetch(`/api/prices?range=${range}`);
-      if (!r.ok) throw new Error(`Failed to fetch prices (${r.status})`);
-      const data = (await r.json()) as { prices: PriceEntry[] };
+      const data = await fetchJson<PricesResponse>(
+        `/api/prices?range=${range}`,
+      );
       setPrices(data.prices);
       setError(null);
       setLastUpdated(new Date());

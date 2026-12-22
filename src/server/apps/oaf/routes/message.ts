@@ -1,10 +1,19 @@
-import { Router } from "express";
+import { type Response, Router } from "express";
 
 import { discordClient } from "../../../../clients/discord.js";
 
 export const messageRouter = Router();
 
-messageRouter.get("/", async (req, res) => {
+export type MessageResponse = {
+  message: {
+    authorName: string;
+    authorAvatar: string;
+    content: string;
+    createdAt: Date;
+  } | null;
+};
+
+messageRouter.get("/", async (req, res: Response<MessageResponse>) => {
   const guildId = req.query.guildId as string | undefined;
   const channelId = req.query.channelId as string | undefined;
   const messageId = req.query.messageId as string | undefined;

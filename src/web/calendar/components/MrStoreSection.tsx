@@ -1,6 +1,6 @@
 import { toWikiLink } from "kol.js";
 
-import type { MrStoreItemEvent } from "../types/calendar.js";
+import type { MrStoreItemEvent } from "../../../server/apps/calendar/types.js";
 import { localTimeFormat } from "./localTimeFormat.js";
 
 function suffix(event: MrStoreItemEvent): string {
