@@ -1,5 +1,5 @@
 import { LoathingDate } from "kol.js";
-import { Kysely, PostgresDialect, sql } from "kysely";
+import { Kysely, type NotNull, PostgresDialect, sql } from "kysely";
 import pg from "pg";
 
 import { config } from "../config.js";
@@ -40,6 +40,7 @@ export async function getVerifiedPlayers() {
     .selectFrom("Player")
     .selectAll()
     .where("discordId", "is not", null)
+    .$narrowType<{ discordId: NotNull }>()
     .execute();
 }
 
@@ -97,14 +98,10 @@ export async function findPlayerWithRaffleWins(where: {
     crowdsourcingIgnored: rows[0].crowdsourcingIgnored,
   } satisfies Player;
 
-  const raffleWins = rows
-    .filter((r) => r.gameday !== null)
-    .map((r) => ({
-      gameday: r.gameday!,
-      playerId: player.playerId,
-      place: r.place!,
-      tickets: r.tickets!,
-    }));
+  const raffleWins = rows.flatMap(({ gameday, place, tickets }) => {
+    if (gameday === null || place === null || tickets === null) return [];
+    return [{ gameday, playerId: player.playerId, place, tickets }];
+  });
 
   return { ...player, raffleWins };
 }
@@ -247,6 +244,7 @@ export async function getMapPositions() {
     .select(["latitude", "longitude"])
     .where("latitude", "is not", null)
     .where("longitude", "is not", null)
+    .$narrowType<{ latitude: NotNull; longitude: NotNull }>()
     .execute();
 }
 

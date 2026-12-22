@@ -17,12 +17,12 @@ let hermit: Monster;
 
 beforeAll(async () => {
   const client = await testDb;
-  const dolMonster = await client.query.findOne(
+  const dolMonster = await client.query.findOneOrFail(
     DolMonster,
     { id: 1781 },
     { populate: ["drops.item"] },
   );
-  hermit = new Monster(dolMonster!);
+  hermit = new Monster(dolMonster);
 });
 
 describe("Wiki link", () => {

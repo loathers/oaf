@@ -26,7 +26,7 @@ vi.mock("kol.js", async (importOriginal) => {
 
 async function loadItem(id: number): Promise<Item> {
   const client = await testDb;
-  const dolItem = await client.query.findOne(
+  const dolItem = await client.query.findOneOrFail(
     DolItem,
     { id },
     {
@@ -39,7 +39,7 @@ async function loadItem(id: number): Promise<Item> {
       ],
     },
   );
-  return new Item(dolItem!);
+  return new Item(dolItem);
 }
 
 let tofurkeyLeg: Item;

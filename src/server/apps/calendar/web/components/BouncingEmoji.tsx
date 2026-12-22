@@ -37,22 +37,22 @@ export function BouncingEmoji() {
     let lastTime = 0;
     let animId = 0;
 
-    function resize() {
-      const rect = container!.getBoundingClientRect();
-      canvas!.width = rect.width;
-      canvas!.height = rect.height;
-    }
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    };
 
     resize();
 
-    function animate(time: number) {
+    const animate = (time: number) => {
       const dt = Math.min((time - lastTime) / 1000, 0.05);
       lastTime = time;
 
-      const w = canvas!.width;
-      const h = canvas!.height;
+      const w = canvas.width;
+      const h = canvas.height;
 
-      ctx!.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
 
       for (const p of particles) {
         p.vy += GRAVITY * dt;
@@ -87,14 +87,14 @@ export function BouncingEmoji() {
           p.vy = Math.abs(p.vy) * DAMPING;
         }
 
-        ctx!.font = `${p.size}px serif`;
-        ctx!.textAlign = "center";
-        ctx!.textBaseline = "middle";
-        ctx!.fillText(p.emoji, p.x, p.y);
+        ctx.font = `${p.size}px serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.emoji, p.x, p.y);
       }
 
       animId = requestAnimationFrame(animate);
-    }
+    };
 
     animId = requestAnimationFrame(animate);
 

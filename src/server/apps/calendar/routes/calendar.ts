@@ -231,15 +231,19 @@ calendarRouter.get("/", async (req, res) => {
     dailies: Object.fromEntries(
       [...dailiesByGameday.entries()].map(([gameday, entries]) => [
         gameday,
-        entries
-          .filter((e) => dailyDisplayNames.has(e.key))
-          .map((e) => ({
-            key: e.key,
-            displayName: dailyDisplayNames.get(e.key)!,
-            value: e.value,
-            rendered: renderDaily(e.key, e.value),
-            thresholdReached: e.thresholdReached,
-          })),
+        entries.flatMap((e) => {
+          const displayName = dailyDisplayNames.get(e.key);
+          if (displayName === undefined) return [];
+          return [
+            {
+              key: e.key,
+              displayName,
+              value: e.value,
+              rendered: renderDaily(e.key, e.value),
+              thresholdReached: e.thresholdReached,
+            },
+          ];
+        }),
       ]),
     ),
     raffles: Object.fromEntries(

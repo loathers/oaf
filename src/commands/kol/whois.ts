@@ -138,12 +138,12 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const greenboxes = [
       ["Greenbox", await greenboxClient.getInfo(player)] as const,
       ["Snapshot", await snapshotClient.getInfo(player)] as const,
-    ]
-      .filter(([, info]) => info !== null)
-      .map(
-        ([name, info]) =>
-          `${hyperlink(name, info!.link)} (updated ${time(info!.date, "R")})`,
-      );
+    ].flatMap(([name, info]) => {
+      if (!info) return [];
+      return [
+        `${hyperlink(name, info.link)} (updated ${time(info.date, "R")})`,
+      ];
+    });
 
     fields.push({
       name: "Greenboxes",

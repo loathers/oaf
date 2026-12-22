@@ -46,8 +46,9 @@ async function getJsRef() {
 
   const functions = new Map<string, string[]>();
   for (const match of matches) {
-    if (!functions.has(match[2])) functions.set(match[2], []);
-    functions.get(match[2])!.push(match[1]);
+    const signatures = functions.get(match[2]) ?? [];
+    signatures.push(match[1]);
+    functions.set(match[2], signatures);
   }
   return functions;
 }
@@ -60,10 +61,13 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   switch (subcommand) {
     case "wiki": {
       const item = interaction.options.getString("term", true);
-      const { error, results } = await googleSearch(
-        config.MAFIA_CUSTOM_SEARCH!,
-        item,
-      );
+      const context = config.MAFIA_CUSTOM_SEARCH;
+      if (!context) {
+        return interaction.editReply(
+          "Searching the KoLmafia wiki hasn't been configured.",
+        );
+      }
+      const { error, results } = await googleSearch(context, item);
 
       if (error && error.status !== StatusCodes.NOT_FOUND) {
         await discordClient.alert(
@@ -103,7 +107,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     case "js": {
       const func = interaction.options.getString("function", true);
       JS_FUNCTION_CACHE = await getJsRef();
-      if (!JS_FUNCTION_CACHE.has(func)) {
+      const signatures = JS_FUNCTION_CACHE.get(func);
+      if (!signatures) {
         return interaction.editReply({
           content: null,
           embeds: [
@@ -116,7 +121,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       }
 
       return interaction.editReply({
-        content: codeBlock("ts", JS_FUNCTION_CACHE.get(func)!.join("\n")),
+        content: codeBlock("ts", signatures.join("\n")),
         allowedMentions: {
           parse: [],
         },

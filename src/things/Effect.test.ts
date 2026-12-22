@@ -21,13 +21,21 @@ beforeAll(async () => {
   const client = await testDb;
   const em = client.query;
   pastaEffect = new Effect(
-    (await em.findOne(DolEffect, { id: 23 }, { populate: ["modifiers"] }))!,
+    await em.findOneOrFail(DolEffect, { id: 23 }, { populate: ["modifiers"] }),
   );
   avatarEffect = new Effect(
-    (await em.findOne(DolEffect, { id: 1888 }, { populate: ["modifiers"] }))!,
+    await em.findOneOrFail(
+      DolEffect,
+      { id: 1888 },
+      { populate: ["modifiers"] },
+    ),
   );
   barMonster = new Monster(
-    (await em.findOne(DolMonster, { id: 202 }, { populate: ["drops.item"] }))!,
+    await em.findOneOrFail(
+      DolMonster,
+      { id: 202 },
+      { populate: ["drops.item"] },
+    ),
   );
 });
 

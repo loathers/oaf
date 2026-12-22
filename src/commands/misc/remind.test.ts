@@ -1,5 +1,13 @@
 import { add } from "date-fns";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vitest";
 
 import { parseDuration } from "./remind.js";
 
@@ -51,6 +59,8 @@ describe("Parsing", () => {
   test("Can use custom duration string", () => {
     vi.setSystemTime(new Date(2000, 1, 1));
 
-    expect(add(new Date(), parseDuration("1d")!)).toEqual(new Date(2000, 1, 2));
+    const duration = parseDuration("1d");
+    assert(duration);
+    expect(add(new Date(), duration)).toEqual(new Date(2000, 1, 2));
   });
 });

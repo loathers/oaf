@@ -155,7 +155,7 @@ async function synchroniseRoles(client: Client) {
 
   for (const missing of playersWithDiscordId) {
     try {
-      const member = await guild.members.fetch(missing.discordId!);
+      const member = await guild.members.fetch(missing.discordId);
       await member.roles.add(role);
     } catch (error) {
       if (

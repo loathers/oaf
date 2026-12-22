@@ -66,7 +66,7 @@ async function renderMap(interaction: ChatInputCommandInteraction) {
   const positions = await getMapPositions();
 
   const coords = positions.map(({ longitude, latitude }) =>
-    longLatToRobinson(longitude!, latitude!),
+    longLatToRobinson(longitude, latitude),
   );
 
   const svg = dedent`

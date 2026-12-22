@@ -122,7 +122,7 @@ export class LibreLinkUpClient {
     const data = await this.read();
     return data
       .toSorted((a, b) => (a.date > b.date ? -1 : a.date < b.date ? 1 : 0))
-      .at(0)!;
+      .at(0);
   }
 }
 

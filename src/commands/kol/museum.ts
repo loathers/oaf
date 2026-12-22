@@ -70,10 +70,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 
   const grouped = groupToMap(data.collections, (d) => d.rank);
-  const ranks = [...grouped.keys()].sort((a, b) => a - b);
+  const ranks = [...grouped.entries()].sort(([a], [b]) => a - b);
 
-  const leaderboard = ranks.map((r) => {
-    const collection = grouped.get(r)!;
+  const leaderboard = ranks.map(([r, collection]) => {
     const players = collection.map((c) => c.player.name);
     const playersString = (
       players.length > 4

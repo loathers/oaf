@@ -40,8 +40,9 @@ export function groupToMap<K, V>(
   const map = new Map<K, V[]>();
   for (let i = 0; i < array.length; i++) {
     const key = callbackFn(array[i], i, array);
-    if (!map.has(key)) map.set(key, [] as V[]);
-    map.get(key)!.push(array[i]);
+    const group = map.get(key) ?? [];
+    group.push(array[i]);
+    map.set(key, group);
   }
   return map;
 }

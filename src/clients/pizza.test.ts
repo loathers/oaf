@@ -13,11 +13,15 @@ beforeAll(async () => {
   const em = client.query;
   // Effect 23: hookah-eligible
   hookahEffect = new Effect(
-    (await em.findOne(DolEffect, { id: 23 }, { populate: ["modifiers"] }))!,
+    await em.findOneOrFail(DolEffect, { id: 23 }, { populate: ["modifiers"] }),
   );
   // Effect 1888: avatar (hookah-ineligible)
   avatarEffect = new Effect(
-    (await em.findOne(DolEffect, { id: 1888 }, { populate: ["modifiers"] }))!,
+    await em.findOneOrFail(
+      DolEffect,
+      { id: 1888 },
+      { populate: ["modifiers"] },
+    ),
   );
 });
 

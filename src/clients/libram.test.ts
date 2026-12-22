@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 
 import {
   formatTopicEmbed,
@@ -18,7 +18,11 @@ const typedocData = JSON.parse(
 ) as TypedocRoot;
 
 const topics = parseTopics(typedocData);
-const byName = (name: string) => topics.find((t) => t.name === name)!;
+const byName = (name: string) => {
+  const topic = topics.find((t) => t.name === name);
+  assert(topic, `No topic named ${name}`);
+  return topic;
+};
 
 describe("parseTopics", () => {
   test("parses all root children", () => {
@@ -222,15 +226,15 @@ describe("renderType with real typedoc data", () => {
   test("renders the have function return type", () => {
     const have = byName("have");
     const sig = have.declaration.signatures?.[0];
-    expect(sig).toBeDefined();
-    expect(renderType(sig!.type)).toBe("boolean");
+    assert(sig);
+    expect(renderType(sig.type)).toBe("boolean");
   });
 
   test("renders the have function parameter type as a union", () => {
     const have = byName("have");
     const param = have.declaration.signatures?.[0]?.parameters?.[0];
-    expect(param).toBeDefined();
-    const rendered = renderType(param!.type);
+    assert(param);
+    const rendered = renderType(param.type);
     expect(rendered).toContain("Effect");
     expect(rendered).toContain("Item");
     expect(rendered).toContain("|");
@@ -258,24 +262,24 @@ describe("formatTopicEmbed", () => {
       expect(result.title).toBe("maxBy");
       expect(result.description).toContain("best element");
       const paramField = result.fields.find((f) => f.name === "Parameters");
-      expect(paramField).toBeDefined();
-      expect(paramField!.value).toContain("**array**");
-      expect(paramField!.value).toContain("**optimizer**");
+      assert(paramField);
+      expect(paramField.value).toContain("**array**");
+      expect(paramField.value).toContain("**optimizer**");
     });
 
     test("includes return description when available", () => {
       const result = formatTopicEmbed(byName("maxBy"));
       const returnField = result.fields.find((f) => f.name === "Returns");
-      expect(returnField).toBeDefined();
-      expect(returnField!.value).toBeTruthy();
+      assert(returnField);
+      expect(returnField.value).toBeTruthy();
     });
 
     test("formats function with multiple overloads", () => {
       const result = formatTopicEmbed(byName("maxBy"));
       const sigBlock = result.description.match(/```ts\n([\s\S]*?)\n```/);
-      expect(sigBlock).toBeTruthy();
+      assert(sigBlock);
       // maxBy has multiple overloads
-      const signatures = sigBlock![1].split("\n");
+      const signatures = sigBlock[1].split("\n");
       expect(signatures.length).toBeGreaterThanOrEqual(2);
     });
   });
@@ -300,7 +304,7 @@ describe("formatTopicEmbed", () => {
         const defaultField = result.fields.find(
           (f) => f.name === "Default Value",
         );
-        expect(defaultField).toBeDefined();
+        assert(defaultField);
       }
     });
   });
@@ -311,21 +315,21 @@ describe("formatTopicEmbed", () => {
       expect(result.title).toBe("Clan");
 
       const propsField = result.fields.find((f) => f.name === "Properties");
-      expect(propsField).toBeDefined();
-      expect(propsField!.value).toContain("id");
-      expect(propsField!.value).toContain("name");
+      assert(propsField);
+      expect(propsField.value).toContain("id");
+      expect(propsField.value).toContain("name");
 
       const staticField = result.fields.find(
         (f) => f.name === "Static Methods",
       );
-      expect(staticField).toBeDefined();
-      expect(staticField!.value).toContain("get()");
+      assert(staticField);
+      expect(staticField.value).toContain("get()");
 
       const instanceField = result.fields.find(
         (f) => f.name === "Instance Methods",
       );
-      expect(instanceField).toBeDefined();
-      expect(instanceField!.value).toContain("join()");
+      assert(instanceField);
+      expect(instanceField.value).toContain("join()");
     });
 
     test("formats Macro class", () => {
@@ -341,16 +345,16 @@ describe("formatTopicEmbed", () => {
       expect(result.title).toBe("AprilingBandHelmet");
 
       const funcField = result.fields.find((f) => f.name === "Functions");
-      expect(funcField).toBeDefined();
-      expect(funcField!.value).toContain("```ts");
-      expect(funcField!.value).toContain("have()");
-      expect(funcField!.value).toContain("canJoinSection()");
+      assert(funcField);
+      expect(funcField.value).toContain("```ts");
+      expect(funcField.value).toContain("have()");
+      expect(funcField.value).toContain("canJoinSection()");
       // Should include return types
-      expect(funcField!.value).toContain("boolean");
+      expect(funcField.value).toContain("boolean");
 
       const varField = result.fields.find((f) => f.name === "Variables");
-      expect(varField).toBeDefined();
-      expect(varField!.value).toContain("INSTRUMENTS");
+      assert(varField);
+      expect(varField.value).toContain("INSTRUMENTS");
     });
 
     test("formats SourceTerminal namespace", () => {
@@ -365,9 +369,9 @@ describe("formatTopicEmbed", () => {
       const result = formatTopicEmbed(byName("Lifestyle"));
       expect(result.title).toBe("Lifestyle");
       const membersField = result.fields.find((f) => f.name === "Members");
-      expect(membersField).toBeDefined();
-      expect(membersField!.value).toContain("casual");
-      expect(membersField!.value).toContain("hardcore");
+      assert(membersField);
+      expect(membersField.value).toContain("casual");
+      expect(membersField.value).toContain("hardcore");
     });
   });
 
@@ -383,7 +387,7 @@ describe("formatTopicEmbed", () => {
       expect(result.title).toBe("FindActionSourceConstraints");
       if (topic.declaration.children?.length) {
         const propsField = result.fields.find((f) => f.name === "Properties");
-        expect(propsField).toBeDefined();
+        assert(propsField);
       }
     });
   });

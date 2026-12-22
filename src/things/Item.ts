@@ -229,7 +229,7 @@ export class Item extends Thing<DolItem> {
     switch (equipmentUse) {
       case ItemUse.Weapon: {
         const damage = power / 10;
-        description.push(bold(type!));
+        if (type) description.push(bold(type));
         equipInfo.unshift(
           `${Math.round(damage)}-${Math.round(damage * 2)} damage`,
         );
@@ -376,14 +376,15 @@ export class Item extends Thing<DolItem> {
       await Promise.all(
         group
           .filter((item) => item.tradeable)
-          .map(async (item) => ({
-            item,
-            price: await getMallPrice(item.id),
-          })),
+          .map(async (item) => {
+            const price = await getMallPrice(item.id);
+            const { minPrice } = price;
+            return minPrice ? [{ item, price, minPrice }] : [];
+          }),
       )
     )
-      .filter((item) => item.price.minPrice)
-      .sort((a, b) => a.price.minPrice! - b.price.minPrice!);
+      .flat()
+      .sort((a, b) => a.minPrice - b.minPrice);
 
     if (tradeables.length > 0) {
       if (tradeables[0].item.id === this.id) {
@@ -405,8 +406,10 @@ export class Item extends Thing<DolItem> {
 
     if (withAddl) description.push(this._addlDescription);
 
-    const { blueText } = await kolClient.getItemDescription(this.dol.descid!);
-    if (blueText) description.push(blueText);
+    if (this.dol.descid) {
+      const { blueText } = await kolClient.getItemDescription(this.dol.descid);
+      if (blueText) description.push(blueText);
+    }
 
     if (this.dol.discardable && (this.dol.autosell ?? 0) > 0) {
       description.push(`Autosell value: ${this.dol.autosell} Meat.`);

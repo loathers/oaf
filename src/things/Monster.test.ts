@@ -7,12 +7,12 @@ import { Monster } from "./Monster.js";
 
 async function loadMonster(id: number): Promise<Monster> {
   const client = await testDb;
-  const dolMonster = await client.query.findOne(
+  const dolMonster = await client.query.findOneOrFail(
     DolMonster,
     { id },
     { populate: ["drops.item"] },
   );
-  return new Monster(dolMonster!);
+  return new Monster(dolMonster);
 }
 
 let ratKing: Monster;
@@ -130,12 +130,12 @@ describe("Hashcodes", () => {
 
   test("Compares by thing type", async () => {
     const client = await testDb;
-    const dolEffect = await client.query.findOne(
+    const dolEffect = await client.query.findOneOrFail(
       DolEffect,
       { id: 23 },
       { populate: ["modifiers"] },
     );
-    const effect = new Effect(dolEffect!);
+    const effect = new Effect(dolEffect);
     expect(bar.hashcode()).not.toEqual(effect.hashcode());
   });
 });

@@ -26,10 +26,18 @@ const KENNY_TOO_LOW = 70;
 export async function execute(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply();
 
+  const { KENNY_MONITOR_EMAIL: email, KENNY_MONITOR_PASSWORD: password } =
+    config;
+  if (!email || !password) {
+    return void (await interaction.editReply(
+      "Kenny's cyborg implant hasn't been configured.",
+    ));
+  }
+
   try {
     const client = new LibreLinkUpClient(
-      config.KENNY_MONITOR_EMAIL!,
-      config.KENNY_MONITOR_PASSWORD!,
+      email,
+      password,
       ({ firstName, lastName }) =>
         firstName === "Kenneth" && lastName === "Tester",
     );

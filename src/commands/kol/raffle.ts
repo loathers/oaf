@@ -51,16 +51,18 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 }
 
 async function trackRaffle(raffle: RaffleResult, messageId: string) {
+  const { first, second } = raffle.today;
+
   // Do this only if the raffle has actually loaded
-  if (!raffle.today.first) {
+  if (!first || !second) {
     return;
   }
 
   // Add today to the database
   await createRaffle({
     gameday: raffle.gameday,
-    firstPrize: raffle.today.first,
-    secondPrize: raffle.today.second!,
+    firstPrize: first,
+    secondPrize: second,
     messageId: messageId,
   });
 

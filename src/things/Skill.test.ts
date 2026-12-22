@@ -19,10 +19,10 @@ beforeAll(async () => {
   const client = await testDb;
   const em = client.query;
   overloadSkill = new Skill(
-    (await em.findOne(DolSkill, { id: 7017 }, { populate: ["modifiers"] }))!,
+    await em.findOneOrFail(DolSkill, { id: 7017 }, { populate: ["modifiers"] }),
   );
   impetuousSkill = new Skill(
-    (await em.findOne(DolSkill, { id: 4015 }, { populate: ["modifiers"] }))!,
+    await em.findOneOrFail(DolSkill, { id: 4015 }, { populate: ["modifiers"] }),
   );
 });
 

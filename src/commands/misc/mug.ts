@@ -111,7 +111,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .map((line) =>
       [...line.toUpperCase()]
         .map((c) => c.charCodeAt(0) - 32)
-        .map((c) => letters[c] || letters[0]!),
+        .flatMap((c) => {
+          const glyph = letters[c] ?? letters[0];
+          return glyph ? [glyph] : [];
+        }),
     )
     .flatMap((line, lineNumber) => {
       const top = 50 + lineNumber * 30;

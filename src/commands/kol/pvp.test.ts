@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vitest";
 
 const { getLatestPvpSeason, upsertPvpSeason } = vi.hoisted(() => ({
   getLatestPvpSeason: vi.fn(),
@@ -31,9 +39,9 @@ vi.mock("kol.js/domains/Pvp", () => ({
 const { init } = await import("./pvp.js");
 
 init();
-const rolloverHandler = on.mock.calls.find(
-  ([event]) => event === "rollover",
-)![1] as () => void;
+const rolloverCall = on.mock.calls.find(([event]) => event === "rollover");
+assert(rolloverCall);
+const rolloverHandler = rolloverCall[1] as () => void;
 
 const DAY = 24 * 60 * 60 * 1000;
 

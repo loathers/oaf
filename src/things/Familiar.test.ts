@@ -18,7 +18,7 @@ beforeAll(async () => {
   const client = await testDb;
   const em = client.query;
 
-  const dolFamiliar = await em.findOne(
+  const dolFamiliar = await em.findOneOrFail(
     DolFamiliar,
     { id: 1 },
     { populate: ["larva", "equipment", "modifiers"] },
@@ -39,7 +39,7 @@ beforeAll(async () => {
     ]);
   }
 
-  mosquito = new Familiar(dolFamiliar!);
+  mosquito = new Familiar(dolFamiliar);
 });
 
 test("Can describe a Familiar", async () => {
