@@ -80,5 +80,5 @@
       "biome check --write --no-errors-on-unmatched"
     ]
   },
-  "packageManager": "yarn@4.4.1"
+  "packageManager": "yarn@4.19.0"
 }
