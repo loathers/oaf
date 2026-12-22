@@ -3,9 +3,8 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
-import jwt from "jsonwebtoken";
-
 import { config } from "../../config.js";
+import { signToken } from "../../jwt.js";
 
 export const data = new SlashCommandBuilder()
   .setName("admin")
@@ -22,16 +21,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  const token = jwt.sign(
+  const token = await signToken(
     {
-      exp: Math.floor(Date.now() / 1000) + 60 * 5,
       data: {
         id: interaction.member.user.id,
         name: interaction.member.user.displayName,
         avatar: interaction.member.user.displayAvatarURL(),
       },
     },
-    config.SALT,
+    { expiresIn: "5m" },
   );
 
   await interaction.reply({

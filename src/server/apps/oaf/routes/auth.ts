@@ -1,8 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { Router } from "express";
-import jwt from "jsonwebtoken";
-
-import { config } from "../../../../config.js";
+import { signToken, verifyToken } from "../../../../jwt.js";
 
 export type User = {
   id: string;
@@ -19,19 +17,19 @@ declare global {
   }
 }
 
-function getUserFromCookie(req: Request): User | null {
+async function getUserFromCookie(req: Request) {
   const token = req.cookies?._session as string | undefined;
   if (!token) return null;
-  try {
-    const payload = jwt.verify(token, config.SALT) as { user: User };
-    return payload.user;
-  } catch {
-    return null;
-  }
+  const payload = await verifyToken<{ user: User }>(token);
+  return payload?.user ?? null;
 }
 
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const user = getUserFromCookie(req);
+export async function requireAuth(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const user = await getUserFromCookie(req);
   if (!user) {
     res.status(401).json({ error: "Unauthorized" });
     return;
@@ -40,26 +38,27 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-export function loginHandler(req: Request, res: Response) {
+export async function loginHandler(req: Request, res: Response) {
   const token = req.query.token;
   if (!token || typeof token !== "string") {
     res.redirect("/");
     return;
   }
 
-  try {
-    const { data } = jwt.verify(token, config.SALT) as { data: User };
-    const sessionToken = jwt.sign({ user: data }, config.SALT);
-    res.cookie("_session", sessionToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-    });
-    res.redirect("/admin");
-  } catch {
+  const payload = await verifyToken<{ data: User }>(token);
+  if (!payload) {
     res.redirect("/");
+    return;
   }
+
+  const sessionToken = await signToken({ user: payload.data });
+  res.cookie("_session", sessionToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+  });
+  res.redirect("/admin");
 }
 
 export function logoutHandler(_req: Request, res: Response) {
@@ -69,8 +68,8 @@ export function logoutHandler(_req: Request, res: Response) {
 
 export const authRouter = Router();
 
-authRouter.get("/me", (req: Request, res: Response) => {
-  const user = getUserFromCookie(req);
+authRouter.get("/me", async (req: Request, res: Response) => {
+  const user = await getUserFromCookie(req);
   if (!user) {
     res.status(401).json({ error: "Unauthorized" });
     return;
