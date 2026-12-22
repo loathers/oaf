@@ -98,6 +98,7 @@ export default function CalendarNav(props: Props) {
     <div className="calendar-nav">
       <button
         type="button"
+        className="secondary-button calendar-nav-arrow"
         disabled={atStart}
         onClick={() => props.onNavigate(-1)}
       >
@@ -137,6 +138,7 @@ export default function CalendarNav(props: Props) {
               <button type="submit">Go</button>
               <button
                 type="button"
+                className="secondary-button"
                 onClick={() => {
                   props.onJumpToToday();
                   setOpen(false);
@@ -148,7 +150,11 @@ export default function CalendarNav(props: Props) {
           </form>
         )}
       </div>
-      <button type="button" onClick={() => props.onNavigate(1)}>
+      <button
+        type="button"
+        className="secondary-button calendar-nav-arrow"
+        onClick={() => props.onNavigate(1)}
+      >
         &rarr;
       </button>
     </div>

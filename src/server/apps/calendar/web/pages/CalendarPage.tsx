@@ -164,7 +164,11 @@ export default function CalendarPage() {
       <div className="calendar-view-toggle">
         <button
           type="button"
-          className={view === "gregorian" ? "active" : ""}
+          className={
+            view === "gregorian"
+              ? "secondary-button active"
+              : "secondary-button"
+          }
           onClick={() => {
             if (selectedDay !== null) navigateTo(new LoathingDate(selectedDay));
             setView("gregorian");
@@ -174,7 +178,9 @@ export default function CalendarPage() {
         </button>
         <button
           type="button"
-          className={view === "kol" ? "active" : ""}
+          className={
+            view === "kol" ? "secondary-button active" : "secondary-button"
+          }
           onClick={() => {
             if (selectedDay !== null) navigateTo(new LoathingDate(selectedDay));
             setView("kol");
