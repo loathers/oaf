@@ -256,5 +256,6 @@ export async function getBirthdays() {
       "=",
       sql`EXTRACT(DAY FROM CURRENT_DATE)`,
     )
+    .$narrowType<{ accountCreationDate: NotNull }>()
     .execute();
 }

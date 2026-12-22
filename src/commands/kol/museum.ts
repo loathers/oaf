@@ -8,7 +8,6 @@ import { resolveKoLImage } from "kol.js";
 
 import { createEmbed } from "../../clients/discord.js";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.js";
-import { groupToMap } from "../../utils/general.js";
 
 interface MuseumResponse {
   name: string;
@@ -69,7 +68,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  const grouped = groupToMap(data.collections, (d) => d.rank);
+  const grouped = Map.groupBy(data.collections, (d) => d.rank);
   const ranks = [...grouped.entries()].sort(([a], [b]) => a - b);
 
   const leaderboard = ranks.map(([r, collection]) => {

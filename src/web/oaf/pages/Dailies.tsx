@@ -61,11 +61,7 @@ export default function Dailies() {
   const { dailies } = data;
   const consensusValue = dailies.find((d) => d.key === selectedKey)?.value;
 
-  const grouped = submissions.reduce<Record<string, Submission[]>>((acc, s) => {
-    acc[s.value] ??= [];
-    acc[s.value].push(s);
-    return acc;
-  }, {});
+  const grouped = Map.groupBy(submissions, (s) => s.value);
 
   return (
     <div>
@@ -155,7 +151,7 @@ export default function Dailies() {
           ) : submissions.length === 0 ? (
             <p>No submissions yet.</p>
           ) : (
-            Object.entries(grouped)
+            [...grouped]
               .sort(([, a], [, b]) => b.length - a.length)
               .map(([value, subs]) => (
                 <div key={value} style={{ marginTop: "1rem" }}>

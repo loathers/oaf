@@ -16,7 +16,6 @@ import { MrStore, MrStoreUrgency } from "kol.js/domains/MrStore";
 import { getMrStoreItemByName } from "../../clients/database/mrStore.js";
 import { getBirthdays } from "../../clients/database/players.js";
 import { setGlobalsMessage } from "../../clients/database/settings.js";
-import type { Player } from "../../clients/database/types.js";
 import { discordClient } from "../../clients/discord.js";
 import { assertNotRollover, kolClient } from "../../clients/kol.js";
 import { config } from "../../config.js";
@@ -28,7 +27,7 @@ import {
   TIME_TWITCHING_TOWER,
 } from "../../features/timeTwitchingTower.js";
 import { formatPlayer } from "../../utils/discord.js";
-import { englishJoin, getRandom } from "../../utils/general.js";
+import { getRandom, lf, pluralize } from "../../utils/general.js";
 import { renderSvg } from "../../utils/svg.js";
 import { postRaffleOnRollover } from "../kol/raffle.js";
 
@@ -101,7 +100,7 @@ async function buildTitleMessage(adjective: string): Promise<Message> {
   const date = new LoathingDate();
 
   const holidays = date.getHolidays();
-  const dateStr = `Today is ${bold(date.toString())}${holidays.length > 0 ? `  (${englishJoin(holidays.map((h) => hyperlink(h, toWikiLink(h))))})` : ""}`;
+  const dateStr = `Today is ${bold(date.toString())}${holidays.length > 0 ? `  (${lf.format(holidays.map((h) => hyperlink(h, toWikiLink(h))))})` : ""}`;
 
   const lines = [
     `# The Daily Toot \u{1F4EF}`,
@@ -136,21 +135,16 @@ async function birthdaySection(): Promise<string | null> {
 
   const currentYear = new Date().getFullYear();
 
-  const byAge = birthdays.reduce<Record<number, Player[]>>((acc, p) => {
-    if (!p.accountCreationDate) return acc;
-    const age = currentYear - p.accountCreationDate.getFullYear();
-    acc[age] ??= [];
-    acc[age].push(p);
-    return acc;
-  }, {});
+  const byAge = Map.groupBy(
+    birthdays,
+    (p) => currentYear - p.accountCreationDate.getFullYear(),
+  );
 
-  const content = Object.entries(byAge)
-    .toSorted((a, b) => Number(a[0]) - Number(b[0]))
+  const content = [...byAge]
+    .toSorted(([a], [b]) => a - b)
     .map(([age, players]) => {
       const playerTags = players.map((p) => formatPlayer(p));
-      return `${age} year${age === "1" ? "" : "s"} old: ${englishJoin(
-        playerTags,
-      )}${age === "11" ? " (ridiculous; not even funny)" : ""}`;
+      return `${pluralize(age, "year")} old: ${lf.format(playerTags)}${age === 11 ? " (ridiculous; not even funny)" : ""}`;
     })
     .join("\n");
 

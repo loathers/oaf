@@ -1,12 +1,10 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
 export function indent(textToIndent: string): string {
   return textToIndent
     .split("\n")
     .map((l) => `${"\u00A0".repeat(8)}${l}`)
     .join("\n");
-}
-
-export function notNull<T>(value: T | null): value is T {
-  return value !== null;
 }
 
 export function resolveWikiLink(path: string) {
@@ -33,20 +31,6 @@ export const pluralize = (count: number, singular: string, plural?: string) =>
   " " +
   (count === 1 ? singular : plural || `${singular}s`);
 
-export function groupToMap<K, V>(
-  array: V[],
-  callbackFn: (element: V, index?: number, array?: V[]) => K,
-) {
-  const map = new Map<K, V[]>();
-  for (let i = 0; i < array.length; i++) {
-    const key = callbackFn(array[i], i, array);
-    const group = map.get(key) ?? [];
-    group.push(array[i]);
-    map.set(key, group);
-  }
-  return map;
-}
-
 export function titleCase(title: string) {
   return title
     .split(" ")
@@ -56,10 +40,6 @@ export function titleCase(title: string) {
 
 export function ensureArray<T>(v: T | T[]) {
   return Array.isArray(v) ? v : [v];
-}
-
-export function englishJoin<T>(v: T[]) {
-  return `${v.length > 1 ? `${v.slice(0, -1).join(", ")} and ` : ""}${v.slice(-1).join("")}`;
 }
 
 export function bufferToDataUri(buffer: Buffer) {
@@ -87,7 +67,7 @@ export function fetchWithRetry(
         return await fetch(url, init);
       } catch (error) {
         if (attempt === retries - 1) throw error;
-        await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+        await sleep(1000 * 2 ** attempt);
       }
     }
 
