@@ -25,7 +25,7 @@
     "@otplib/plugin-base32-alt": "^13.6.0",
     "@otplib/plugin-crypto-node": "^13.6.0",
     "@otplib/totp": "^13.6.0",
-    "@types/node": "^25.9.13",
+    "@types/node": "^26.6.12",
     "@types/serialize-error": "^4.0.1",
     "body-parser": "^2.4.0",
     "cookie-parser": "^1.4.7",

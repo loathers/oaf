@@ -1,4 +1,4 @@
-FROM node:24-slim
+FROM node:26-slim
 
 # Install system Chromium and fonts for Puppeteer rendering
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -13,8 +13,8 @@ ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 WORKDIR /app
 
-# Enable Corepack for Yarn 4.4.1
-RUN corepack enable
+# Node 25+ no longer bundles Corepack; it provides Yarn 4.4.1
+RUN npm install -g corepack && corepack enable
 
 # Copy package manifests first for better layer caching
 COPY package.json yarn.lock .yarnrc.yml ./
