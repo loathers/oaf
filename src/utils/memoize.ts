@@ -42,56 +42,54 @@ function getOrCreate<This extends WeakKey, V>(
 }
 
 export function memoize(options?: { tags?: string[] }) {
-  function forGetter<This extends WeakKey, Return>(
-    target: (this: This) => Return,
-  ) {
-    const instances = new WeakMap<This, Map<string, Return>>();
-    return function (this: This) {
-      const cache = getOrCreate(instances, this, options?.tags);
-      if (cache.has("")) return cache.get("")!;
-      const value = target.call(this);
-      cache.set("", value);
-      return value;
-    };
-  }
+  return (
+    _target: object,
+    _key: string | symbol,
+    descriptor: PropertyDescriptor,
+  ) => {
+    if (descriptor.get) {
+      const getter = descriptor.get;
+      const instances = new WeakMap<object, Map<string, unknown>>();
+      descriptor.get = function (this: object) {
+        const cache = getOrCreate(instances, this, options?.tags);
+        if (cache.has("")) return cache.get("");
+        const value = getter.call(this);
+        cache.set("", value);
+        return value;
+      };
+      return;
+    }
 
-  function forMethod<This extends WeakKey, Args extends unknown[], Return>(
-    target: (this: This, ...args: Args) => Return,
-  ) {
-    const instances = new WeakMap<This, Map<string, Return>>();
-    return function (this: This, ...args: Args) {
+    const method = descriptor.value as (...args: unknown[]) => unknown;
+    const instances = new WeakMap<object, Map<string, unknown>>();
+    descriptor.value = function (this: object, ...args: unknown[]) {
       const cache = getOrCreate(instances, this, options?.tags);
       const key = JSON.stringify(args);
-      if (cache.has(key)) return cache.get(key)!;
-      const value = target.call(this, ...args);
+      if (cache.has(key)) return cache.get(key);
+      const value = method.call(this, ...args);
       cache.set(key, value);
       return value;
     };
-  }
-
-  return <This extends WeakKey, Value>(
-    target: (this: This, ...args: never) => Value,
-    context: ClassMethodDecoratorContext | ClassGetterDecoratorContext,
-  ) => {
-    if (context.kind === "getter") return forGetter(target);
-    return forMethod(target);
   };
 }
 
 export function memoizeExpiring(ms: number) {
-  return <This extends WeakKey, Args extends unknown[], Return>(
-    target: (this: This, ...args: Args) => Return,
+  return (
+    _target: object,
+    _key: string | symbol,
+    descriptor: PropertyDescriptor,
   ) => {
+    const method = descriptor.value as (...args: unknown[]) => unknown;
     const instances = new WeakMap<
-      This,
-      Map<string, { value: Return; expires: number }>
+      object,
+      Map<string, { value: unknown; expires: number }>
     >();
-    return function (this: This, ...args: Args) {
+    descriptor.value = function (this: object, ...args: unknown[]) {
       const cache = getOrCreate(instances, this);
       const key = JSON.stringify(args);
       const cached = cache.get(key);
       if (cached && cached.expires > Date.now()) return cached.value;
-      const value = target.call(this, ...args);
+      const value = method.call(this, ...args);
       cache.set(key, { value, expires: Date.now() + ms });
       return value;
     };
