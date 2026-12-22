@@ -1,10 +1,15 @@
+import { type LoaderFunctionArgs, useLoaderData } from "react-router";
 import type { OffersResponse } from "../../../server/apps/oaf/routes/offers.js";
-import { useApi } from "../../api.js";
+import { fetchJson } from "../../api.js";
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  return await fetchJson<OffersResponse>("/api/admin/offers", {
+    signal: request.signal,
+  });
+}
 
 export default function Offers() {
-  const { data, error, loading } = useApi<OffersResponse>("/api/admin/offers");
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Couldn't load this page: {error.message}</p>;
+  const data = useLoaderData<typeof loader>();
 
   return (
     <table>

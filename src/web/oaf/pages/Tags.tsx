@@ -1,12 +1,17 @@
+import { type LoaderFunctionArgs, useLoaderData } from "react-router";
 import type { TagsResponse } from "../../../server/apps/oaf/routes/tags.js";
-import { useApi } from "../../api.js";
+import { fetchJson } from "../../api.js";
 import { DynamicDiscordMessage } from "../components/DiscordMessage.js";
 import { DiscordUser } from "../components/DiscordUser.js";
 
+export async function loader({ request }: LoaderFunctionArgs) {
+  return await fetchJson<TagsResponse>("/api/admin/tags", {
+    signal: request.signal,
+  });
+}
+
 export default function Tags() {
-  const { data, error, loading } = useApi<TagsResponse>("/api/admin/tags");
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Couldn't load this page: {error.message}</p>;
+  const data = useLoaderData<typeof loader>();
 
   return (
     <table>

@@ -2,12 +2,33 @@ import { useEffect, useState } from "react";
 
 import type { Jsonify } from "../utils/json.js";
 
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function describeFailure(response: Response) {
+  try {
+    const body = (await response.json()) as { error?: unknown };
+    if (typeof body.error === "string") return body.error;
+  } catch {
+    // Not a JSON error body; fall back to the status
+  }
+  return `${response.status} ${response.statusText}`;
+}
+
 export async function fetchJson<T>(
   url: string,
   init?: RequestInit,
 ): Promise<Jsonify<T>> {
   const response = await fetch(url, init);
-  if (!response.ok) throw new Error(`${url} responded ${response.status}`);
+  if (!response.ok) {
+    throw new HttpError(response.status, await describeFailure(response));
+  }
   return (await response.json()) as Jsonify<T>;
 }
 
@@ -16,6 +37,7 @@ type ApiState<T> =
   | { data: Jsonify<T>; error: null; loading: false }
   | { data: null; error: Error; loading: false };
 
+/** For components that fetch their own data; pages use route loaders. */
 export function useApi<T>(url: string | null): ApiState<T> {
   const [state, setState] = useState<ApiState<T>>({
     data: null,

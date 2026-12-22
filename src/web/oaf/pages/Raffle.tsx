@@ -1,6 +1,7 @@
+import { type LoaderFunctionArgs, useLoaderData } from "react-router";
 import type { RaffleResponse } from "../../../server/apps/oaf/routes/raffle.js";
 import type { Jsonify } from "../../../utils/json.js";
-import { useApi } from "../../api.js";
+import { fetchJson } from "../../api.js";
 
 type Winner = Jsonify<RaffleResponse>["raffles"][number]["winners"][number];
 
@@ -13,10 +14,14 @@ function formatWinners(winners: Winner[]) {
   ));
 }
 
+export async function loader({ request }: LoaderFunctionArgs) {
+  return await fetchJson<RaffleResponse>("/api/admin/raffle", {
+    signal: request.signal,
+  });
+}
+
 export default function Raffle() {
-  const { data, error, loading } = useApi<RaffleResponse>("/api/admin/raffle");
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Couldn't load this page: {error.message}</p>;
+  const data = useLoaderData<typeof loader>();
 
   return (
     <table>

@@ -1,11 +1,20 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  type ActionFunctionArgs,
+  Form,
+  type LoaderFunctionArgs,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+} from "react-router";
+
 import type {
   PilotOptionsResponse,
   PilotRequest,
   PilotResponse,
 } from "../../../server/apps/oaf/routes/pilot.js";
 import type { Jsonify } from "../../../utils/json.js";
-import { fetchJson, useApi } from "../../api.js";
+import { fetchJson } from "../../api.js";
 
 type Emoji = Jsonify<PilotOptionsResponse>["emoji"][number];
 type Result = Jsonify<PilotResponse>;
@@ -17,13 +26,44 @@ function describeResult(result: Result) {
   return { style: "alert-success", text: "Message sent successfully" };
 }
 
+export async function loader({ request }: LoaderFunctionArgs) {
+  return await fetchJson<PilotOptionsResponse>("/api/admin/pilot", {
+    signal: request.signal,
+  });
+}
+
+export async function action({ request }: ActionFunctionArgs): Promise<Result> {
+  const form = await request.formData();
+  const body: PilotRequest = {
+    channelId: String(form.get("channelId") ?? ""),
+    content: String(form.get("content") ?? ""),
+    reply: String(form.get("reply") ?? ""),
+    moderatorNotice: form.has("moderatorNotice"),
+  };
+
+  try {
+    return await fetchJson<PilotResponse>("/api/admin/pilot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return { success: false };
+  }
+}
+
 export default function Pilot() {
-  const { data, error, loading } =
-    useApi<PilotOptionsResponse>("/api/admin/pilot");
+  const data = useLoaderData<typeof loader>();
+  const result = useActionData<typeof action>();
+  const submitting = useNavigation().state === "submitting";
   const [showEmoji, setShowEmoji] = useState(false);
-  const [result, setResult] = useState<Result | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   const messageInput = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (result?.success && messageInput.current) {
+      messageInput.current.value = "";
+    }
+  }, [result]);
 
   function addEmoji(e: Emoji) {
     const el = messageInput.current;
@@ -31,39 +71,6 @@ export default function Pilot() {
     el.value += `${el.value.endsWith(" ") ? "" : " "}<:${e.name}:${e.id}>`;
     setShowEmoji(false);
   }
-
-  async function handleSubmit(ev: React.FormEvent<HTMLFormElement>) {
-    ev.preventDefault();
-    setSubmitting(true);
-    setResult(null);
-
-    const form = new FormData(ev.currentTarget);
-    const body: PilotRequest = {
-      channelId: form.get("channelId") as string,
-      content: form.get("content") as string,
-      reply: form.get("reply") as string,
-      moderatorNotice: form.has("moderatorNotice"),
-    };
-
-    try {
-      const sent = await fetchJson<PilotResponse>("/api/admin/pilot", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      setResult(sent);
-      if (sent.success && messageInput.current) {
-        messageInput.current.value = "";
-      }
-    } catch {
-      setResult({ success: false });
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Couldn't load this page: {error.message}</p>;
 
   const { emoji } = data;
   const channels = data.channels.toSorted((a, b) =>
@@ -75,7 +82,7 @@ export default function Pilot() {
   return (
     <div className="form-stack">
       {alert && <div className={`alert ${alert.style}`}>{alert.text}</div>}
-      <form className="form-stack" onSubmit={(e) => void handleSubmit(e)}>
+      <Form method="post" className="form-stack">
         <div>
           <label htmlFor="channelId">Channel</label>
           <select name="channelId" id="channelId">
@@ -135,7 +142,7 @@ export default function Pilot() {
         <button type="submit" disabled={submitting}>
           {submitting ? "Sending..." : "Send"}
         </button>
-      </form>
+      </Form>
     </div>
   );
 }

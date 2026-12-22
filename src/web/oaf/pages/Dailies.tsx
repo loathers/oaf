@@ -1,64 +1,67 @@
-import { useState } from "react";
+import {
+  type ActionFunctionArgs,
+  type LoaderFunctionArgs,
+  useLoaderData,
+  useLocation,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
+
 import type {
   DailiesResponse,
   DailySubmissionsResponse,
   IgnoreResponse,
 } from "../../../server/apps/oaf/routes/dailies.js";
 import type { Jsonify } from "../../../utils/json.js";
-import { fetchJson, useApi } from "../../api.js";
+import { fetchJson } from "../../api.js";
+import IgnoreButton from "../components/IgnoreButton.js";
 
-type Submission = Jsonify<DailySubmissionsResponse>["submissions"][number];
+type Daily = Jsonify<DailiesResponse>["dailies"][number];
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const selectedKey = new URL(request.url).searchParams.get("key");
+  const init = { signal: request.signal };
+  const [{ dailies }, detail] = await Promise.all([
+    fetchJson<DailiesResponse>("/api/admin/dailies", init),
+    selectedKey
+      ? fetchJson<DailySubmissionsResponse>(
+          `/api/admin/dailies/${encodeURIComponent(selectedKey)}`,
+          init,
+        )
+      : null,
+  ]);
+  return { dailies, selectedKey, submissions: detail?.submissions ?? [] };
+}
+
+export async function action({ request }: ActionFunctionArgs) {
+  const form = await request.formData();
+  const playerId = String(form.get("playerId"));
+  return await fetchJson<IgnoreResponse>(
+    `/api/admin/dailies/ignore/${encodeURIComponent(playerId)}`,
+    { method: request.method },
+  );
+}
+
+function rowBackground(entry: Daily) {
+  if (entry.thresholdReached === true) return "#c6f6d5";
+  if (entry.thresholdReached === false) return "#fefcbf";
+  if (entry.submissionCount > 0) return "#fed7d7";
+  return undefined;
+}
 
 export default function Dailies() {
-  const { data, error, loading } =
-    useApi<DailiesResponse>("/api/admin/dailies");
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [submissions, setSubmissions] = useState<Submission[]>([]);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const { dailies, selectedKey, submissions } = useLoaderData<typeof loader>();
+  const [, setSearchParams] = useSearchParams();
+  const navigation = useNavigation();
+  const location = useLocation();
+  const detailLoading =
+    navigation.state === "loading" &&
+    navigation.location.pathname === location.pathname &&
+    navigation.location.search !== location.search;
 
-  const ignore = async (playerId: number) => {
-    await fetchJson<IgnoreResponse>(`/api/admin/dailies/ignore/${playerId}`, {
-      method: "POST",
-    });
-    setSubmissions((prev) =>
-      prev.map((s) =>
-        s.playerId === playerId ? { ...s, crowdsourcingIgnored: true } : s,
-      ),
-    );
-  };
+  const toggle = (key: string) =>
+    setSearchParams(selectedKey === key ? {} : { key });
 
-  const unignore = async (playerId: number) => {
-    await fetchJson<IgnoreResponse>(`/api/admin/dailies/ignore/${playerId}`, {
-      method: "DELETE",
-    });
-    setSubmissions((prev) =>
-      prev.map((s) =>
-        s.playerId === playerId ? { ...s, crowdsourcingIgnored: false } : s,
-      ),
-    );
-  };
-
-  const loadDetail = async (key: string) => {
-    if (selectedKey === key) {
-      setSelectedKey(null);
-      return;
-    }
-    setSelectedKey(key);
-    setDetailLoading(true);
-    try {
-      const detail = await fetchJson<DailySubmissionsResponse>(
-        `/api/admin/dailies/${key}`,
-      );
-      setSubmissions(detail.submissions);
-    } finally {
-      setDetailLoading(false);
-    }
-  };
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Couldn't load this page: {error.message}</p>;
-
-  const { dailies } = data;
   const consensusValue = dailies.find((d) => d.key === selectedKey)?.value;
 
   const grouped = Map.groupBy(submissions, (s) => s.value);
@@ -107,17 +110,10 @@ export default function Dailies() {
               return (
                 <tr
                   key={entry.key}
-                  onClick={() => void loadDetail(entry.key)}
+                  onClick={() => toggle(entry.key)}
                   style={{
                     cursor: "pointer",
-                    background:
-                      entry.thresholdReached === true
-                        ? "#c6f6d5"
-                        : entry.thresholdReached === false
-                          ? "#fefcbf"
-                          : entry.submissionCount > 0
-                            ? "#fed7d7"
-                            : undefined,
+                    background: rowBackground(entry),
                   }}
                 >
                   <td>
@@ -186,23 +182,12 @@ export default function Dailies() {
                             {new Date(s.submittedAt).toLocaleTimeString()}
                           </td>
                           <td>
-                            {s.crowdsourcingIgnored ? (
-                              <button
-                                type="button"
-                                onClick={() => void unignore(s.playerId)}
-                              >
-                                Unignore
-                              </button>
-                            ) : (
-                              consensusValue &&
-                              value !== consensusValue && (
-                                <button
-                                  type="button"
-                                  onClick={() => void ignore(s.playerId)}
-                                >
-                                  Ignore
-                                </button>
-                              )
+                            {(s.crowdsourcingIgnored ||
+                              (consensusValue && value !== consensusValue)) && (
+                              <IgnoreButton
+                                playerId={s.playerId}
+                                ignored={s.crowdsourcingIgnored}
+                              />
                             )}
                           </td>
                         </tr>
