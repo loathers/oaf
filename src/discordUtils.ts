@@ -5,6 +5,7 @@ import {
   inlineCode,
   userMention,
 } from "discord.js";
+import type { KoLElement } from "kol.js";
 
 export function columns<T extends { toString: () => string }>(
   data: T[],
@@ -97,6 +98,14 @@ export function formatPlayer(
   // Add Discord mention if available
   return discordId ? `${playerLink} ${userMention(discordId)}` : playerLink;
 }
+
+export const ELEMENT_EMOJI: Record<KoLElement, string> = {
+  hot: "🔥",
+  cold: "❄️",
+  stench: "💨",
+  spooky: "💀",
+  sleaze: "🍆",
+};
 
 export function inlineExpression(value: string) {
   if (value.startsWith("[") && value.endsWith("]"))

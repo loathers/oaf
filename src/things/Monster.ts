@@ -3,9 +3,9 @@ import {
   MonsterDropCategory,
 } from "data-of-loathing";
 import { bold, hyperlink } from "discord.js";
-import { toWikiLink } from "kol.js";
+import { type KoLElement, toWikiLink } from "kol.js";
 
-import { inlineExpression } from "../discordUtils.js";
+import { ELEMENT_EMOJI, inlineExpression } from "../discordUtils.js";
 import { memoize } from "../utils/memoize.js";
 import { Thing } from "./Thing.js";
 
@@ -73,19 +73,8 @@ export class Monster extends Thing<DolMonster> {
   }
 
   getElementEmoji() {
-    switch (this.dol.element?.toLowerCase()) {
-      case "hot":
-        return "🔥";
-      case "cold":
-        return "❄️";
-      case "stench":
-        return "💨";
-      case "spooky":
-        return "💀";
-      case "sleaze":
-        return "🍆";
-    }
-    return "⁉️";
+    const element = this.dol.element?.toLowerCase();
+    return ELEMENT_EMOJI[element as KoLElement] ?? "⁉️";
   }
 
   getImagePath() {
