@@ -81,7 +81,8 @@ export const schema = z.object({
 export type Config = z.infer<typeof schema>;
 
 function load(): Config {
-  if (existsSync(".env")) process.loadEnvFile();
+  // Tests use the placeholders in vitest.config.ts, not a local .env
+  if (!process.env.VITEST && existsSync(".env")) process.loadEnvFile();
 
   // An empty variable is as good as unset
   const env = Object.fromEntries(
@@ -97,5 +98,4 @@ function load(): Config {
   return result.data;
 }
 
-// Do not attempt to load if in testing environment
-export const config = process.env.VITEST_WORKER_ID ? ({} as Config) : load();
+export const config = load();

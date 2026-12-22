@@ -92,9 +92,10 @@ vi.mock("kol.js", async (importOriginal) => ({
   LoathingDate: { gameDayFromRealDate },
 }));
 
-vi.mock("../config.js", () => ({
-  config: { KOL_USER: "oaf", KOL_PASS: "pass" },
-}));
+vi.mock("../config.js", async (importOriginal) => {
+  const { config } = await importOriginal<typeof import("../config.js")>();
+  return { config: { ...config, KOL_USER: "oaf", KOL_PASS: "pass" } };
+});
 
 const { handleSubmission, parseSubmission } = await import("./crowdsource.js");
 

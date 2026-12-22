@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("../../config.js", () => ({
-  config: {
-    KOL_USER: "oaf",
-    SALT: "test-salt",
-    VERIFIED_ROLE_ID: "role-123",
-    GUILD_ID: "guild-123",
-  },
-}));
+vi.mock("../../config.js", async (importOriginal) => {
+  const { config } = await importOriginal<typeof import("../../config.js")>();
+  return {
+    config: {
+      ...config,
+      KOL_USER: "oaf",
+      SALT: "test-salt",
+      VERIFIED_ROLE_ID: "role-123",
+      GUILD_ID: "guild-123",
+    },
+  };
+});
 
 const { checkPlayer, generatePlayer, intDiv, playerSecret } = await import(
   "./claim.js"

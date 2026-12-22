@@ -1,12 +1,7 @@
 import { readdir } from "node:fs/promises";
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 
-// Some commands read config while being imported
-vi.mock("../config.js", () => ({
-  config: new Proxy({}, { get: () => "" }),
-}));
-
-const { COMMANDS } = await import("./index.js");
+import { COMMANDS } from "./index.js";
 
 test("Every command module is registered", async () => {
   const files = (

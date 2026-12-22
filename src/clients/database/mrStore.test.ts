@@ -10,12 +10,12 @@ import {
 } from "vitest";
 
 // This is a real-database integration test for upsertMrStoreItemByName. It only
-// runs when a DATABASE_URL is provided (skipped otherwise, e.g. local `yarn test`
-// without a DB); CI supplies a throwaway Postgres service. We inject the URL into
-// `config` because src/config.ts deliberately returns `{}` under Vitest.
-vi.mock("../../config.js", () => ({
-  config: { DATABASE_URL: process.env.DATABASE_URL },
-}));
+// runs when TEST_DATABASE_URL points at a throwaway Postgres, as CI provides.
+vi.mock("../../config.js", async (importOriginal) => {
+  const { config } = await importOriginal<typeof import("../../config.js")>();
+  const DATABASE_URL = process.env.TEST_DATABASE_URL ?? config.DATABASE_URL;
+  return { config: { ...config, DATABASE_URL } };
+});
 
 const { db } = await import("./client.js");
 const { upsertMrStoreItemByName, setMrStoreItemRemovedFromStore } =
@@ -24,7 +24,7 @@ const { upsertMrStoreItemByName, setMrStoreItemRemovedFromStore } =
 const NAME = "__test_mrstoreitem_upsert__";
 const MONTH = new Date("2099-01-01");
 
-const describeIfDb = process.env.DATABASE_URL ? describe : describe.skip;
+const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 
 describeIfDb("upsertMrStoreItemByName (integration)", () => {
   beforeAll(async () => {

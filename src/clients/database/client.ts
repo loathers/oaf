@@ -5,8 +5,6 @@ import { config } from "../../config.js";
 import type { DB } from "./types.js";
 
 function getConnectionString() {
-  if (!config.DATABASE_URL) return undefined;
-
   const url = new URL(config.DATABASE_URL);
 
   if (!url.searchParams.has("connect_timeout")) {
