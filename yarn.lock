@@ -3138,7 +3138,6 @@ __metadata:
     recharts: "npm:^3.11.3"
     serialize-error: "npm:^13.1.0"
     ts-dedent: "npm:^2.3.0"
-    ts-dotenv: "npm:^0.9.1"
     tsx: "npm:^4.23.16"
     typescript: "npm:^7.1.2"
     unidecode: "npm:^1.1.0"
@@ -4035,13 +4034,6 @@ __metadata:
   version: 2.3.0
   resolution: "ts-dedent@npm:2.3.0"
   checksum: 10c0/bfc3331e0740191c0134fb526e7f01e16657e50955c9395de14703c6ef17119c91651fa044cf558dc9c1dbb0fe1b2a74e303aeebcbd5e3b31acd14f72f545a54
-  languageName: node
-  linkType: hard
-
-"ts-dotenv@npm:^0.9.1":
-  version: 0.9.1
-  resolution: "ts-dotenv@npm:0.9.1"
-  checksum: 10c0/7ba782018d4fe43147b83748684e46814b71914a5c838aa879f5c81efe6a9f260f5f7e9b8a12e4a19d1e8c1e2221a6b8ae087280116f712a7570e60c1b059921
   languageName: node
   linkType: hard
 
