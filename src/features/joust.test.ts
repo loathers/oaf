@@ -32,13 +32,13 @@ const { config } = vi.hoisted(() => {
   return { config };
 });
 
-vi.mock("../../clients/database/mrStore.js", () => ({ getMrStoreItemByName }));
-vi.mock("../../clients/database/settings.js", () => ({
+vi.mock("../clients/database/mrStore.js", () => ({ getMrStoreItemByName }));
+vi.mock("../clients/database/settings.js", () => ({
   getJoustState,
   setJoustState,
 }));
 
-vi.mock("../../clients/discord.js", () => ({
+vi.mock("../clients/discord.js", () => ({
   discordClient: {
     alert,
     once: vi.fn(),
@@ -52,11 +52,11 @@ vi.mock("../../clients/discord.js", () => ({
   }),
 }));
 
-vi.mock("../../clients/kol.js", () => ({
+vi.mock("../clients/kol.js", () => ({
   kolClient: { isRollover },
 }));
 
-vi.mock("../../config.js", () => ({ config }));
+vi.mock("../config.js", () => ({ config }));
 
 vi.mock("kol.js", () => ({
   LoathingDate: {

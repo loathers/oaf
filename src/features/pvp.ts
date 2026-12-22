@@ -3,9 +3,9 @@ import { Pvp } from "kol.js/domains/Pvp";
 import {
   getLatestPvpSeason,
   upsertPvpSeason,
-} from "../../clients/database/pvp.js";
-import { discordClient } from "../../clients/discord.js";
-import { kolClient } from "../../clients/kol.js";
+} from "../clients/database/pvp.js";
+import { discordClient } from "../clients/discord.js";
+import { kolClient } from "../clients/kol.js";
 
 /**
  * Seasons run two months from rollover (03:30 UTC) on the 1st. Working back

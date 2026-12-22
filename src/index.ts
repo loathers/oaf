@@ -2,7 +2,7 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import * as url from "node:url";
 import { inspect } from "node:util";
-import { blockQuote, codeBlock, Events, inlineCode } from "discord.js";
+import { codeBlock, Events, inlineCode } from "discord.js";
 
 import { dataOfLoathingClient } from "./clients/dataOfLoathing.js";
 import {
@@ -11,8 +11,8 @@ import {
   type InteractionHandler,
   type ModalHandler,
 } from "./clients/discord.js";
-import { displayCase, kolClient } from "./clients/kol.js";
-import { handleGreenboxKmail } from "./features/greenboxKmail.js";
+import { kolClient } from "./clients/kol.js";
+import { initFeatures } from "./features/index.js";
 import { startApiServer } from "./server/index.js";
 import { waitForPendingRetries } from "./utils/general.js";
 
@@ -107,6 +107,7 @@ async function main() {
 
   console.log("Loading commands and syncing relevant data");
   await loadSlashCommands();
+  initFeatures();
 
   // Start chatbot
   await kolClient.startChatBot();
@@ -125,35 +126,6 @@ async function main() {
       `${message.author.username}:`,
       `"${message.content}"`,
     );
-  });
-
-  kolClient.on("kmail", (message) => {
-    void (async () => {
-      console.log(
-        `Received Kmail from ${message.who.id}: "${message.msg.substring(0, 15)}"${message.msg.length > 15 ? "..." : ""}`,
-      );
-      if (message.msg.startsWith("GREENBOX:"))
-        return await handleGreenboxKmail(message);
-      const gorfEntry = [...message.items.entries()].find(
-        ([item]) => item.name === "bag of GORF",
-      );
-      if (gorfEntry) {
-        const [gorfBag, kmailQuantity] = gorfEntry;
-        const inventory = await kolClient.inventory.get();
-        const quantity = inventory.get(gorfBag) ?? kmailQuantity;
-        await displayCase.deposit(gorfBag, quantity);
-      }
-      const alert = [
-        `Received ${message.valentine ? "valentine" : "kmail"} from ${inlineCode(`${message.who.name} (#${message.who.id})`)}`,
-      ];
-      if (message.msg) alert.push(blockQuote(message.msg));
-      if (message.meat) alert.push(`${message.meat} Meat`);
-      if (message.items.size)
-        alert.push(
-          `${[...message.items.entries()].map(([item, qty]) => `${item.name} x ${qty}`).join(", ")}`,
-        );
-      await discordClient.alert(alert.join("\n"));
-    })();
   });
 
   console.log("Starting bot.");

@@ -19,16 +19,16 @@ const { getCurrentSeason } = vi.hoisted(() => ({ getCurrentSeason: vi.fn() }));
 
 const { on } = vi.hoisted(() => ({ on: vi.fn() }));
 
-vi.mock("../../clients/database/pvp.js", () => ({
+vi.mock("../clients/database/pvp.js", () => ({
   getLatestPvpSeason,
   upsertPvpSeason,
 }));
 
-vi.mock("../../clients/discord.js", () => ({
+vi.mock("../clients/discord.js", () => ({
   discordClient: { alert, on: vi.fn() },
 }));
 
-vi.mock("../../clients/kol.js", () => ({ kolClient: { on } }));
+vi.mock("../clients/kol.js", () => ({ kolClient: { on } }));
 
 vi.mock("kol.js/domains/Pvp", () => ({
   Pvp: class {

@@ -1,7 +1,7 @@
 import { blockQuote, Events, type GuildMember, type Message } from "discord.js";
 
-import { discordClient } from "../../clients/discord.js";
-import { config } from "../../config.js";
+import { discordClient } from "../clients/discord.js";
+import { config } from "../config.js";
 
 // Discord caps communication timeouts at 28 days.
 const VERIFIED_TIMEOUT_MS = 28 * 24 * 60 * 60 * 1000;
