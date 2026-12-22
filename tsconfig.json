@@ -18,7 +18,8 @@
     "target": "ESNext",
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "isolatedModules": true
   },
   "include": [
     "src/**/*.ts",
@@ -26,6 +27,5 @@
     "vite.*.config.ts",
     "migrations/**/*.ts",
     "kysely.config.ts"
-  ],
-  "isolatedModules": true /* Transpile each file as a separate module (similar to 'ts.transpileModule'). */
+  ]
 }
