@@ -3,9 +3,9 @@ import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 import * as z from "zod";
 
-import { discordClient } from "../../../../clients/discord.js";
-import { config } from "../../../../config.js";
-import { titleCase } from "../../../../utils/general.js";
+import { discordClient } from "../../clients/discord.js";
+import { config } from "../../config.js";
+import { titleCase } from "../../utils/general.js";
 
 const boardSchema = z.object({
   value: z.string(),
@@ -44,17 +44,6 @@ export function formatRecord({
 export const samsaraRouter = Router();
 
 samsaraRouter.post("/", async (req, res) => {
-  const token = req.query.token;
-
-  if (!token)
-    return void res
-      .status(StatusCodes.UNAUTHORIZED)
-      .json({ error: "No token" });
-  if (token !== config.SAMSARA_TOKEN)
-    return void res
-      .status(StatusCodes.FORBIDDEN)
-      .json({ error: "Invalid token" });
-
   const body = bodySchema.safeParse(req.body);
 
   if (!body.success) {

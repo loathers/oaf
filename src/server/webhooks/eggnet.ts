@@ -3,10 +3,10 @@ import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 import * as z from "zod";
 
-import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
-import { createEmbed, discordClient } from "../../../../clients/discord.js";
-import { config } from "../../../../config.js";
-import { fetchWithRetry } from "../../../../utils/general.js";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
+import { createEmbed, discordClient } from "../../clients/discord.js";
+import { config } from "../../config.js";
+import { fetchWithRetry } from "../../utils/general.js";
 
 const bodySchema = z.object({
   monsterId: z.number(),
@@ -31,17 +31,6 @@ async function getNextMonster() {
 export const eggnetRouter = Router();
 
 eggnetRouter.post("/", async (req, res) => {
-  const token = req.query.token;
-
-  if (!token)
-    return void res
-      .status(StatusCodes.UNAUTHORIZED)
-      .json({ error: "No token" });
-  if (token !== config.EGGNET_TOKEN)
-    return void res
-      .status(StatusCodes.FORBIDDEN)
-      .json({ error: "Invalid token" });
-
   const body = bodySchema.safeParse(req.body);
 
   if (!body.success) {

@@ -32,7 +32,7 @@ vi.mock("../clients/kol.js", () => ({
   kolClient: { on: vi.fn() },
 }));
 
-vi.mock("../server/apps/oaf/routes/subs.js", () => ({
+vi.mock("../server/webhooks/subs.js", () => ({
   determineIotmMonth: () => new Date("2026-06-01T00:00:00Z"),
 }));
 

@@ -4,6 +4,7 @@ import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
 import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
+import { webhooksRouter } from "../../webhooks/index.js";
 import {
   authRouter,
   loginHandler,
@@ -11,13 +12,10 @@ import {
   requireAuth,
 } from "./routes/auth.js";
 import { dailiesRouter } from "./routes/dailies.js";
-import { eggnetRouter } from "./routes/eggnet.js";
 import { messageRouter } from "./routes/message.js";
 import { offersRouter } from "./routes/offers.js";
 import { pilotRouter } from "./routes/pilot.js";
 import { raffleCsvRouter, raffleRouter } from "./routes/raffle.js";
-import { samsaraRouter } from "./routes/samsara.js";
-import { subsRouter } from "./routes/subs.js";
 import { tagsRouter } from "./routes/tags.js";
 import { userRouter } from "./routes/user.js";
 import { verifiedJsonRouter, verifiedRouter } from "./routes/verified.js";
@@ -34,10 +32,7 @@ export function createOafApp(viteDevServer: ViteDevServer | null): Express {
     // Public data exports
     .use("/verified.json", verifiedJsonRouter)
     .use("/raffle.csv", raffleCsvRouter)
-    // Webhook routes
-    .use("/webhooks/subsrolling", subsRouter)
-    .use("/webhooks/samsara", samsaraRouter)
-    .use("/webhooks/eggnet", eggnetRouter)
+    .use("/webhooks", webhooksRouter)
     // Auth routes
     .get("/login", loginHandler)
     .get("/logout", logoutHandler)

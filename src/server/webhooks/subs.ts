@@ -3,9 +3,9 @@ import { roleMention, ThreadAutoArchiveDuration } from "discord.js";
 import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 
-import { upsertSubsRoll } from "../../../../clients/database/mrStore.js";
-import { discordClient } from "../../../../clients/discord.js";
-import { config } from "../../../../config.js";
+import { upsertSubsRoll } from "../../clients/database/mrStore.js";
+import { discordClient } from "../../clients/discord.js";
+import { config } from "../../config.js";
 
 export function determineIotmMonth(): Date {
   const today = new Date();
@@ -24,18 +24,7 @@ export function formatIotmMonth(month: Date): string {
 
 export const subsRouter = Router();
 
-subsRouter.get("/", async (req, res) => {
-  const token = req.query.token;
-
-  if (!token)
-    return void res
-      .status(StatusCodes.UNAUTHORIZED)
-      .json({ error: "No token" });
-  if (token !== config.SUBS_ROLLING_TOKEN)
-    return void res
-      .status(StatusCodes.FORBIDDEN)
-      .json({ error: "Invalid token" });
-
+subsRouter.get("/", async (_req, res) => {
   try {
     const guild = await discordClient.guilds.fetch(config.GUILD_ID);
     const iotmChannel = guild?.channels.cache.get(config.IOTM_CHANNEL_ID);
