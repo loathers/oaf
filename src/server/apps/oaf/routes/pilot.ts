@@ -6,6 +6,7 @@ import {
   messageLink,
 } from "discord.js";
 import { type Response, Router } from "express";
+import * as z from "zod";
 
 import { discordClient } from "../../../../clients/discord.js";
 import { config } from "../../../../config.js";
@@ -54,12 +55,14 @@ export type PilotOptionsResponse = {
   emoji: { name: string | null; id: string; url: string }[];
 };
 
-export type PilotRequest = {
-  channelId?: string;
-  content?: string;
-  reply?: string;
-  moderatorNotice?: boolean;
-};
+const pilotRequestSchema = z.object({
+  channelId: z.string().min(1),
+  content: z.string().min(1),
+  reply: z.string().optional(),
+  moderatorNotice: z.boolean().optional(),
+});
+
+export type PilotRequest = z.input<typeof pilotRequestSchema>;
 
 export type PilotResponse = { success: boolean; warning?: string };
 
@@ -91,12 +94,7 @@ pilotRouter.post("/", async (req, res: Response<PilotResponse | ApiError>) => {
   }
 
   const { channelId, content, reply, moderatorNotice } =
-    req.body as PilotRequest;
-
-  if (!channelId || !content) {
-    res.json({ success: false });
-    return;
-  }
+    pilotRequestSchema.parse(req.body);
 
   const payload = buildPilotMessage(content, moderatorNotice);
 

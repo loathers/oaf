@@ -4,6 +4,7 @@ import {
   MAYAM_CALENDAR_START_GAMEDAY,
   MayamCalendar,
 } from "kol.js/domains/MayamCalendar";
+import * as z from "zod";
 import { getDailiesForGamedayRange } from "../../../../clients/database/dailies.js";
 import {
   getMrStoreItemEventsForDateRange,
@@ -17,7 +18,6 @@ import {
   getTowerOpenGamedays,
   TIME_TWITCHING_TOOLBELT,
 } from "../../../../features/timeTwitchingTower.js";
-import type { ApiError } from "../../../../utils/json.js";
 import type {
   CalendarData,
   MrStoreItemEvent,
@@ -125,19 +125,13 @@ const dateToGameday = (d: Date) =>
 
 export const calendarRouter = Router();
 
-calendarRouter.get("/", async (req, res: Response<CalendarData | ApiError>) => {
-  const from = Number(req.query.from);
-  const to = Number(req.query.to);
+const querySchema = z
+  .object({ from: z.coerce.number().int(), to: z.coerce.number().int() })
+  .refine(({ from, to }) => from <= to, "from must not be after to")
+  .refine(({ from, to }) => to - from <= 400, "Range too large (max 400 days)");
 
-  if (!Number.isInteger(from) || !Number.isInteger(to) || from > to) {
-    res.status(400).json({ error: "Invalid from/to parameters" });
-    return;
-  }
-
-  if (to - from > 400) {
-    res.status(400).json({ error: "Range too large (max 400 days)" });
-    return;
-  }
+calendarRouter.get("/", async (req, res: Response<CalendarData>) => {
+  const { from, to } = querySchema.parse(req.query);
 
   const fromDate = new Date(EPOCH_MS + from * DAY_MS);
   const toDate = new Date(EPOCH_MS + (to + 1) * DAY_MS);

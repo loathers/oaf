@@ -3,6 +3,7 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
+import { errorHandler } from "../../errorHandler.js";
 import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
 import { webhooksRouter } from "../../webhooks/index.js";
 import {
@@ -48,7 +49,8 @@ export function createOafApp(viteDevServer: ViteDevServer | null): Express {
     .use("/api/resources/message", requireAuth, messageRouter)
     .use("/api/resources/user", requireAuth, userRouter)
     // SPA fallback
-    .get("*path", spaFallback(viteDevServer, "oaf"));
+    .get("*path", spaFallback(viteDevServer, "oaf"))
+    .use(errorHandler);
 
   return app;
 }

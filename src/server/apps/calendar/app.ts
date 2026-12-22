@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
+import { errorHandler } from "../../errorHandler.js";
 import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
 import { calendarRouter } from "./routes/calendar.js";
 
@@ -16,7 +17,8 @@ export function createCalendarApp(
     .get("/favicon.ico", (_req, res) => void res.send())
     .use("/api/calendar", calendarRouter)
     // SPA fallback
-    .get("*path", spaFallback(viteDevServer, "calendar"));
+    .get("*path", spaFallback(viteDevServer, "calendar"))
+    .use(errorHandler);
 
   return app;
 }

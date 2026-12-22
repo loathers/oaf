@@ -1,20 +1,18 @@
 import { type Response, Router } from "express";
+import * as z from "zod";
 
 import { discordClient } from "../../../../clients/discord.js";
 
 export const userRouter = Router();
+
+const querySchema = z.object({ id: z.string() });
 
 export type UserResponse = {
   user: { name: string; avatar: string } | null;
 };
 
 userRouter.get("/", async (req, res: Response<UserResponse>) => {
-  const id = req.query.id as string | undefined;
-
-  if (!id) {
-    res.json({ user: null });
-    return;
-  }
+  const { id } = querySchema.parse(req.query);
 
   try {
     const user = await discordClient.users.fetch(id);

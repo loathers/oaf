@@ -1,5 +1,6 @@
 import { type Response, Router } from "express";
 import { LoathingDate } from "kol.js";
+import * as z from "zod";
 
 import {
   getDailiesForGameday,
@@ -14,14 +15,12 @@ export const dailiesRouter = Router();
 
 export type IgnoreResponse = { ok: true };
 
+const ignoreParams = z.object({ playerId: z.coerce.number().int() });
+
 dailiesRouter.post(
   "/ignore/:playerId",
-  async (req, res: Response<IgnoreResponse | ApiError>) => {
-    const playerId = parseInt(req.params.playerId, 10);
-    if (Number.isNaN(playerId)) {
-      res.status(400).json({ error: "Invalid player ID" });
-      return;
-    }
+  async (req, res: Response<IgnoreResponse>) => {
+    const { playerId } = ignoreParams.parse(req.params);
     await setCrowdsourcingIgnored(playerId, true);
     res.json({ ok: true });
   },
@@ -29,12 +28,8 @@ dailiesRouter.post(
 
 dailiesRouter.delete(
   "/ignore/:playerId",
-  async (req, res: Response<IgnoreResponse | ApiError>) => {
-    const playerId = parseInt(req.params.playerId, 10);
-    if (Number.isNaN(playerId)) {
-      res.status(400).json({ error: "Invalid player ID" });
-      return;
-    }
+  async (req, res: Response<IgnoreResponse>) => {
+    const { playerId } = ignoreParams.parse(req.params);
     await setCrowdsourcingIgnored(playerId, false);
     res.json({ ok: true });
   },

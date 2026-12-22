@@ -1,8 +1,15 @@
 import { type Response, Router } from "express";
+import * as z from "zod";
 
 import { discordClient } from "../../../../clients/discord.js";
 
 export const messageRouter = Router();
+
+const querySchema = z.object({
+  guildId: z.string(),
+  channelId: z.string(),
+  messageId: z.string(),
+});
 
 export type MessageResponse = {
   message: {
@@ -14,14 +21,7 @@ export type MessageResponse = {
 };
 
 messageRouter.get("/", async (req, res: Response<MessageResponse>) => {
-  const guildId = req.query.guildId as string | undefined;
-  const channelId = req.query.channelId as string | undefined;
-  const messageId = req.query.messageId as string | undefined;
-
-  if (!guildId || !channelId || !messageId) {
-    res.json({ message: null });
-    return;
-  }
+  const { guildId, channelId, messageId } = querySchema.parse(req.query);
 
   try {
     const guild = await discordClient.guilds.fetch(guildId);
