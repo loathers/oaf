@@ -6,8 +6,8 @@ import {
 
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
 import { createEmbed } from "../../clients/discord.js";
-import { pizzaTree } from "../../clients/pizza.js";
 import { wikiClient } from "../../clients/wiki.js";
+import { pizzaTree } from "../../features/pizza.js";
 
 export const data = new SlashCommandBuilder()
   .setName("pizza")

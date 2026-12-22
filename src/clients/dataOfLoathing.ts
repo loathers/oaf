@@ -8,7 +8,7 @@ import {
 } from "data-of-loathing";
 import type { EmbedBuilder } from "discord.js";
 import { cleanString, toWikiLink } from "kol.js";
-
+import { pizzaTree } from "../features/pizza.js";
 import {
   Effect,
   Familiar,
@@ -19,7 +19,6 @@ import {
 } from "../things/index.js";
 import { clearMemoized, memoize } from "../utils/memoize.js";
 import { createEmbed } from "./discord.js";
-import { pizzaTree } from "./pizza.js";
 import { wikiClient } from "./wiki.js";
 
 export class DataOfLoathingClient {
