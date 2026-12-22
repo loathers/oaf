@@ -1,9 +1,11 @@
 import {
   type APIEmbed,
   type AutocompleteInteraction,
+  type ChatInputCommandInteraction,
   Client,
   Collection,
-  type CommandInteraction,
+  ContextMenuCommandBuilder,
+  type ContextMenuCommandInteraction,
   channelLink,
   codeBlock,
   DiscordAPIError,
@@ -16,7 +18,6 @@ import {
   type JSONEncodable,
   type MessageCreateOptions,
   MessageFlags,
-  type ModalSubmitInteraction,
   Partials,
   REST,
   RESTJSONErrorCodes,
@@ -68,20 +69,35 @@ function safeStringify(value: unknown): string {
   );
 }
 
-export type ModalHandler = {
-  customId: string;
-  handle: (interaction: ModalSubmitInteraction) => Promise<void>;
+type SlashCommand = {
+  data: Pick<SlashCommandBuilder, "name" | "toJSON">;
+  execute: (interaction: ChatInputCommandInteraction) => Promise<unknown>;
+  autocomplete?: (interaction: AutocompleteInteraction) => Promise<unknown>;
+  init?: () => unknown;
 };
 
-export type InteractionHandler = {
-  init: () => Promise<void>;
+type ContextMenuCommand = {
+  data: ContextMenuCommandBuilder;
+  execute: (interaction: ContextMenuCommandInteraction) => Promise<unknown>;
+  init?: () => unknown;
 };
 
-export type CommandHandler = {
-  data: SlashCommandBuilder;
-  execute: (interaction: CommandInteraction) => Promise<void>;
-  autocomplete?: (interaction: AutocompleteInteraction) => Promise<void>;
-} & Partial<InteractionHandler>;
+export type CommandHandler = SlashCommand | ContextMenuCommand;
+
+function isContextMenuCommand(
+  command: CommandHandler,
+): command is ContextMenuCommand {
+  return command.data instanceof ContextMenuCommandBuilder;
+}
+
+function executeCommand(command: CommandHandler, interaction: Interaction) {
+  if (isContextMenuCommand(command)) {
+    if (interaction.isContextMenuCommand()) return command.execute(interaction);
+  } else if (interaction.isChatInputCommand()) {
+    return command.execute(interaction);
+  }
+  throw new Error(`/${command.data.name} cannot handle this interaction`);
+}
 
 export class DiscordClient extends Client {
   private clientId: string;
@@ -90,7 +106,6 @@ export class DiscordClient extends Client {
   parka: Date | null = null;
 
   commands = new Collection<string, CommandHandler>();
-  modals = new Collection<string, ModalHandler>();
 
   get guild(): Guild | null {
     return this.guilds.cache.get(config.GUILD_ID) ?? null;
@@ -163,7 +178,7 @@ export class DiscordClient extends Client {
         interaction.isContextMenuCommand()
       ) {
         try {
-          await command.execute(interaction);
+          await executeCommand(command, interaction);
         } catch (error) {
           const message = describeCommandError(error);
           if (message.alert) {
@@ -185,7 +200,9 @@ export class DiscordClient extends Client {
 
       if (interaction.isAutocomplete()) {
         try {
-          await command.autocomplete?.(interaction);
+          if (!isContextMenuCommand(command)) {
+            await command.autocomplete?.(interaction);
+          }
         } catch (error) {
           // "Unknown interaction" errors are expected during autocomplete when
           // the user types faster than we can respond or moves on

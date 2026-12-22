@@ -1,93 +1,28 @@
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
-import * as url from "node:url";
 import { inspect } from "node:util";
 import { codeBlock, Events, inlineCode } from "discord.js";
 
 import { dataOfLoathingClient } from "./clients/dataOfLoathing.js";
-import {
-  type CommandHandler,
-  discordClient,
-  type InteractionHandler,
-  type ModalHandler,
-} from "./clients/discord.js";
+import { discordClient } from "./clients/discord.js";
 import { kolClient } from "./clients/kol.js";
+import { COMMANDS } from "./commands/index.js";
 import { initFeatures } from "./features/index.js";
 import { startApiServer } from "./server/index.js";
 import { waitForPendingRetries } from "./utils/general.js";
 
-async function* walk(dir: string): AsyncGenerator<string> {
-  for await (const d of await fs.opendir(dir)) {
-    const entry = path.join(dir, d.name);
-    if (d.isDirectory()) yield* walk(entry);
-    else if (d.isFile()) yield entry;
-  }
-}
-
-function isCommandHandler(value: object): value is CommandHandler {
-  return "data" in value && "execute" in value;
-}
-
-function isModalHandler(value: object): value is ModalHandler {
-  return "customId" in value && "handle" in value;
-}
-
-function isInteractionHandler(value: object): value is InteractionHandler {
-  return (
-    "init" in value && typeof (value as InteractionHandler).init === "function"
-  );
-}
-
-async function registerHandler(
-  imported: unknown,
-  filePath: string,
-): Promise<boolean> {
-  if (typeof imported !== "object" || imported === null) return false;
-
-  let handled = false;
-
-  if (isCommandHandler(imported)) {
-    discordClient.commands.set(imported.data.name, imported);
-    handled = true;
-  }
-
-  if (isModalHandler(imported)) {
-    discordClient.modals.set(imported.customId, imported);
-    handled = true;
-  }
-
-  if (isInteractionHandler(imported)) {
-    try {
-      await imported.init();
-    } catch (error) {
-      console.error(`Init failed for ${filePath}:`, error);
-    }
-    handled = true;
-  }
-
-  return handled;
-}
-
 async function loadSlashCommands() {
-  const commandsPath = url.fileURLToPath(
-    new URL("./commands", import.meta.url),
-  );
-  for await (const filePath of walk(commandsPath)) {
-    if (!/(?<!\.test)\.[jt]s$/.test(filePath)) continue;
-    const command: unknown = await import(filePath);
-
-    if (!(await registerHandler(command, filePath))) {
-      await discordClient.alert(
-        `Unusable file found in command directory ${filePath}`,
-      );
+  for (const command of COMMANDS) {
+    discordClient.commands.set(command.data.name, command);
+    try {
+      await command.init?.();
+    } catch (error) {
+      console.error(`Init failed for /${command.data.name}:`, error);
     }
   }
 
-  const commands = [...discordClient.commands.values()].map((c) =>
-    c.data.toJSON(),
+  await discordClient.registerApplicationCommands(
+    COMMANDS.map((c) => c.data.toJSON()),
   );
-  await discordClient.registerApplicationCommands(commands);
-  console.log(`Loaded ${commands.length} commands`);
+  console.log(`Loaded ${COMMANDS.length} commands`);
 }
 
 async function main() {
