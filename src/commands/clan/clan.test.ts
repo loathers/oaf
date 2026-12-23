@@ -193,7 +193,7 @@ describe("/clan", () => {
       expect.any(Error),
     );
     expect(editReply).toHaveBeenCalledWith(
-      expect.stringContaining("I was unable to fetch"),
+      expect.stringContaining("I was unable to fetch clan status"),
     );
   });
 });

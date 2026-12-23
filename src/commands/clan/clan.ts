@@ -243,7 +243,7 @@ export async function execute(
 
     await ctx.discord.alert("Unknown error", interaction, error);
     await interaction.editReply(
-      "I was unable to fetch skill status, sorry. I might be stuck in a clan, or I might be unable to log in.",
+      "I was unable to fetch clan status, sorry. I might be stuck in a clan, or I might be unable to log in.",
     );
   }
 }
