@@ -13,6 +13,7 @@ import * as newsletter from "./newsletter.ts";
 import * as parkaPrank from "./parkaPrank.ts";
 import * as pvp from "./pvp.ts";
 import * as reminders from "./reminders.ts";
+import * as verification from "./verification.ts";
 
 type Feature = { init: (ctx: Context) => unknown };
 
@@ -31,6 +32,7 @@ const FEATURES: Record<string, Feature> = {
   parkaPrank,
   pvp,
   reminders,
+  verification,
 };
 
 export async function initFeatures(ctx: Context) {
