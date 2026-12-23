@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 
-import type { DB } from "./types.ts";
+import type { DB, StarboardMessage } from "./types.ts";
 
 export function createStarboardTable(db: Kysely<DB>) {
   async function findStarboardMessage(sourceMessageId: string) {
@@ -40,51 +40,58 @@ export function createStarboardTable(db: Kysely<DB>) {
     return existing?.starboardMessageId === null && !existing.suppressed;
   }
 
+  async function updateStarboardMessage(
+    sourceMessageId: string,
+    data: Partial<
+      Pick<StarboardMessage, "starboardMessageId" | "score" | "suppressed">
+    >,
+  ) {
+    await db
+      .updateTable("StarboardMessage")
+      .set(data)
+      .where("sourceMessageId", "=", sourceMessageId)
+      .execute();
+  }
+
   async function setStarboardPost(
     sourceMessageId: string,
     starboardMessageId: string,
     score: number,
   ) {
-    await db
-      .updateTable("StarboardMessage")
-      .set({ starboardMessageId, score, updatedAt: new Date() })
-      .where("sourceMessageId", "=", sourceMessageId)
-      .execute();
+    await updateStarboardMessage(sourceMessageId, {
+      starboardMessageId,
+      score,
+    });
   }
 
   async function setStarboardScore(sourceMessageId: string, score: number) {
-    await db
-      .updateTable("StarboardMessage")
-      .set({ score, updatedAt: new Date() })
-      .where("sourceMessageId", "=", sourceMessageId)
-      .execute();
+    await updateStarboardMessage(sourceMessageId, { score });
   }
 
   async function clearStarboardPost(sourceMessageId: string) {
-    await db
-      .updateTable("StarboardMessage")
-      .set({ starboardMessageId: null, score: 0, updatedAt: new Date() })
-      .where("sourceMessageId", "=", sourceMessageId)
-      .execute();
+    await updateStarboardMessage(sourceMessageId, {
+      starboardMessageId: null,
+      score: 0,
+    });
   }
 
   async function suppressStarboardMessage(sourceMessageId: string) {
-    await db
-      .updateTable("StarboardMessage")
-      .set({
-        suppressed: true,
-        starboardMessageId: null,
-        updatedAt: new Date(),
-      })
-      .where("sourceMessageId", "=", sourceMessageId)
-      .execute();
+    await updateStarboardMessage(sourceMessageId, {
+      suppressed: true,
+      starboardMessageId: null,
+    });
   }
 
+  // Returns the id of the post we made for it, if we had made one, so the caller
+  // can tidy up in one round trip. Deleting the row before the post means our own
+  // deletion is not mistaken for a human removing it.
   async function deleteStarboardMessage(sourceMessageId: string) {
-    await db
+    const deleted = await db
       .deleteFrom("StarboardMessage")
       .where("sourceMessageId", "=", sourceMessageId)
-      .execute();
+      .returning("starboardMessageId")
+      .executeTakeFirst();
+    return deleted?.starboardMessageId ?? null;
   }
 
   // One-off cutover helper: marks messages the previous starboard bot already

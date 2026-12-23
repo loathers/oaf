@@ -77,12 +77,7 @@ export const schema = z.object({
   // Starboard
   STARBOARD_CHANNEL_ID: snowflake.optional(),
   STARBOARD_THRESHOLD: z.coerce.number().int().default(5),
-  STARBOARD_EXCLUDED_CHANNEL_IDS: z
-    .string()
-    .regex(
-      new RegExp(`${SNOWFLAKE_PATTERN.source}(,${SNOWFLAKE_PATTERN.source})*`),
-    )
-    .optional(),
+  STARBOARD_EXCLUDED_CHANNEL_IDS: z.string().optional(),
 
   // Piloted moderator notices
   MODERATOR_NOTICES_CHANNEL_ID: snowflake.optional(),
