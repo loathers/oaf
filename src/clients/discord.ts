@@ -12,6 +12,7 @@ import {
   type Interaction,
   type JSONEncodable,
   type MessageCreateOptions,
+  Partials,
   REST,
   type RESTPostAPIApplicationCommandsJSONBody,
   Routes,
@@ -58,6 +59,8 @@ export class DiscordClient extends Client {
     debug: boolean;
   }) {
     super({
+      // Members that left while uncached still need their verification removed.
+      partials: [Partials.GuildMember],
       intents: [
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.MessageContent,
