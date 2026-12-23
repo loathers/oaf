@@ -74,21 +74,25 @@ export class DataOfLoathingClient {
   #familiars?: Familiar[];
   #effects?: Effect[];
 
-  clearMaps() {
+  #adopt(next: DataOfLoathingClient) {
+    this.itemByName = next.itemByName;
+    this.itemById = next.itemById;
+    this.itemByDescId = next.itemByDescId;
+    this.skillByName = next.skillByName;
+    this.effectByName = next.effectByName;
+    this.effectById = next.effectById;
+    this.familiarByName = next.familiarByName;
+    this.monsterByName = next.monsterByName;
+    this.monsterById = next.monsterById;
+    this.#lastItem = next.#lastItem;
+    this.#lastFamiliar = next.#lastFamiliar;
+    this.#lastSkills = next.#lastSkills;
     this.#items = undefined;
     this.#monsters = undefined;
     this.#skills = undefined;
     this.#familiars = undefined;
     this.#effects = undefined;
-    this.itemByName.clear();
-    this.itemById.clear();
-    this.itemByDescId.clear();
-    this.skillByName.clear();
-    this.effectByName.clear();
-    this.effectById.clear();
-    this.familiarByName.clear();
-    this.monsterByName.clear();
-    this.monsterById.clear();
+    this.#loaded = true;
   }
 
   getMapForThing(thing: Thing): Map<string, Thing> {
@@ -230,13 +234,15 @@ export class DataOfLoathingClient {
   }
 
   async reload(): Promise<boolean> {
-    if (this.lastDownloadTime < Date.now() - 3600000) {
-      this.clearMaps();
-      this.#loaded = false;
-      await this.#build(() => this.#client.reload());
-      return true;
-    }
-    return false;
+    if (this.lastDownloadTime >= Date.now() - 3600000) return false;
+
+    // Built on the side so lookups keep working until the new data is complete,
+    // and so a failed reload leaves the old data in place.
+    const next = new DataOfLoathingClient(this.#kol, this.#wiki, this.#client);
+    await next.#build(() => this.#client.reload());
+    if (next.#loaded) this.#adopt(next);
+    this.lastDownloadTime = Date.now();
+    return true;
   }
 
   get items(): Item[] {

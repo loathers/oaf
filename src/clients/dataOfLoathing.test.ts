@@ -94,3 +94,55 @@ describe("Degraded mode", () => {
     }
   });
 });
+
+describe("Reloading", () => {
+  const HOUR = 60 * 60 * 1000;
+  const SEAL_CLUBBING_CLUB = 1;
+
+  async function loadedClient(reload: () => Promise<void>) {
+    const source = { ...localSource(await testDb), reload };
+    const client = createDolClient(source);
+    await client.load();
+    vi.setSystemTime(Date.now() + HOUR + 1);
+    return client;
+  }
+
+  test("keeps answering lookups while a reload is running", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      const client = await loadedClient(() => promise);
+
+      const reloading = client.reload();
+      expect(client.findItemById(SEAL_CLUBBING_CLUB)?.name).toBe(
+        "seal-clubbing club",
+      );
+      expect(client.loaded).toBe(true);
+
+      resolve();
+      await expect(reloading).resolves.toBe(true);
+      expect(client.findItemById(SEAL_CLUBBING_CLUB)?.name).toBe(
+        "seal-clubbing club",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 30000);
+
+  test("keeps the old data when a reload fails", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const client = await loadedClient(() =>
+        Promise.reject(new Error("network error")),
+      );
+
+      await client.reload();
+      expect(client.loaded).toBe(true);
+      expect(client.findItemById(SEAL_CLUBBING_CLUB)?.name).toBe(
+        "seal-clubbing club",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 30000);
+});
