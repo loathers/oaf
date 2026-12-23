@@ -8,6 +8,7 @@ import * as itom from "./itom.ts";
 import * as joust from "./joust.ts";
 import * as kmail from "./kmail.ts";
 import * as listenerRole from "./listenerRole.ts";
+import * as newsletter from "./newsletter.ts";
 import * as parkaPrank from "./parkaPrank.ts";
 import * as pvp from "./pvp.ts";
 import * as reminders from "./reminders.ts";
@@ -24,6 +25,7 @@ const FEATURES: Record<string, Feature> = {
   joust,
   kmail,
   listenerRole,
+  newsletter,
   parkaPrank,
   pvp,
   reminders,
