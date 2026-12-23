@@ -28,4 +28,5 @@ COPY . .
 # Build
 RUN yarn build
 
-CMD node --run migrate && node ./src/index.ts
+# exec makes node the main process, so it receives SIGTERM and shuts down cleanly
+CMD ["sh", "-c", "node --run migrate && exec node ./src/index.ts"]
