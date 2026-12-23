@@ -163,12 +163,7 @@ async function checkPrices() {
 }
 
 export function init() {
-  scheduler.every(
-    "flower prices",
-    milliseconds(CHECK_DURATION),
-    async () => {
-      await checkPrices();
-    },
-    { skipDuringRollover: true },
-  );
+  scheduler.every("flower prices", milliseconds(CHECK_DURATION), checkPrices, {
+    skipDuringRollover: true,
+  });
 }

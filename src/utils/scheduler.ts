@@ -39,7 +39,7 @@ export class Scheduler {
   every(
     name: string,
     interval: number | (() => number),
-    fn: () => Promise<number | undefined | void>,
+    fn: () => Promise<unknown>,
     { runImmediately = false, skipDuringRollover = false }: JobOptions = {},
   ) {
     const job: Job = { timer: null, run: null, failing: false };
@@ -70,12 +70,12 @@ export class Scheduler {
   async #run(
     name: string,
     job: Job,
-    fn: () => Promise<number | undefined | void>,
+    fn: () => Promise<unknown>,
   ): Promise<number | undefined> {
     try {
-      const delay = await fn();
+      const result = await fn();
       job.failing = false;
-      return delay ?? undefined;
+      return typeof result === "number" ? result : undefined;
     } catch (error) {
       if (job.failing) {
         console.error(`Scheduled job ${name} failed again:`, error);
