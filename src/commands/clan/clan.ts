@@ -10,18 +10,15 @@ import {
 } from "discord.js";
 import { JoinClanError } from "kol.js";
 import { RaidLogMissingError } from "kol.js/domains/ClanDungeon";
-import {
-  type DetailedDreadStatus,
-  type DreadBoss,
-  DreadsylvaniaDungeon,
+import type {
+  DetailedDreadStatus,
+  DreadBoss,
 } from "kol.js/domains/Dreadsylvania";
 
-import { createEmbed, discordClient } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
+import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
 import { pluralize } from "../../utils/general.ts";
-
-const dungeon = new DreadsylvaniaDungeon(kolClient);
 
 export const data = new SlashCommandBuilder()
   .setName("clan")
@@ -176,7 +173,10 @@ function parseCastleStatus(status: DetailedDreadStatus) {
   return summary.join("\n");
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const clanName = interaction.options.getString("clan", true).toLowerCase();
 
   const clan = DUNGEON_RUNNING_CLANS.find(
@@ -195,7 +195,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply();
 
   try {
-    const raid = await dungeon.getRaid(clan.id);
+    const raid = await ctx.kol.dreadsylvania.getRaid(clan.id);
     const status = raid.getDetailedStatus();
     const embed = createEmbed().setTitle(`Status update for ${clan.name}`);
 
@@ -226,7 +226,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await interaction.editReply({ content: null, embeds: [embed] });
   } catch (error) {
     if (error instanceof JoinClanError) {
-      await discordClient.alert("Unable to join clan", interaction, error);
+      await ctx.discord.alert("Unable to join clan", interaction, error);
       await interaction.editReply(
         `I was unable to join that clan: ${error.message}`,
       );
@@ -234,18 +234,14 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     }
 
     if (error instanceof RaidLogMissingError) {
-      await discordClient.alert(
-        "Unable to check raid logs",
-        interaction,
-        error,
-      );
+      await ctx.discord.alert("Unable to check raid logs", interaction, error);
       await interaction.editReply(
         "I couldn't see raid logs in that clan for some reason",
       );
       return;
     }
 
-    await discordClient.alert("Unknown error", interaction, error);
+    await ctx.discord.alert("Unknown error", interaction, error);
     await interaction.editReply(
       "I was unable to fetch skill status, sorry. I might be stuck in a clan, or I might be unable to log in.",
     );

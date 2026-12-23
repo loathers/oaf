@@ -5,17 +5,11 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { JoinClanError } from "kol.js";
-import { DreadsylvaniaDungeon } from "kol.js/domains/Dreadsylvania";
-
-import { discordClient } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
-import { config } from "../../config.ts";
+import type { Context } from "../../context.ts";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
 import { pluralize } from "../../utils/general.ts";
 
-const dungeon = new DreadsylvaniaDungeon(kolClient);
-
-async function constructDreadStatusMessage(): Promise<{
+async function constructDreadStatusMessage(ctx: Context): Promise<{
   pingableClans: string[];
   messages: string[];
 }> {
@@ -23,7 +17,7 @@ async function constructDreadStatusMessage(): Promise<{
 
   const messages = await Promise.all(
     DUNGEON_RUNNING_CLANS.map(async (clan) => {
-      const raid = await dungeon.getRaid(clan.id);
+      const raid = await ctx.kol.dreadsylvania.getRaid(clan.id);
       const overview = raid.getOverview();
 
       const skills =
@@ -52,13 +46,16 @@ async function constructDreadStatusMessage(): Promise<{
   return { pingableClans, messages };
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
-  kolClient.assertNotRollover();
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
+  ctx.kol.assertNotRollover();
 
   await interaction.deferReply();
 
   try {
-    const dreadStatus = (await constructDreadStatusMessage()).messages;
+    const dreadStatus = (await constructDreadStatusMessage(ctx)).messages;
 
     await interaction.editReply({
       content: null,
@@ -71,13 +68,13 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     });
   } catch (error) {
     if (error instanceof JoinClanError) {
-      await discordClient.alert("Unable to join clan", interaction, error);
+      await ctx.discord.alert("Unable to join clan", interaction, error);
       await interaction.editReply(
         `I was unable to join that clan: ${error.message}`,
       );
       return;
     }
-    await discordClient.alert("Unknown error", interaction, error);
+    await ctx.discord.alert("Unknown error", interaction, error);
     await interaction.editReply(
       "I was unable to fetch clan status due to an unexpected error.",
     );
@@ -90,21 +87,22 @@ export const data = new SlashCommandBuilder()
     "Get the current status of all monitored Dreadsylvania instances.",
   );
 
-export function init() {
-  kolClient.on("rollover", () => {
+export function init(ctx: Context) {
+  ctx.kol.on("rollover", () => {
     void (async () => {
       try {
-        const { messages, pingableClans } = await constructDreadStatusMessage();
-        const channel = discordClient.guild?.channels.cache.get(
-          config.DUNGEON_CHANNEL_ID,
+        const { messages, pingableClans } =
+          await constructDreadStatusMessage(ctx);
+        const channel = ctx.discord.guild?.channels.cache.get(
+          ctx.config.DUNGEON_CHANNEL_ID,
         );
         if (!channel?.isTextBased()) {
-          await discordClient.alert("No clan dungeon channel found");
+          await ctx.discord.alert("No clan dungeon channel found");
         } else {
           await channel.send({
             ...(pingableClans.length
               ? {
-                  content: `${roleMention(config.DUNGEON_MASTER_ROLE_ID)}, looks like ${pingableClans.join(" and ")} ${pingableClans.length === 1 ? "is" : "are"} ready to rock (and roll).`,
+                  content: `${roleMention(ctx.config.DUNGEON_MASTER_ROLE_ID)}, looks like ${pingableClans.join(" and ")} ${pingableClans.length === 1 ? "is" : "are"} ready to rock (and roll).`,
                 }
               : {}),
             embeds: [
@@ -114,12 +112,12 @@ export function init() {
               },
             ],
             allowedMentions: {
-              roles: [config.DUNGEON_MASTER_ROLE_ID],
+              roles: [ctx.config.DUNGEON_MASTER_ROLE_ID],
             },
           });
         }
       } catch (error) {
-        await discordClient.alert(
+        await ctx.discord.alert(
           "Failed to post dread status after rollover",
           undefined,
           error,

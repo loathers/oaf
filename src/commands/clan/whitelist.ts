@@ -4,13 +4,9 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { kolClient } from "../../clients/kol.ts";
-import { config } from "../../config.ts";
 import type { Context } from "../../context.ts";
 import { DUNGEON_CLANS } from "../../features/dungeonClans.ts";
 import { findPlayer } from "../../features/identifyPlayer.ts";
-
-const PERMITTED_ROLE_IDS = config.WHITELIST_ROLE_IDS.split(",");
 
 export const data = new SlashCommandBuilder()
   .setName("whitelist")
@@ -30,7 +26,11 @@ export async function execute(
 ) {
   if (!interaction.inCachedGuild()) return;
 
-  if (!PERMITTED_ROLE_IDS.some((r) => interaction.member.roles.cache.has(r))) {
+  if (
+    !ctx.config.WHITELIST_ROLE_IDS.split(",").some((r) =>
+      interaction.member.roles.cache.has(r),
+    )
+  ) {
     await interaction.reply({
       content: "You are not permitted to edit clan whitelists.",
       flags: [MessageFlags.Ephemeral],
@@ -38,7 +38,7 @@ export async function execute(
     return;
   }
 
-  kolClient.assertNotRollover();
+  ctx.kol.assertNotRollover();
 
   await interaction.deferReply();
 
@@ -59,11 +59,7 @@ export async function execute(
   }
 
   for (const dungeonClan of DUNGEON_CLANS) {
-    await kolClient.clan.addPlayerToWhitelist(
-      player.playerId,
-      dungeonClan.id,
-      2,
-    );
+    await ctx.kol.clan.addPlayerToWhitelist(player.playerId, dungeonClan.id, 2);
   }
 
   await interaction.editReply({

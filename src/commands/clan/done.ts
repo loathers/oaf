@@ -3,7 +3,6 @@ import {
   italic,
   SlashCommandBuilder,
 } from "discord.js";
-import { database } from "../../clients/database/client.ts";
 import type { Context } from "../../context.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
 
@@ -41,7 +40,7 @@ export async function execute(
 
   const [player] = identification;
 
-  await database.players.setPlayerDoneWithSkills(
+  await ctx.db.players.setPlayerDoneWithSkills(
     player.id,
     player.name,
     doneWithSkills,

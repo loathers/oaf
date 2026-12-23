@@ -4,20 +4,12 @@ import {
 } from "discord.js";
 import { JoinClanError } from "kol.js";
 import { RaidLogMissingError } from "kol.js/domains/ClanDungeon";
-import {
-  DreadsylvaniaDungeon,
-  DreadsylvaniaRaid,
-} from "kol.js/domains/Dreadsylvania";
-import { database } from "../../clients/database/client.ts";
-import { discordClient } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
+import { DreadsylvaniaRaid } from "kol.js/domains/Dreadsylvania";
 import type { Context } from "../../context.ts";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
 import { columnsByMaxLength, formatPlayer } from "../../utils/discord.ts";
 import { pluralize } from "../../utils/general.ts";
-
-const dungeon = new DreadsylvaniaDungeon(kolClient);
 
 export const data = new SlashCommandBuilder()
   .setName("skills")
@@ -31,19 +23,19 @@ export const data = new SlashCommandBuilder()
     "Get a list of everyone currently elgible for Dreadsylvania skills.",
   );
 
-async function getParticipationFromCurrentRaid() {
+async function getParticipationFromCurrentRaid(ctx: Context) {
   return await Promise.all(
     DUNGEON_RUNNING_CLANS.map(async (clan) => {
-      const raid = await dungeon.getRaid(clan.id);
+      const raid = await ctx.kol.dreadsylvania.getRaid(clan.id);
       return raid.getParticipation();
     }),
   );
 }
 
-async function parseLogs() {
-  const parsedRaids = await database.raids.getParsedRaidIds();
+async function parseLogs(ctx: Context) {
+  const parsedRaids = await ctx.db.raids.getParsedRaidIds();
 
-  const { players } = await database.players.getPlayersWithRaidParticipation();
+  const { players } = await ctx.db.players.getPlayersWithRaidParticipation();
   const knownPlayerIds = players.map((p) => p.playerId);
 
   // Determine all the raid ids that are yet to be passed
@@ -59,19 +51,19 @@ async function parseLogs() {
   }[] = [];
 
   for (const clan of DUNGEON_RUNNING_CLANS) {
-    const raidIds = (await dungeon.getRaidIds(clan.id, parsedRaids)).filter(
-      (id) => !parsedRaids.includes(id),
-    );
+    const raidIds = (
+      await ctx.kol.dreadsylvania.getRaidIds(clan.id, parsedRaids)
+    ).filter((id) => !parsedRaids.includes(id));
     const raids = await Promise.all(
       raidIds.map(async (id) => ({
         id,
-        raid: await dungeon.getRaid(clan.id, id),
+        raid: await ctx.kol.dreadsylvania.getRaid(clan.id, id),
       })),
     );
 
     for (const { id, raid } of raids) {
       if (raid.events.length === 0) {
-        await discordClient.alert(
+        await ctx.discord.alert(
           `Discovered raid ${id} from clan ${clan.name} but couldn't load the log`,
         );
         continue;
@@ -83,7 +75,7 @@ async function parseLogs() {
             playerId,
             playerName:
               (!knownPlayerIds.includes(playerId) &&
-                (await kolClient.players.getNameFromId(playerId))) ||
+                (await ctx.kol.players.getNameFromId(playerId))) ||
               "Unknown",
             skills,
             kills,
@@ -99,7 +91,7 @@ async function parseLogs() {
     }
   }
 
-  await database.raids.createRaidsWithParticipation(raidUpdates);
+  await ctx.db.raids.createRaidsWithParticipation(raidUpdates);
 }
 
 export async function execute(
@@ -108,15 +100,15 @@ export async function execute(
 ) {
   const input = interaction.options.getString("player", false);
 
-  kolClient.assertNotRollover();
+  ctx.kol.assertNotRollover();
 
   await interaction.deferReply();
 
   try {
-    await parseLogs();
+    await parseLogs(ctx);
 
     const { players, participation: dbParticipation } =
-      await database.players.getPlayersWithRaidParticipation();
+      await ctx.db.players.getPlayersWithRaidParticipation();
 
     const participation = DreadsylvaniaRaid.mergeParticipation(
       ...dbParticipation.map((r) => ({
@@ -126,7 +118,7 @@ export async function execute(
           kills: r.kills,
         },
       })),
-      ...(await getParticipationFromCurrentRaid()),
+      ...(await getParticipationFromCurrentRaid(ctx)),
     );
 
     if (input) {
@@ -183,7 +175,7 @@ export async function execute(
     }));
   } catch (error) {
     if (error instanceof JoinClanError) {
-      await discordClient.alert("Unable to join clan", interaction, error);
+      await ctx.discord.alert("Unable to join clan", interaction, error);
       await interaction.editReply(
         `I was unable to join that clan: ${error.message}`,
       );
@@ -191,18 +183,14 @@ export async function execute(
     }
 
     if (error instanceof RaidLogMissingError) {
-      await discordClient.alert(
-        "Unable to check raid logs",
-        interaction,
-        error,
-      );
+      await ctx.discord.alert("Unable to check raid logs", interaction, error);
       await interaction.editReply(
         "I couldn't see raid logs in that clan for some reason",
       );
       return;
     }
 
-    await discordClient.alert("Unknown error", interaction, error);
+    await ctx.discord.alert("Unknown error", interaction, error);
     await interaction.editReply(
       "I was unable to fetch skill status, sorry. I might be stuck in a clan, or I might be unable to log in.",
     );

@@ -4,9 +4,8 @@ import {
   SlashCommandBuilder,
   underline,
 } from "discord.js";
-import { database } from "../../clients/database/client.ts";
 import type { Player } from "../../clients/database/types.ts";
-import { kolClient } from "../../clients/kol.ts";
+import type { Context } from "../../context.ts";
 import { formatPlayer } from "../../utils/discord.ts";
 
 const BASE_CLASSES = [
@@ -44,8 +43,11 @@ function formatPlayerList(players: Player[]) {
   return output.slice(0, -1);
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
-  kolClient.assertNotRollover();
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
+  ctx.kol.assertNotRollover();
 
   await interaction.deferReply();
 
@@ -53,12 +55,12 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     BASE_CLASSES.map((c) => [c, [] as Player[]]),
   );
 
-  const players = await database.players.getPlayersEligibleForBrains();
+  const players = await ctx.db.players.getPlayersEligibleForBrains();
 
   const nameUpdates = [];
 
   for (const player of players) {
-    const current = await kolClient.players.fetch(player.playerId);
+    const current = await ctx.kol.players.fetch(player.playerId);
 
     // If not found, continue
     if (!current) continue;
@@ -92,5 +94,5 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     ],
   });
 
-  await database.players.batchUpdatePlayerNames(nameUpdates);
+  await ctx.db.players.batchUpdatePlayerNames(nameUpdates);
 }

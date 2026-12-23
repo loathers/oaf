@@ -3,7 +3,6 @@ import {
   italic,
   SlashCommandBuilder,
 } from "discord.js";
-import { database } from "../../clients/database/client.ts";
 import type { Context } from "../../context.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
 
@@ -43,7 +42,7 @@ export async function execute(
 
   const [player] = identification;
 
-  await database.players.setPlayerBrainiac(player.id, player.name, available);
+  await ctx.db.players.setPlayerBrainiac(player.id, player.name, available);
 
   await interaction.editReply(
     `${available ? "Added" : "Removed"} user ${italic(player.name)} ${
