@@ -61,16 +61,6 @@ describe("/whitelist", () => {
     expect(addPlayerToWhitelist).not.toHaveBeenCalled();
   });
 
-  test("accepts a nickname mention", async () => {
-    findPlayerWithRaffleWins.mockResolvedValue(null);
-
-    await whitelist("<@!141813190901137408>");
-
-    expect(findPlayerWithRaffleWins).toHaveBeenCalledWith({
-      discordId: "141813190901137408",
-    });
-  });
-
   test("says when the user hasn't claimed an account", async () => {
     findPlayerWithRaffleWins.mockResolvedValue(null);
 

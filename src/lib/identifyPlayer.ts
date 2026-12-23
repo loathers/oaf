@@ -83,9 +83,7 @@ async function identifyClaimedPlayer(
 }
 
 // discord.js's pattern matches a mention anywhere in a string; we only want input that is nothing else
-const MENTION = new RegExp(
-  `^${FormattingPatterns.UserWithOptionalNickname.source}$`,
-);
+const MENTION = new RegExp(`^${FormattingPatterns.User.source}$`);
 
 export function parseMention(input: string) {
   return MENTION.exec(input)?.groups?.id ?? null;
