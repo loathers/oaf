@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import path from "node:path";
 
 type Patient = {
   id: string;
@@ -10,7 +9,12 @@ type Patient = {
 type IsPatientPredicate = (patient: Patient) => boolean;
 
 export class LibreLinkUpClient {
-  baseUrl = "https://api-us.libreview.io/llu";
+  baseUrl = "https://api-us.libreview.io/llu/";
+
+  // baseUrl ends in a slash, so relative paths resolve beneath it
+  private url(relative: string) {
+    return new URL(relative, this.baseUrl);
+  }
 
   email: string;
   password: string;
@@ -46,7 +50,7 @@ export class LibreLinkUpClient {
   }
 
   async login() {
-    const response = await fetch(path.join(this.baseUrl, "/auth/login"), {
+    const response = await fetch(this.url("auth/login"), {
       method: "POST",
       body: JSON.stringify({ email: this.email, password: this.password }),
       headers: this.headers(),
@@ -75,7 +79,7 @@ export class LibreLinkUpClient {
   }
 
   async acceptTerms() {
-    const response = await fetch(path.join(this.baseUrl, `/auth/login`), {
+    const response = await fetch(this.url("auth/login"), {
       method: "POST",
       headers: this.headers(),
     });
@@ -86,7 +90,7 @@ export class LibreLinkUpClient {
   }
 
   async discoverPatientId() {
-    const response = await fetch(path.join(this.baseUrl, "connections"), {
+    const response = await fetch(this.url("connections"), {
       headers: this.headers(),
     });
     const patients = (await response.json()) as { data: Patient[] };
@@ -103,7 +107,7 @@ export class LibreLinkUpClient {
   async read() {
     if (!this.patientId) throw new Error("No patient id identified.");
     const response = await fetch(
-      path.join(this.baseUrl, "connections", this.patientId, "graph"),
+      this.url(`connections/${encodeURIComponent(this.patientId)}/graph`),
       { headers: this.headers() },
     );
     const result = (await response.json()) as {
