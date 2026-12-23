@@ -5,6 +5,7 @@ import * as banMe from "./banMe.ts";
 import * as crowdsource from "./crowdsource.ts";
 import * as dungeonStatus from "./dungeonStatus.ts";
 import * as flowerAlerts from "./flowerAlerts.ts";
+import * as gameDataReload from "./gameDataReload.ts";
 import * as itom from "./itom.ts";
 import * as joust from "./joust.ts";
 import * as kmail from "./kmail.ts";
@@ -25,6 +26,7 @@ const FEATURES: Record<string, Feature> = {
   crowdsource,
   dungeonStatus,
   flowerAlerts,
+  gameDataReload,
   itom,
   joust,
   kmail,
