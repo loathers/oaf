@@ -32,7 +32,11 @@ function formatPlayerList(players: Player[]) {
 
   let output = "";
 
-  for (const player of players.sort()) {
+  for (const player of players.toSorted((a, b) =>
+    a.playerName.localeCompare(b.playerName, undefined, {
+      sensitivity: "base",
+    }),
+  )) {
     const formattedPlayer = formatPlayer(player);
     if (output.length + formattedPlayer.length > 1020) {
       return `${output}...`;

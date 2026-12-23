@@ -56,6 +56,22 @@ describe("/brains", () => {
     expect(byClass["Disco Bandit"]).toBe("None available.");
   });
 
+  test("lists each class's players by name", async () => {
+    players({
+      1: { name: "zed", level: 20, kolClass: "Turtle Tamer" },
+      2: { name: "Alice", level: 20, kolClass: "Turtle Tamer" },
+      3: { name: "bob", level: 20, kolClass: "Turtle Tamer" },
+    });
+
+    const byClass = await brains();
+
+    expect(byClass["Turtle Tamer"].match(/\w+(?= \(#)/g)).toEqual([
+      "Alice",
+      "bob",
+      "zed",
+    ]);
+  });
+
   test("records players' new names", async () => {
     getPlayersEligibleForBrains.mockResolvedValue([
       { playerId: 1, playerName: "original", discordId: null },
