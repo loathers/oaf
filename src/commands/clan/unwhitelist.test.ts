@@ -55,16 +55,17 @@ describe("/unwhitelist", () => {
     expect(bootPlayer).not.toHaveBeenCalled();
   });
 
-  test("won't act on a player it has no record of", async () => {
+  test("boots a player it has no record of", async () => {
     resolve.mockResolvedValue({ id: 1197090, name: "gausie" });
     findPlayerWithRaffleWins.mockResolvedValue(null);
 
     const { editReply } = await unwhitelist("gausie");
 
-    expect(editReply).toHaveBeenCalledWith(
-      "Something went horribly wrong in the process of trying to figure out who you want to boot",
-    );
-    expect(bootPlayer).not.toHaveBeenCalled();
+    expect(bootPlayer).toHaveBeenCalledTimes(3);
+    expect(editReply).toHaveBeenCalledWith({
+      content:
+        "Booted player gausie (#1197090) from all managed clans and their whitelists.",
+    });
   });
 
   test("boots and unwhitelists the player from every dungeon clan", async () => {

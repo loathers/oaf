@@ -53,23 +53,14 @@ export async function execute(
     return;
   }
 
-  const player = identification[1];
-  if (!player) {
-    await interaction.editReply(
-      "Something went horribly wrong in the process of trying to figure out who you want to boot",
-    );
-    return;
-  }
+  const [player] = identification;
 
   for (const dungeonClan of DUNGEON_CLANS) {
-    await ctx.kol.clan.bootPlayer(player.playerId, dungeonClan.id);
-    await ctx.kol.clan.removePlayerFromWhitelist(
-      player.playerId,
-      dungeonClan.id,
-    );
+    await ctx.kol.clan.bootPlayer(player.id, dungeonClan.id);
+    await ctx.kol.clan.removePlayerFromWhitelist(player.id, dungeonClan.id);
   }
 
   await interaction.editReply({
-    content: `Booted player ${player.playerName} (#${player.playerId}) from all managed clans and their whitelists.`,
+    content: `Booted player ${player.name} (#${player.id}) from all managed clans and their whitelists.`,
   });
 }
