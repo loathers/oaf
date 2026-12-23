@@ -2250,9 +2250,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"kol.js@npm:^0.15.15":
-  version: 0.15.15
-  resolution: "kol.js@npm:0.15.15"
+"kol.js@npm:^0.15.16":
+  version: 0.15.16
+  resolution: "kol.js@npm:0.15.16"
   dependencies:
     "@date-fns/tz": "npm:^1.5.0"
     async-mutex: "npm:^0.5.0"
@@ -2274,7 +2274,7 @@ __metadata:
     zod: "npm:^4.4.3"
   peerDependencies:
     data-of-loathing: ">=4.3.2"
-  checksum: 10c0/b131a35fca3af670f42f2cff33323daa5f4e52f9ece50073ddbd7ba47cd7888c90ed21c70405495c4d9ad1670f73931d4224ad9b6eb6f544bd2ae273aef339e5
+  checksum: 10c0/bf45b8d99be43738977f7b24ff1442f892e5f61be3dd666e79a0ed9f3e764b1e8ab081d362aa86efb22c28b4b635dcf09c15ebae3c564dbaf0ec7e55340419af
   languageName: node
   linkType: hard
 
@@ -2736,7 +2736,7 @@ __metadata:
     http-status-codes: "npm:^2.3.0"
     husky: "npm:^9.1.7"
     jose: "npm:^6.3.1"
-    kol.js: "npm:^0.15.15"
+    kol.js: "npm:^0.15.16"
     kysely: "npm:^0.29.10"
     kysely-ctl: "npm:^0.22.0"
     lightstreamer-client-node: "npm:^9.2.2"

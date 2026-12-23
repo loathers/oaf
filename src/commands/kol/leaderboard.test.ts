@@ -30,6 +30,13 @@ describe("/leaderboard", () => {
     ["Community Service", 26],
     ["hccs", 26],
     ["Avatar of Boris!", 12],
+    ["sea", 58],
+    ["sea1", 57],
+    ["meatpath", 59],
+    ["amw", 59],
+    ["thrifty", 60],
+    ["bvr", 61],
+    ["Blue vs. Red", 61],
     ["14", 14],
     ["2020", 993],
   ])("looks up %s as board %i", async (input, board) => {
