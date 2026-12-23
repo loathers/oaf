@@ -15,6 +15,7 @@ import {
   onReactionChange,
   onReactionsCleared,
   parseExcludedChannelIds,
+  type Starboard,
   type StarboardAttachment,
   type StarboardSource,
   truncate,
@@ -247,13 +248,17 @@ function serve(message: ReturnType<typeof makeMessage>) {
   return register(channel);
 }
 
+let board: Starboard;
+
 async function boot() {
-  await init(ctx);
+  const booted = await init(ctx);
+  if (!booted) throw new Error("The starboard should be configured");
+  board = booted;
   await vi.waitFor(() => expect(guild.channels.fetch).toHaveBeenCalled());
 }
 
 const reactTo = (channelId: string, messageId: string) =>
-  onReactionChange(ctx, {
+  onReactionChange(board, {
     emoji: { name: "plusone" },
     message: { channelId, id: messageId, guildId: "guild" },
   } as never);
@@ -294,7 +299,7 @@ describe("reaction filtering", () => {
     const message = makeMessage();
     const channel = serve(message);
 
-    await onReactionChange(ctx, {
+    await onReactionChange(board, {
       partial: false,
       emoji: { name: "thumbsup" },
       message,
@@ -307,7 +312,7 @@ describe("reaction filtering", () => {
     const message = makeMessage({ plusFour: stars(5) });
     const channel = serve(message);
 
-    await onReactionChange(ctx, {
+    await onReactionChange(board, {
       partial: false,
       emoji: { name: "plus_four" },
       message,
@@ -322,7 +327,7 @@ describe("reaction filtering", () => {
     const channel = serve(message);
     const fetch = vi.fn();
 
-    await onReactionChange(ctx, {
+    await onReactionChange(board, {
       partial: true,
       emoji: { name: "plusone" },
       message: { id: message.id, channelId: channel.id, guildId: "guild" },
@@ -337,7 +342,7 @@ describe("reaction filtering", () => {
     const message = makeMessage();
     const channel = serve(message);
 
-    await onReactionChange(ctx, {
+    await onReactionChange(board, {
       partial: false,
       emoji: { name: "plusone" },
       message: { ...message, guildId: "elsewhere" },
@@ -698,7 +703,7 @@ describe("deletions", () => {
   test("removes our post and row when the source is deleted", async () => {
     deleteStarboardMessage.mockResolvedValue("post");
 
-    await onMessageDelete(ctx, {
+    await onMessageDelete(board, {
       id: "source-message",
       channelId: "source",
       guildId: "guild",
@@ -709,7 +714,7 @@ describe("deletions", () => {
   });
 
   test("leaves the starboard alone for an unstarred message", async () => {
-    await onMessageDelete(ctx, {
+    await onMessageDelete(board, {
       id: "whatever",
       channelId: "source",
       guildId: "guild",
@@ -726,7 +731,7 @@ describe("deletions", () => {
       suppressed: false,
     });
 
-    await onMessageDelete(ctx, {
+    await onMessageDelete(board, {
       id: "post",
       channelId: "starboard",
       guildId: "guild",
@@ -737,7 +742,7 @@ describe("deletions", () => {
 
   test("does not suppress a post we deleted even if its row is still there", async () => {
     deleteStarboardMessage.mockResolvedValue("post");
-    await onMessageDelete(ctx, {
+    await onMessageDelete(board, {
       id: "source-message",
       channelId: "source",
       guildId: "guild",
@@ -749,7 +754,7 @@ describe("deletions", () => {
       score: 5,
       suppressed: false,
     });
-    await onMessageDelete(ctx, {
+    await onMessageDelete(board, {
       id: "post",
       channelId: "starboard",
       guildId: "guild",
@@ -760,13 +765,13 @@ describe("deletions", () => {
 
   test("suppresses a later human deletion of a post id we once deleted", async () => {
     deleteStarboardMessage.mockResolvedValue("post");
-    await onMessageDelete(ctx, {
+    await onMessageDelete(board, {
       id: "source-message",
       channelId: "source",
       guildId: "guild",
     } as never);
     const deletion = { id: "post", channelId: "starboard", guildId: "guild" };
-    await onMessageDelete(ctx, deletion as never);
+    await onMessageDelete(board, deletion as never);
 
     findStarboardMessageByPostId.mockResolvedValue({
       sourceMessageId: "source-message",
@@ -774,7 +779,7 @@ describe("deletions", () => {
       score: 5,
       suppressed: false,
     });
-    await onMessageDelete(ctx, deletion as never);
+    await onMessageDelete(board, deletion as never);
 
     expect(suppressStarboardMessage).toHaveBeenCalledWith("source-message");
   });
@@ -783,7 +788,7 @@ describe("deletions", () => {
     // Our own deletes release the row first, so the lookup finds nothing
     findStarboardMessageByPostId.mockResolvedValue(undefined);
 
-    await onMessageDelete(ctx, {
+    await onMessageDelete(board, {
       id: "post",
       channelId: "starboard",
       guildId: "guild",
@@ -827,7 +832,7 @@ describe("clearing all reactions", () => {
     const message = makeMessage();
     serve(message);
 
-    await onReactionsCleared(ctx, {
+    await onReactionsCleared(board, {
       id: message.id,
       channelId: message.channelId,
       guildId: "guild",
