@@ -2,13 +2,14 @@ import { inspect } from "node:util";
 import { codeBlock, inlineCode } from "discord.js";
 
 import { initCommands } from "./commands/dispatch.ts";
+import { loadConfig } from "./config.ts";
 import { createContext } from "./context.ts";
 import { initFeatures } from "./features/index.ts";
 import { startApiServer } from "./server/index.ts";
 import { waitForPendingRetries } from "./utils/general.ts";
 
 async function main() {
-  const ctx = createContext();
+  const ctx = createContext(loadConfig());
   const { discord, dol, kol, scheduler } = ctx;
 
   console.log("Starting API server");

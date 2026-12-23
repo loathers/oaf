@@ -22,8 +22,6 @@ import {
 import { resolveKoLImage } from "kol.js";
 import { isErrorLike, serializeError } from "serialize-error";
 
-import { config } from "../config.ts";
-
 function safeStringify(value: unknown): string {
   return JSON.stringify(value, (_key, v: unknown) =>
     typeof v === "bigint" ? v.toString() : v,
@@ -195,11 +193,3 @@ export const createEmbed = () =>
 
 export const blankEmbed = (description: string) =>
   createEmbed().setDescription(description);
-
-export const discordClient = new DiscordClient({
-  clientId: config.CLIENT_ID,
-  token: config.DISCORD_TOKEN,
-  alertsChannelId: config.ALERTS_CHANNEL_ID,
-  guildId: config.GUILD_ID,
-  debug: config.DEBUG,
-});

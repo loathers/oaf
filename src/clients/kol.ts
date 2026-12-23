@@ -12,7 +12,6 @@ import { Raffle } from "kol.js/domains/Raffle";
 import { RenaissanceTimes } from "kol.js/domains/RenaissanceTimes";
 import { SkeletonOfCrimboPast } from "kol.js/domains/SkeletonOfCrimboPast";
 
-import { config } from "../config.ts";
 import { cached } from "../utils/cached.ts";
 
 export class KolClient extends Client {
@@ -41,5 +40,3 @@ export class KolClient extends Client {
     if (this.isRollover()) throw new RolloverError();
   }
 }
-
-export const kolClient = new KolClient(config.KOL_USER, config.KOL_PASS);

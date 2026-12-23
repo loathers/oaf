@@ -1,7 +1,6 @@
 import { Kysely, PostgresDialect } from "kysely";
 import pg from "pg";
 
-import { config } from "../../config.ts";
 import { createDailiesTable } from "./dailies.ts";
 import { createFlowersTable } from "./flowers.ts";
 import { createMrStoreTable } from "./mrStore.ts";
@@ -65,5 +64,3 @@ export function createDatabase(connectionString: string) {
 }
 
 export type Database = ReturnType<typeof createDatabase>;
-
-export const database = createDatabase(config.DATABASE_URL);

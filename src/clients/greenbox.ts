@@ -1,6 +1,5 @@
 import type { Player } from "kol.js";
 
-import { config } from "../config.ts";
 import { fetchWithRetry } from "../utils/general.ts";
 
 type GreenboxResponse = {
@@ -75,5 +74,3 @@ export class GreenboxClient {
     };
   }
 }
-
-export const greenboxClient = new GreenboxClient(config.GREENBOX_TOKEN);

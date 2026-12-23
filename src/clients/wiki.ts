@@ -216,5 +216,3 @@ export class WikiClient {
     return results;
   }
 }
-
-export const wikiClient = new WikiClient();

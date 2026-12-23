@@ -19,8 +19,7 @@ import {
 } from "../things/index.ts";
 import type { ThingKol } from "../things/Thing.ts";
 import { createEmbed } from "./discord.ts";
-import { kolClient } from "./kol.ts";
-import { type WikiClient, wikiClient } from "./wiki.ts";
+import type { WikiClient } from "./wiki.ts";
 
 export class DataOfLoathingClient {
   #client: ReturnType<typeof createClient>;
@@ -292,8 +291,3 @@ export class DataOfLoathingClient {
     return toWikiLink(thing.wiki);
   }
 }
-
-export const dataOfLoathingClient = new DataOfLoathingClient(
-  kolClient,
-  wikiClient,
-);
