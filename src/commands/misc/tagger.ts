@@ -7,6 +7,7 @@ import {
   DiscordjsError,
   DiscordjsErrorCodes,
   hyperlink,
+  InteractionContextType,
   inlineCode,
   type Message,
   MessageFlags,
@@ -20,6 +21,7 @@ import type { Context } from "../../context.ts";
 import { init } from "./tag.ts";
 
 export const data = new ContextMenuCommandBuilder()
+  .setContexts(InteractionContextType.Guild)
   .setName("Tag message")
   .setType(ApplicationCommandType.Message);
 

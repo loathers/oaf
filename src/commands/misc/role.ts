@@ -1,11 +1,13 @@
 import {
   type ChatInputCommandInteraction,
+  InteractionContextType,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
 import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
+  .setContexts(InteractionContextType.Guild)
   .setName("role")
   .setDescription("Self-serve certain roles on the server")
   .addSubcommand((subcommand) =>

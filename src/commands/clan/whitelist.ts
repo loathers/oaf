@@ -1,5 +1,6 @@
 import {
   type ChatInputCommandInteraction,
+  InteractionContextType,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -9,6 +10,7 @@ import { DUNGEON_CLANS } from "../../kol/dungeonClans.ts";
 import { findPlayer, parseMention } from "../../lib/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
+  .setContexts(InteractionContextType.Guild)
   .setName("whitelist")
   .setDescription("Adds a player to the Dreadsylvania clan whitelists.")
   .addStringOption((o) =>

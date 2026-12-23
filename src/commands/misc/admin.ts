@@ -1,5 +1,6 @@
 import {
   type ChatInputCommandInteraction,
+  InteractionContextType,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -7,6 +8,7 @@ import type { Context } from "../../context.ts";
 import { signToken } from "../../utils/jwt.ts";
 
 export const data = new SlashCommandBuilder()
+  .setContexts(InteractionContextType.Guild)
   .setName("admin")
   .setDescription("Administrate OAF.");
 

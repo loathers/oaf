@@ -1,5 +1,6 @@
 import {
   type ChatInputCommandInteraction,
+  InteractionContextType,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -7,6 +8,7 @@ import type { Context } from "../../context.ts";
 import { postNewsletter } from "../../features/newsletter.ts";
 
 export const data = new SlashCommandBuilder()
+  .setContexts(InteractionContextType.Guild)
   .setName("daily")
   .setDescription("Manually trigger the Daily Toot newsletter");
 
