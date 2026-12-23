@@ -1,9 +1,12 @@
 import {
   type ChatInputCommandInteraction,
+  type Message,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
 import type { Context } from "../../context.ts";
+
+const BULK_DELETE_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
 
 export const data = new SlashCommandBuilder()
   .setName("purge")
@@ -39,13 +42,13 @@ export async function execute(
 
   const quantity = interaction.options.getInteger("count", false) || 1;
 
-  const messagesToDelete = [];
+  const messagesToDelete: Message[] = [];
 
   const messages = await channel.messages.fetch();
 
-  for (const [messageId, message] of messages.sorted(
-    (a, b) => b.createdTimestamp - a.createdTimestamp,
-  )) {
+  for (const message of messages
+    .sorted((a, b) => b.createdTimestamp - a.createdTimestamp)
+    .values()) {
     // If we have queued enough messages for deletion, end the loop
     if (messagesToDelete.length >= quantity) break;
 
@@ -55,17 +58,24 @@ export async function execute(
     // If the message is a slash command interaction, was it was initiated by the user?
     const originator = message.interactionMetadata?.user.id;
     if (originator === interaction.user.id) {
-      messagesToDelete.push(messageId);
+      messagesToDelete.push(message);
       continue;
     }
 
     // Otherwise, if the message is a reply, was it a reply to the user?
     if (message.mentions.repliedUser?.id === interaction.user.id) {
-      messagesToDelete.push(messageId);
+      messagesToDelete.push(message);
     }
   }
 
-  await channel.bulkDelete(messagesToDelete);
+  // Discord refuses to bulk delete messages older than two weeks
+  const cutoff = Date.now() - BULK_DELETE_MAX_AGE;
+  const isRecent = (m: Message) => m.createdTimestamp > cutoff;
+
+  await channel.bulkDelete(messagesToDelete.filter(isRecent).map((m) => m.id));
+  for (const message of messagesToDelete.filter((m) => !isRecent(m))) {
+    await message.delete();
+  }
 
   await interaction.editReply("Purge complete");
 }
