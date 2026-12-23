@@ -21,21 +21,9 @@ import {
   type Sticker,
 } from "discord.js";
 
-import {
-  adoptStarboardMessages,
-  claimStarboardMessage,
-  deleteStarboardMessage,
-  findStarboardMessage,
-  findStarboardMessageByPostId,
-  releaseStarboardMessage,
-  setStarboardPost,
-  setStarboardScore,
-  suppressStarboardMessage,
-} from "../../clients/database.js";
-import { discordClient } from "../../clients/discord.js";
-import { config } from "../../config.js";
-import type { StarboardMessage } from "../../database-types.js";
-import { isAtLeastRole } from "../../discordUtils.js";
+import type { StarboardMessage } from "../clients/database/types.ts";
+import type { Context } from "../context.ts";
+import { isAtLeastRole } from "../utils/discord.ts";
 
 // Reactions are matched by emoji name rather than snowflake so the feature
 // survives the emoji being deleted and re-uploaded.
@@ -102,10 +90,11 @@ function linkCandidates({
 
 export function findJumpLink(
   post: Pick<Message, "content" | "embeds" | "components">,
+  ourGuildId: string,
 ) {
   for (const text of linkCandidates(post)) {
     for (const [, guildId, channelId, messageId] of text.matchAll(JUMP_LINK)) {
-      if (guildId !== config.GUILD_ID) continue;
+      if (guildId !== ourGuildId) continue;
       return { sourceChannelId: channelId, sourceMessageId: messageId };
     }
   }
@@ -290,10 +279,14 @@ function isMissingAccess(error: unknown) {
   return MISSING_ACCESS_CODES.some((code) => isDiscordError(error, code));
 }
 
-async function alertOncePerChannel(channelId: string, error: unknown) {
+async function alertOncePerChannel(
+  ctx: Context,
+  channelId: string,
+  error: unknown,
+) {
   if (alertedChannelIds.has(channelId)) return;
   alertedChannelIds.add(channelId);
-  await discordClient.alert(
+  await ctx.discord.alert(
     `Starboard: missing access to channel ${channelId}`,
     undefined,
     error,
@@ -320,14 +313,18 @@ function isPubliclyVisible(channel: GuildBasedChannel, guild: Guild) {
   );
 }
 
-function isEligibleChannel(channel: GuildBasedChannel, guild: Guild) {
+function isEligibleChannel(
+  ctx: Context,
+  channel: GuildBasedChannel,
+  guild: Guild,
+) {
   if (channel.type === ChannelType.PrivateThread) return false;
 
   const governing = getGoverningChannel(channel);
 
   // Governing rather than the channel itself, so threads people start off a
   // starboard post don't get mirrored back into it
-  if (governing.id === config.STARBOARD_CHANNEL_ID) return false;
+  if (governing.id === ctx.config.STARBOARD_CHANNEL_ID) return false;
   if (excludedChannelIds.has(channel.id)) return false;
   if (excludedChannelIds.has(governing.id)) return false;
   if (!isPubliclyVisible(governing, guild)) return false;
@@ -450,10 +447,10 @@ async function collectVoters(message: Message, emojiNames: string[]) {
   return voters.flat().filter((voter) => !voter.bot);
 }
 
-async function isVetoed(message: Message, guild: Guild) {
+async function isVetoed(ctx: Context, message: Message, guild: Guild) {
   for (const detractor of await collectVoters(message, [MINUS_ONE])) {
     if (
-      await isAtLeastRole(guild, detractor.id, config.EXTENDED_TEAM_ROLE_ID)
+      await isAtLeastRole(guild, detractor.id, ctx.config.EXTENDED_TEAM_ROLE_ID)
     ) {
       return true;
     }
@@ -485,17 +482,18 @@ async function deleteStarboardPost(starboardMessageId: string) {
 }
 
 async function removeStarboardPost(
+  ctx: Context,
   sourceMessageId: string,
   starboardMessageId: string,
 ) {
-  await releaseStarboardMessage(sourceMessageId);
+  await ctx.db.starboard.releaseStarboardMessage(sourceMessageId);
   await deleteStarboardPost(starboardMessageId);
 }
 
-async function post(message: Message, render: StarboardRender) {
+async function post(ctx: Context, message: Message, render: StarboardRender) {
   if (!starboardChannel) return;
 
-  const claimed = await claimStarboardMessage({
+  const claimed = await ctx.db.starboard.claimStarboardMessage({
     sourceMessageId: message.id,
     sourceChannelId: message.channelId,
   });
@@ -507,12 +505,16 @@ async function post(message: Message, render: StarboardRender) {
   try {
     // The row going missing means the source was deleted while we were
     // sending, so the post mirrors something that isn't there any more
-    const recorded = await setStarboardPost(message.id, sent.id, render.score);
+    const recorded = await ctx.db.starboard.setStarboardPost(
+      message.id,
+      sent.id,
+      render.score,
+    );
     if (!recorded) await deleteStarboardPost(sent.id);
   } catch (error) {
     // Nothing records the post, so hand the claim back and take the post down
     // rather than strand it where no later evaluation can reach it
-    await removeStarboardPost(message.id, sent.id);
+    await removeStarboardPost(ctx, message.id, sent.id);
     throw error;
   }
 }
@@ -531,6 +533,7 @@ async function send(channel: GuildTextBasedChannel, render: StarboardRender) {
 }
 
 async function edit(
+  ctx: Context,
   sourceMessageId: string,
   starboardMessageId: string,
   content: string,
@@ -540,14 +543,15 @@ async function edit(
 
   try {
     await starboardChannel.messages.edit(starboardMessageId, { content });
-    await setStarboardScore(sourceMessageId, score);
+    await ctx.db.starboard.setStarboardScore(sourceMessageId, score);
   } catch (error) {
     if (!isDiscordError(error, RESTJSONErrorCodes.UnknownMessage)) throw error;
-    await suppressStarboardMessage(sourceMessageId);
+    await ctx.db.starboard.suppressStarboardMessage(sourceMessageId);
   }
 }
 
 async function createStarboardPost(
+  ctx: Context,
   message: Message,
   guild: Guild,
   score: number,
@@ -561,24 +565,29 @@ async function createStarboardPost(
   if (!hasRenderableContent(source)) return;
 
   await post(
+    ctx,
     message,
     describeStarboardPost(source, { emoji: getEmoji(guild), score }),
   );
 }
 
-async function evaluateMessage(channel: GuildTextBasedChannel, id: string) {
+async function evaluateMessage(
+  ctx: Context,
+  channel: GuildTextBasedChannel,
+  id: string,
+) {
   const guild = channel.guild;
 
   // Read first: a suppressed message can never be posted again, and the ones
   // adopted from the previous starboard bot are exactly the popular messages
   // that keep attracting reactions
-  const existing = await findStarboardMessage(id);
+  const existing = await ctx.db.starboard.findStarboardMessage(id);
   if (existing?.suppressed) return;
 
   const message = await channel.messages.fetch({ message: id, force: true });
   if (message.system) return;
 
-  const threshold = config.STARBOARD_THRESHOLD;
+  const threshold = ctx.config.STARBOARD_THRESHOLD;
   const score = countStars(
     await collectVoters(message, VOTE_EMOJIS),
     message.author.id,
@@ -586,11 +595,12 @@ async function evaluateMessage(channel: GuildTextBasedChannel, id: string) {
 
   // Below the threshold the outcome is the same either way, so don't pay for
   // the detractor list and a member lookup each
-  const vetoed = score >= threshold ? await isVetoed(message, guild) : false;
+  const vetoed =
+    score >= threshold ? await isVetoed(ctx, message, guild) : false;
 
   switch (decideAction({ score, threshold, vetoed, existing })) {
     case "post":
-      await createStarboardPost(message, guild, score);
+      await createStarboardPost(ctx, message, guild, score);
       return;
 
     // Only the count can have changed - a starred message's content is
@@ -598,6 +608,7 @@ async function evaluateMessage(channel: GuildTextBasedChannel, id: string) {
     case "edit":
       if (existing?.starboardMessageId) {
         await edit(
+          ctx,
           id,
           existing.starboardMessageId,
           describeCountLine(getEmoji(guild), score, message.url),
@@ -608,14 +619,14 @@ async function evaluateMessage(channel: GuildTextBasedChannel, id: string) {
 
     case "replace":
       if (existing?.starboardMessageId) {
-        await removeStarboardPost(id, existing.starboardMessageId);
-        await createStarboardPost(message, guild, score, true);
+        await removeStarboardPost(ctx, id, existing.starboardMessageId);
+        await createStarboardPost(ctx, message, guild, score, true);
       }
       return;
 
     case "delete":
       if (existing?.starboardMessageId) {
-        await removeStarboardPost(id, existing.starboardMessageId);
+        await removeStarboardPost(ctx, id, existing.starboardMessageId);
       }
       return;
 
@@ -624,29 +635,29 @@ async function evaluateMessage(channel: GuildTextBasedChannel, id: string) {
   }
 }
 
-async function evaluate(channelId: string, messageId: string) {
+async function evaluate(ctx: Context, channelId: string, messageId: string) {
   try {
-    const guild = discordClient.guild;
+    const guild = ctx.discord.guild;
     if (!guild) return;
 
     const channel = await guild.channels.fetch(channelId);
     if (!channel?.isTextBased()) return;
 
-    if (!isEligibleChannel(channel, guild)) return;
+    if (!isEligibleChannel(ctx, channel, guild)) return;
 
-    await evaluateMessage(channel, messageId);
+    await evaluateMessage(ctx, channel, messageId);
   } catch (error) {
     if (isDiscordError(error, RESTJSONErrorCodes.UnknownMessage)) {
-      await cleanUpDeletedSource(messageId);
+      await cleanUpDeletedSource(ctx, messageId);
       return;
     }
 
     if (isMissingAccess(error)) {
-      await alertOncePerChannel(channelId, error);
+      await alertOncePerChannel(ctx, channelId, error);
       return;
     }
 
-    await discordClient.alert(
+    await ctx.discord.alert(
       `Starboard: failed to evaluate message ${messageId}`,
       undefined,
       error,
@@ -658,42 +669,50 @@ async function evaluate(channelId: string, messageId: string) {
 // when the message itself is a partial, and evaluate re-fetches the message
 // anyway - so there is nothing here worth resolving the partial for.
 export async function onReactionChange(
+  ctx: Context,
   reaction: MessageReaction | PartialMessageReaction,
 ) {
   if (!isRelevantEmoji(reaction.emoji.name)) return;
 
   const { message } = reaction;
-  if (message.guildId !== config.GUILD_ID) return;
+  if (message.guildId !== ctx.config.GUILD_ID) return;
 
-  await evaluate(message.channelId, message.id);
+  await evaluate(ctx, message.channelId, message.id);
 }
 
 export async function onReactionsCleared(
+  ctx: Context,
   message: OmitPartialGroupDMChannel<Message | PartialMessage>,
 ) {
-  if (message.guildId !== config.GUILD_ID) return;
-  await evaluate(message.channelId, message.id);
+  if (message.guildId !== ctx.config.GUILD_ID) return;
+  await evaluate(ctx, message.channelId, message.id);
 }
 
-async function cleanUpDeletedSource(messageId: string) {
-  const starboardMessageId = await deleteStarboardMessage(messageId);
+async function cleanUpDeletedSource(ctx: Context, messageId: string) {
+  const starboardMessageId =
+    await ctx.db.starboard.deleteStarboardMessage(messageId);
   if (starboardMessageId) await deleteStarboardPost(starboardMessageId);
 }
 
 export async function onMessageDelete(
+  ctx: Context,
   message: OmitPartialGroupDMChannel<Message | PartialMessage>,
 ) {
   try {
-    if (message.channelId === config.STARBOARD_CHANNEL_ID) {
+    if (message.channelId === ctx.config.STARBOARD_CHANNEL_ID) {
       if (ownDeletions.delete(message.id)) return;
-      const row = await findStarboardMessageByPostId(message.id);
-      if (row) await suppressStarboardMessage(row.sourceMessageId);
+      const row = await ctx.db.starboard.findStarboardMessageByPostId(
+        message.id,
+      );
+      if (row) {
+        await ctx.db.starboard.suppressStarboardMessage(row.sourceMessageId);
+      }
       return;
     }
 
-    await cleanUpDeletedSource(message.id);
+    await cleanUpDeletedSource(ctx, message.id);
   } catch (error) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       `Starboard: failed to handle the deletion of ${message.id}`,
       undefined,
       error,
@@ -701,21 +720,21 @@ export async function onMessageDelete(
   }
 }
 
-async function resolveStarboardChannel() {
-  if (!config.STARBOARD_CHANNEL_ID) return;
+async function resolveStarboardChannel(ctx: Context) {
+  if (!ctx.config.STARBOARD_CHANNEL_ID) return;
 
-  const guild = discordClient.guild;
+  const guild = ctx.discord.guild;
   if (!guild) return;
 
   let channel: GuildBasedChannel | null = null;
   try {
-    channel = await guild.channels.fetch(config.STARBOARD_CHANNEL_ID);
+    channel = await guild.channels.fetch(ctx.config.STARBOARD_CHANNEL_ID);
   } catch {
     // Reported below alongside a misconfigured channel
   }
 
   if (!channel?.isTextBased() || !channel.isSendable()) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       "Starboard: channel not found or not sendable, feature is inert",
     );
     return;
@@ -724,9 +743,9 @@ async function resolveStarboardChannel() {
   starboardChannel = channel;
 
   try {
-    await adoptPreviousStarboard(channel);
+    await adoptPreviousStarboard(ctx, channel);
   } catch (error) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       "Starboard: failed to adopt the previous starboard's posts",
       undefined,
       error,
@@ -734,61 +753,67 @@ async function resolveStarboardChannel() {
   }
 }
 
-async function adoptPreviousStarboard(channel: GuildTextBasedChannel) {
+async function adoptPreviousStarboard(
+  ctx: Context,
+  channel: GuildTextBasedChannel,
+) {
   let before: string | undefined;
 
   for (;;) {
     const page = await channel.messages.fetch({ limit: 100, before });
     const adopted = [...page.values()]
-      .filter((post) => post.author.id !== discordClient.user?.id)
+      .filter((post) => post.author.id !== ctx.discord.user?.id)
       .flatMap((post) => {
-        const link = findJumpLink(post);
+        const link = findJumpLink(post, ctx.config.GUILD_ID);
         return link ? [{ ...link, starboardMessageId: post.id }] : [];
       });
-    await adoptStarboardMessages(adopted);
+    await ctx.db.starboard.adoptStarboardMessages(adopted);
 
     if (page.size < 100) return;
     before = page.lastKey();
   }
 }
 
-export function init() {
-  if (!config.STARBOARD_CHANNEL_ID) return;
+export async function init(ctx: Context) {
+  if (!ctx.config.STARBOARD_CHANNEL_ID) return;
 
   excludedChannelIds = parseExcludedChannelIds(
-    config.STARBOARD_EXCLUDED_CHANNEL_IDS,
+    ctx.config.STARBOARD_EXCLUDED_CHANNEL_IDS,
   );
   ownDeletions.clear();
 
-  discordClient.once(Events.ClientReady, () => void resolveStarboardChannel());
-
-  discordClient.on(
+  ctx.discord.on(
     Events.MessageReactionAdd,
-    (reaction) => void onReactionChange(reaction),
+    (reaction) => void onReactionChange(ctx, reaction),
   );
-  discordClient.on(
+  ctx.discord.on(
     Events.MessageReactionRemove,
-    (reaction) => void onReactionChange(reaction),
+    (reaction) => void onReactionChange(ctx, reaction),
   );
-  discordClient.on(
+  ctx.discord.on(
     Events.MessageReactionRemoveEmoji,
-    (reaction) => void onReactionChange(reaction),
+    (reaction) => void onReactionChange(ctx, reaction),
   );
-  discordClient.on(
+  ctx.discord.on(
     Events.MessageReactionRemoveAll,
-    (message) => void onReactionsCleared(message),
+    (message) => void onReactionsCleared(ctx, message),
   );
-  discordClient.on(
+  ctx.discord.on(
     Events.MessageDelete,
-    (message) => void onMessageDelete(message),
+    (message) => void onMessageDelete(ctx, message),
   );
   // Serialised rather than fanned out: a 100-message purge firing 100 queries
   // at once would just queue behind the connection pool
-  discordClient.on(Events.MessageBulkDelete, (messages) => {
+  ctx.discord.on(Events.MessageBulkDelete, (messages) => {
     void (async () => {
       for (const message of messages.values()) {
-        await onMessageDelete(message);
+        await onMessageDelete(ctx, message);
       }
     })();
   });
+
+  // Features start once the client is ready, so the channel can be resolved
+  // straight away. Adopting the old posts pages the whole channel, so don't
+  // hold up the other features on it.
+  void resolveStarboardChannel(ctx);
 }

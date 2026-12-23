@@ -14,6 +14,7 @@ import * as newsletter from "./newsletter.ts";
 import * as parkaPrank from "./parkaPrank.ts";
 import * as pvp from "./pvp.ts";
 import * as reminders from "./reminders.ts";
+import * as starboard from "./starboard.ts";
 import * as verification from "./verification.ts";
 import * as wikiLinks from "./wikiLinks.ts";
 
@@ -35,6 +36,7 @@ const FEATURES: Record<string, Feature> = {
   parkaPrank,
   pvp,
   reminders,
+  starboard,
   verification,
   wikiLinks,
 };

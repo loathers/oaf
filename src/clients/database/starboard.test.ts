@@ -6,31 +6,30 @@ import {
   describe,
   expect,
   test,
-  vi,
 } from "vitest";
 
-// Only runs when a DATABASE_URL is provided; CI supplies a throwaway Postgres.
-// We inject the URL because src/config.ts deliberately returns `{}` under Vitest.
-vi.mock("../config.js", () => ({
-  config: { DATABASE_URL: process.env.DATABASE_URL },
-}));
+import { createDatabase } from "./client.ts";
 
+// Only runs when TEST_DATABASE_URL points at a throwaway Postgres, as CI provides.
+const database = createDatabase(
+  process.env.TEST_DATABASE_URL ?? "postgres://placeholder/oaf",
+);
+const db = database.kysely;
 const {
   adoptStarboardMessages,
   claimStarboardMessage,
-  db,
   deleteStarboardMessage,
   findStarboardMessage,
   findStarboardMessageByPostId,
   releaseStarboardMessage,
   setStarboardPost,
   suppressStarboardMessage,
-} = await import("./database.js");
+} = database.starboard;
 
 const SOURCE = "__test_starboard_source__";
 const CHANNEL = "__test_starboard_channel__";
 
-const describeIfDb = process.env.DATABASE_URL ? describe : describe.skip;
+const describeIfDb = process.env.TEST_DATABASE_URL ? describe : describe.skip;
 
 describeIfDb("starboard claim (integration)", () => {
   beforeAll(async () => {

@@ -1,63 +1,47 @@
 import { Collection, DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import type {
-  ExistingStarboardMessage,
-  StarboardAttachment,
-  StarboardSource,
-} from "./starboard.js";
+import { fakeContext } from "../utils/testing.ts";
+import {
+  countStars,
+  decideAction,
+  describeStarboardPost,
+  type ExistingStarboardMessage,
+  findJumpLink,
+  hasRenderableContent,
+  init,
+  MAX_REUPLOAD_SIZE,
+  onMessageDelete,
+  onReactionChange,
+  onReactionsCleared,
+  parseExcludedChannelIds,
+  type StarboardAttachment,
+  type StarboardSource,
+  truncate,
+} from "./starboard.ts";
 
-const {
-  adoptStarboardMessages,
-  claimStarboardMessage,
-  deleteStarboardMessage,
-  findStarboardMessage,
-  findStarboardMessageByPostId,
-  releaseStarboardMessage,
-  setStarboardPost,
-  setStarboardScore,
-  suppressStarboardMessage,
-} = vi.hoisted(() => ({
-  adoptStarboardMessages: vi.fn(),
-  claimStarboardMessage: vi.fn(),
-  deleteStarboardMessage: vi.fn(),
-  findStarboardMessage: vi.fn(),
-  findStarboardMessageByPostId: vi.fn(),
-  releaseStarboardMessage: vi.fn(),
-  setStarboardPost: vi.fn(),
-  setStarboardScore: vi.fn(),
-  suppressStarboardMessage: vi.fn(),
-}));
+const adoptStarboardMessages = vi.fn();
+const claimStarboardMessage = vi.fn();
+const deleteStarboardMessage = vi.fn();
+const findStarboardMessage = vi.fn();
+const findStarboardMessageByPostId = vi.fn();
+const releaseStarboardMessage = vi.fn();
+const setStarboardPost = vi.fn();
+const setStarboardScore = vi.fn();
+const suppressStarboardMessage = vi.fn();
 
-const { alert, isAtLeastRole } = vi.hoisted(() => ({
-  alert: vi.fn(),
-  isAtLeastRole: vi.fn(),
-}));
+const { isAtLeastRole } = vi.hoisted(() => ({ isAtLeastRole: vi.fn() }));
+const alert = vi.fn();
 
-const { config } = vi.hoisted(() => ({
-  config: {
-    GUILD_ID: "guild",
-    STARBOARD_CHANNEL_ID: "starboard",
-    STARBOARD_THRESHOLD: 5,
-    STARBOARD_EXCLUDED_CHANNEL_IDS: "excluded",
-    EXTENDED_TEAM_ROLE_ID: "mods",
-  } as Record<string, unknown>,
-}));
+const config = {
+  GUILD_ID: "guild",
+  STARBOARD_CHANNEL_ID: "starboard",
+  STARBOARD_THRESHOLD: 5,
+  STARBOARD_EXCLUDED_CHANNEL_IDS: "excluded",
+  EXTENDED_TEAM_ROLE_ID: "mods",
+};
 
-vi.mock("../../clients/database.js", () => ({
-  adoptStarboardMessages,
-  claimStarboardMessage,
-  deleteStarboardMessage,
-  findStarboardMessage,
-  findStarboardMessageByPostId,
-  releaseStarboardMessage,
-  setStarboardPost,
-  setStarboardScore,
-  suppressStarboardMessage,
-}));
-
-vi.mock("../../discordUtils.js", () => ({ isAtLeastRole }));
-vi.mock("../../config.js", () => ({ config }));
+vi.mock("../utils/discord.ts", () => ({ isAtLeastRole }));
 
 const emojiNamed = (name: string) =>
   new Collection([["1", { name, toString: () => "<:p:1>" }]]);
@@ -74,32 +58,28 @@ const starboardEdit = vi.fn();
 const starboardDelete = vi.fn();
 const starboardHistory = vi.fn();
 
-vi.mock("../../clients/discord.js", () => ({
-  discordClient: {
-    alert,
-    on: vi.fn(),
-    once: vi.fn(),
-    user: { id: "oaf" },
-    get guild() {
-      return guild;
+const ctx = fakeContext({
+  config,
+  db: {
+    starboard: {
+      adoptStarboardMessages,
+      claimStarboardMessage,
+      deleteStarboardMessage,
+      findStarboardMessage,
+      findStarboardMessageByPostId,
+      releaseStarboardMessage,
+      setStarboardPost,
+      setStarboardScore,
+      suppressStarboardMessage,
     },
   },
-}));
-
-const {
-  countStars,
-  decideAction,
-  describeStarboardPost,
-  findJumpLink,
-  hasRenderableContent,
-  init,
-  MAX_REUPLOAD_SIZE,
-  onMessageDelete,
-  onReactionChange,
-  onReactionsCleared,
-  parseExcludedChannelIds,
-  truncate,
-} = await import("./starboard.js");
+  discord: {
+    alert,
+    on: vi.fn(),
+    user: { id: "oaf" },
+    guild,
+  } as never,
+});
 
 const unknownMessage = new DiscordAPIError(
   { code: RESTJSONErrorCodes.UnknownMessage, message: "Unknown Message" },
@@ -268,16 +248,12 @@ function serve(message: ReturnType<typeof makeMessage>) {
 }
 
 async function boot() {
-  const { discordClient } = await import("../../clients/discord.js");
-  const once = vi.mocked(discordClient.once);
-  init();
-  const [, ready] = once.mock.calls.at(-1) ?? [];
-  (ready as () => void)();
+  await init(ctx);
   await vi.waitFor(() => expect(guild.channels.fetch).toHaveBeenCalled());
 }
 
 const reactTo = (channelId: string, messageId: string) =>
-  onReactionChange({
+  onReactionChange(ctx, {
     emoji: { name: "plusone" },
     message: { channelId, id: messageId, guildId: "guild" },
   } as never);
@@ -318,7 +294,7 @@ describe("reaction filtering", () => {
     const message = makeMessage();
     const channel = serve(message);
 
-    await onReactionChange({
+    await onReactionChange(ctx, {
       partial: false,
       emoji: { name: "thumbsup" },
       message,
@@ -331,7 +307,7 @@ describe("reaction filtering", () => {
     const message = makeMessage({ plusFour: stars(5) });
     const channel = serve(message);
 
-    await onReactionChange({
+    await onReactionChange(ctx, {
       partial: false,
       emoji: { name: "plus_four" },
       message,
@@ -346,7 +322,7 @@ describe("reaction filtering", () => {
     const channel = serve(message);
     const fetch = vi.fn();
 
-    await onReactionChange({
+    await onReactionChange(ctx, {
       partial: true,
       emoji: { name: "plusone" },
       message: { id: message.id, channelId: channel.id, guildId: "guild" },
@@ -361,7 +337,7 @@ describe("reaction filtering", () => {
     const message = makeMessage();
     const channel = serve(message);
 
-    await onReactionChange({
+    await onReactionChange(ctx, {
       partial: false,
       emoji: { name: "plusone" },
       message: { ...message, guildId: "elsewhere" },
@@ -722,7 +698,7 @@ describe("deletions", () => {
   test("removes our post and row when the source is deleted", async () => {
     deleteStarboardMessage.mockResolvedValue("post");
 
-    await onMessageDelete({
+    await onMessageDelete(ctx, {
       id: "source-message",
       channelId: "source",
       guildId: "guild",
@@ -733,7 +709,7 @@ describe("deletions", () => {
   });
 
   test("leaves the starboard alone for an unstarred message", async () => {
-    await onMessageDelete({
+    await onMessageDelete(ctx, {
       id: "whatever",
       channelId: "source",
       guildId: "guild",
@@ -750,7 +726,7 @@ describe("deletions", () => {
       suppressed: false,
     });
 
-    await onMessageDelete({
+    await onMessageDelete(ctx, {
       id: "post",
       channelId: "starboard",
       guildId: "guild",
@@ -761,7 +737,7 @@ describe("deletions", () => {
 
   test("does not suppress a post we deleted even if its row is still there", async () => {
     deleteStarboardMessage.mockResolvedValue("post");
-    await onMessageDelete({
+    await onMessageDelete(ctx, {
       id: "source-message",
       channelId: "source",
       guildId: "guild",
@@ -773,7 +749,7 @@ describe("deletions", () => {
       score: 5,
       suppressed: false,
     });
-    await onMessageDelete({
+    await onMessageDelete(ctx, {
       id: "post",
       channelId: "starboard",
       guildId: "guild",
@@ -784,13 +760,13 @@ describe("deletions", () => {
 
   test("suppresses a later human deletion of a post id we once deleted", async () => {
     deleteStarboardMessage.mockResolvedValue("post");
-    await onMessageDelete({
+    await onMessageDelete(ctx, {
       id: "source-message",
       channelId: "source",
       guildId: "guild",
     } as never);
     const deletion = { id: "post", channelId: "starboard", guildId: "guild" };
-    await onMessageDelete(deletion as never);
+    await onMessageDelete(ctx, deletion as never);
 
     findStarboardMessageByPostId.mockResolvedValue({
       sourceMessageId: "source-message",
@@ -798,7 +774,7 @@ describe("deletions", () => {
       score: 5,
       suppressed: false,
     });
-    await onMessageDelete(deletion as never);
+    await onMessageDelete(ctx, deletion as never);
 
     expect(suppressStarboardMessage).toHaveBeenCalledWith("source-message");
   });
@@ -807,7 +783,7 @@ describe("deletions", () => {
     // Our own deletes release the row first, so the lookup finds nothing
     findStarboardMessageByPostId.mockResolvedValue(undefined);
 
-    await onMessageDelete({
+    await onMessageDelete(ctx, {
       id: "post",
       channelId: "starboard",
       guildId: "guild",
@@ -851,7 +827,7 @@ describe("clearing all reactions", () => {
     const message = makeMessage();
     serve(message);
 
-    await onReactionsCleared({
+    await onReactionsCleared(ctx, {
       id: message.id,
       channelId: message.channelId,
       guildId: "guild",
@@ -1255,7 +1231,7 @@ describe("findJumpLink", () => {
   test("finds the link on a button", () => {
     const post = oldPost({ components: [button(jump("general", "source"))] });
 
-    expect(findJumpLink(post as never)).toEqual({
+    expect(findJumpLink(post as never, "guild")).toEqual({
       sourceChannelId: "general",
       sourceMessageId: "source",
     });
@@ -1264,7 +1240,7 @@ describe("findJumpLink", () => {
   test("finds a link in the message text", () => {
     const post = oldPost({ content: `⭐ 5 | ${jump("general", "source")}` });
 
-    expect(findJumpLink(post as never)).toEqual({
+    expect(findJumpLink(post as never, "guild")).toEqual({
       sourceChannelId: "general",
       sourceMessageId: "source",
     });
@@ -1278,13 +1254,15 @@ describe("findJumpLink", () => {
       components: [button(jump("general", "source"))],
     });
 
-    expect(findJumpLink(post as never)?.sourceMessageId).toBe("source");
+    expect(findJumpLink(post as never, "guild")?.sourceMessageId).toBe(
+      "source",
+    );
   });
 
   test("ignores links to other guilds", () => {
     const post = oldPost({ content: jump("general", "source", "elsewhere") });
 
-    expect(findJumpLink(post as never)).toBeNull();
+    expect(findJumpLink(post as never, "guild")).toBeNull();
   });
 });
 
