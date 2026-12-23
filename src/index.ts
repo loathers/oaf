@@ -32,7 +32,7 @@ async function main() {
 
   console.log("Loading commands and syncing relevant data");
   await initCommands(ctx);
-  initFeatures(ctx);
+  await initFeatures(ctx);
 
   await kol.startChatBot();
 

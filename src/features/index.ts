@@ -10,8 +10,9 @@ import * as kmail from "./kmail.ts";
 import * as listenerRole from "./listenerRole.ts";
 import * as parkaPrank from "./parkaPrank.ts";
 import * as pvp from "./pvp.ts";
+import * as reminders from "./reminders.ts";
 
-type Feature = { init: (ctx: Context) => void };
+type Feature = { init: (ctx: Context) => unknown };
 
 const FEATURES: Record<string, Feature> = {
   announcements,
@@ -25,12 +26,13 @@ const FEATURES: Record<string, Feature> = {
   listenerRole,
   parkaPrank,
   pvp,
+  reminders,
 };
 
-export function initFeatures(ctx: Context) {
+export async function initFeatures(ctx: Context) {
   for (const [name, feature] of Object.entries(FEATURES)) {
     try {
-      feature.init(ctx);
+      await feature.init(ctx);
     } catch (error) {
       console.error(`Init failed for ${name}:`, error);
     }
