@@ -95,6 +95,22 @@ describe("/mafia wiki", () => {
       "Searching the KoLmafia wiki hasn't been configured.",
     );
   });
+
+  test("says when there's no Google API key to search with", async () => {
+    const { editReply } = await mafia(
+      "wiki",
+      { term: "maximize" },
+      fakeContext({
+        config: { ...config, GOOGLE_API_KEY: undefined },
+        discord: { alert },
+      }),
+    );
+
+    expect(alert).not.toHaveBeenCalled();
+    expect(editReply).toHaveBeenCalledWith(
+      "Searching the KoLmafia wiki hasn't been configured.",
+    );
+  });
 });
 
 describe("/mafia js", () => {

@@ -1,23 +1,14 @@
-import { StatusCodes } from "http-status-codes";
+import type { StatusCodes } from "http-status-codes";
 
 type SearchResponse = {
   items?: { link: string }[];
 };
 
 export async function googleSearch(
-  key: string | undefined,
+  key: string,
   context: string,
   query: string,
 ) {
-  if (!key)
-    return {
-      results: [],
-      error: {
-        statusText: "GOOGLE_API_KEY is not configured",
-        status: StatusCodes.SERVICE_UNAVAILABLE,
-      },
-    };
-
   const url = `https://www.googleapis.com/customsearch/v1?${new URLSearchParams(
     {
       key,

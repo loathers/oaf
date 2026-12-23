@@ -64,17 +64,14 @@ export async function execute(
   switch (subcommand) {
     case "wiki": {
       const item = interaction.options.getString("term", true);
+      const key = ctx.config.GOOGLE_API_KEY;
       const context = ctx.config.MAFIA_CUSTOM_SEARCH;
-      if (!context) {
+      if (!key || !context) {
         return interaction.editReply(
           "Searching the KoLmafia wiki hasn't been configured.",
         );
       }
-      const { error, results } = await googleSearch(
-        ctx.config.GOOGLE_API_KEY,
-        context,
-        item,
-      );
+      const { error, results } = await googleSearch(key, context, item);
 
       if (error && error.status !== StatusCodes.NOT_FOUND) {
         await ctx.discord.alert(
