@@ -70,7 +70,7 @@ export default function CalendarNav(props: Props) {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
 
-  function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const year = parseInt(inputYear, 10);
     if (Number.isNaN(year)) return;
