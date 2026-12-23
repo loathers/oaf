@@ -66,7 +66,6 @@ export class DiscordClient extends Client {
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.GuildPresences,
       ],
     });
 
@@ -174,6 +173,10 @@ export class DiscordClient extends Client {
     const ready = once(this, Events.ClientReady) as Promise<[Client<true>]>;
     await this.login();
     const [client] = await ready;
+
+    // Discord only sends the members it has to, so load the rest. With the
+    // members intent the cache then stays current, and role.members is complete.
+    await client.guilds.cache.get(this.guildId)?.members.fetch();
 
     const channel = await client.channels.fetch(this.alertsChannelId);
     if (channel?.isSendable()) await this.initAlertsChannel(channel);
