@@ -102,7 +102,14 @@ const BOARD_ALIASES: Record<string, BoardName | number> = {
   zoot: "Z is for Zootomist",
   zootomist: "Z is for Zootomist",
   ht: "Hat Trick",
-  sea: "11,037 Leagues Under the Sea",
+  sea: "11,038 Leagues Under the Sea",
+  sea1: "11,037 Leagues Under the Sea",
+  amw: "Adventurer Meats World",
+  meatpath: "Adventurer Meats World",
+  meatcore: "Adventurer Meats World",
+  bvr: "Blue vs. Red",
+  rvb: "Blue vs. Red",
+  redvsblue: "Blue vs. Red",
 };
 
 const AUTOCOMPLETE_CHOICES = [
