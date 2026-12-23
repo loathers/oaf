@@ -15,6 +15,7 @@ import {
   DAILY_GLOBALS,
   updateGlobalsMessage,
 } from "../lib/dailyGlobals.ts";
+import { isAtLeastRole } from "../utils/discord.ts";
 
 function isInquorateUnanimous(summary: SubmissionSummary) {
   return summary.topCount === summary.totalCount;
@@ -83,22 +84,13 @@ export async function handleIgnoreButton(
     return;
   }
 
-  const roleToCompare = await interaction.guild.roles.fetch(
-    ctx.config.EXTENDED_TEAM_ROLE_ID,
-  );
-  if (!roleToCompare) {
-    await interaction.reply({
-      flags: [MessageFlags.Ephemeral],
-      content: "Could not find the required role.",
-    });
-    return;
-  }
-
-  const canAct = interaction.guild.roles.comparePositions(
-    interaction.member.roles.highest,
-    roleToCompare,
-  );
-  if (canAct < 0) {
+  if (
+    !(await isAtLeastRole(
+      interaction.guild,
+      interaction.user.id,
+      ctx.config.EXTENDED_TEAM_ROLE_ID,
+    ))
+  ) {
     await interaction.reply({
       flags: [MessageFlags.Ephemeral],
       content: "Only moderators can ignore crowdsourcing players.",
