@@ -205,7 +205,7 @@ async function onRollover(ctx: Context) {
       return content ? { content } : null;
     }),
     await buildSection(ctx, "Raffle", async () => {
-      const raffleMessage = await postRaffleOnRollover();
+      const raffleMessage = await postRaffleOnRollover(ctx);
       if (!raffleMessage) return null;
       return {
         content: `${heading("Raffle Results \u{1F3B0}", 2)}\n\n${messageLink(raffleMessage.channelId, raffleMessage.id)}`,

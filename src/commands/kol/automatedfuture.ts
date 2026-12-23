@@ -3,26 +3,26 @@ import {
   type ChatInputCommandInteraction,
   SlashCommandBuilder,
 } from "discord.js";
-import { AutomatedFuture } from "kol.js/domains/AutomatedFuture";
 
 import { createEmbed } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("automatedfuture")
   .setDescription("Find information about the current TTT Level 9 status");
-
-const automatedFuture = new AutomatedFuture(kolClient);
 
 const numberFormat = new Intl.NumberFormat();
 
 const formatWinner = (predicate: boolean, text: string) =>
   predicate ? bold(text) : text;
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   await interaction.deferReply();
 
-  const scores = await automatedFuture.getScores();
+  const scores = await ctx.kol.automatedFuture.getScores();
 
   if (scores === null)
     return void (await interaction.editReply(

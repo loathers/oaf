@@ -4,36 +4,36 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import {
-  Bookmobile,
   BookmobileNotInTownError,
   BookmobileParseError,
 } from "kol.js/domains/Bookmobile";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("bookmobile")
   .setDescription("Find information about the current bookmobile status");
 
-const bookmobile = new Bookmobile(kolClient);
 const numberFormat = new Intl.NumberFormat();
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   await interaction.deferReply();
 
   try {
-    const info = await bookmobile.visit();
+    const info = await ctx.kol.bookmobile.visit();
 
     const embed = createEmbed().setTitle(`The Bookmobile`);
 
-    const item = dataOfLoathingClient.findThingByName(info.title);
+    const item = ctx.dol.findThingByName(info.title);
     let itemInfo = info.title;
 
     if (item) {
       item.addImageToEmbed(embed);
-      const link = dataOfLoathingClient.getWikiLink(item);
+      const link = ctx.dol.getWikiLink(item);
       if (link) itemInfo = hyperlink(item.name, link);
     }
 

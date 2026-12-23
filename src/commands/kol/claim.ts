@@ -15,37 +15,32 @@ import {
   RESTJSONErrorCodes,
   SlashCommandBuilder,
 } from "discord.js";
-import { database } from "../../clients/database/client.ts";
-import { discordClient } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
-import { config } from "../../config.ts";
-
-const OAF_USER = config.KOL_USER.replaceAll(" ", "_");
+import type { Context } from "../../context.ts";
 
 export const intDiv = (num: number, div: number) =>
   [Math.floor(num / div), num % div] as [quotient: number, remainder: number];
-export const playerSecret = (playerId: number) =>
-  `${config.SALT}-${playerId}`.padEnd(16, "0");
+export const playerSecret = (salt: string, playerId: number) =>
+  `${salt}-${playerId}`.padEnd(16, "0");
 
 const TOTP_PERIOD = 120;
 
-const totpOptions = (playerId: number) => ({
-  secret: playerSecret(playerId),
+const totpOptions = (salt: string, playerId: number) => ({
+  secret: playerSecret(salt, playerId),
   period: TOTP_PERIOD,
   crypto,
   base32: bypassAsString,
 });
 
-export async function generatePlayer(playerId: number) {
-  const token = await generate(totpOptions(playerId));
+export async function generatePlayer(salt: string, playerId: number) {
+  const token = await generate(totpOptions(salt, playerId));
   return Number(`${playerId}${token}`).toString(16);
 }
 
-export async function checkPlayer(input: string) {
+export async function checkPlayer(salt: string, input: string) {
   const decoded = parseInt(input, 16);
   const [playerId, token] = intDiv(decoded, 1e6);
   const verification = await verify({
-    ...totpOptions(playerId),
+    ...totpOptions(salt, playerId),
     token: token.toString().padStart(6, "0"),
     epochTolerance: [TOTP_PERIOD, 0],
   });
@@ -63,30 +58,30 @@ export const data = new SlashCommandBuilder()
   );
 
 async function processClaim(
+  ctx: Context,
   token: string,
   discordId: string,
   member: GuildMember,
 ): Promise<string | null> {
-  const [playerId, valid] = await checkPlayer(token);
+  const [playerId, valid] = await checkPlayer(ctx.config.SALT, token);
 
   if (!valid) {
     return `That code is invalid. Hopefully it timed out and you're not being a naughty little ${member.user.username}`;
   }
 
-  const player = await kolClient.players.fetch(playerId);
+  const player = await ctx.kol.players.fetch(playerId);
 
   if (!player) return null;
 
-  const previouslyClaimedCount =
-    await database.players.clearDiscordId(discordId);
-  await database.players.claimPlayer(
+  const previouslyClaimedCount = await ctx.db.players.clearDiscordId(discordId);
+  await ctx.db.players.claimPlayer(
     playerId,
     player.name,
     discordId,
     player.createdDate,
   );
 
-  const role = await member.guild.roles.fetch(config.VERIFIED_ROLE_ID);
+  const role = await member.guild.roles.fetch(ctx.config.VERIFIED_ROLE_ID);
 
   if (role) {
     await member.roles.add(role);
@@ -100,47 +95,50 @@ async function processClaim(
   return `Your Discord account has been successfully linked with ${inlineCode(`${player.name} (#${player.id})`)}.${previous}`;
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const token = interaction.options.getString("token", false);
 
   if (!token) {
     await interaction.reply({
       content: `Get a verification token by sending ${inlineCode(
-        `/msg ${OAF_USER} claim`,
+        `/msg ${ctx.config.KOL_USER.replaceAll(" ", "_")} claim`,
       )} in chat`,
       flags: [MessageFlags.Ephemeral],
     });
     return;
   }
 
-  kolClient.assertNotRollover();
+  ctx.kol.assertNotRollover();
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
   const guild =
-    interaction.guild || (await discordClient.guilds.fetch(config.GUILD_ID));
+    interaction.guild || (await ctx.discord.guilds.fetch(ctx.config.GUILD_ID));
   const member = await guild.members.fetch(interaction.user.id);
 
-  const result = await processClaim(token, interaction.user.id, member);
+  const result = await processClaim(ctx, token, interaction.user.id, member);
 
   if (result) {
     await interaction.editReply(result);
   }
 }
 
-async function synchroniseRoles(client: Client) {
-  const guild = await client.guilds.fetch(config.GUILD_ID);
+async function synchroniseRoles(ctx: Context, client: Client) {
+  const guild = await client.guilds.fetch(ctx.config.GUILD_ID);
 
-  const role = await guild.roles.fetch(config.VERIFIED_ROLE_ID);
+  const role = await guild.roles.fetch(ctx.config.VERIFIED_ROLE_ID);
 
   if (!role) {
-    await discordClient.alert(
-      `Verified role (${config.VERIFIED_ROLE_ID}) cannot be found`,
+    await ctx.discord.alert(
+      `Verified role (${ctx.config.VERIFIED_ROLE_ID}) cannot be found`,
     );
     return;
   }
 
-  const playersWithDiscordId = await database.players.getVerifiedPlayers();
+  const playersWithDiscordId = await ctx.db.players.getVerifiedPlayers();
   for (const member of role.members.values()) {
     const index = playersWithDiscordId.findIndex(
       (p) => p.discordId === member.user.id,
@@ -162,8 +160,8 @@ async function synchroniseRoles(client: Client) {
         error.code === RESTJSONErrorCodes.UnknownMember
       ) {
         // User has left the guild, remove their verification
-        await database.players.setPlayerDiscordId(missing.playerId, null);
-        await discordClient.alert(
+        await ctx.db.players.setPlayerDiscordId(missing.playerId, null);
+        await ctx.discord.alert(
           `Whomever was verified to player account ${missing.playerName} (#${missing.playerId}) left the server at some point, removing their verification`,
         );
         continue;
@@ -173,7 +171,7 @@ async function synchroniseRoles(client: Client) {
   }
 }
 
-async function onMessage(message: Message) {
+async function onMessage(ctx: Context, message: Message) {
   if (message.author.bot) return;
   const member = message.member;
   if (!member) return;
@@ -200,7 +198,7 @@ async function onMessage(message: Message) {
     `Looks like you accidentally sent your claim token as a plain message. ${deleteStatus}. I'll do my best with what you've given me.`,
   );
 
-  const result = await processClaim(token, member.user.id, member);
+  const result = await processClaim(ctx, token, member.user.id, member);
 
   await dm.send(
     result ??
@@ -208,38 +206,44 @@ async function onMessage(message: Message) {
   );
 }
 
-async function removeVerification(member: GuildMember | PartialGuildMember) {
-  const player = await database.players.findPlayerByDiscordId(member.id);
+async function removeVerification(
+  ctx: Context,
+  member: GuildMember | PartialGuildMember,
+) {
+  const player = await ctx.db.players.findPlayerByDiscordId(member.id);
 
   if (!player) return;
 
-  await database.players.setPlayerDiscordId(player.playerId, null);
+  await ctx.db.players.setPlayerDiscordId(player.playerId, null);
 
-  await discordClient.alert(
+  await ctx.discord.alert(
     `${member.user.username} has just left the server, so we removed their verification to player account ${player.playerName} (#${player.playerId})`,
   );
 }
 
-export function init() {
-  kolClient.on("whisper", (whisper) => {
+export function init(ctx: Context) {
+  ctx.kol.on("whisper", (whisper) => {
     void (async () => {
       if (whisper.msg.trim() !== "claim") return;
 
       const playerId = whisper.who.id;
 
-      const token = await generatePlayer(playerId);
+      const token = await generatePlayer(ctx.config.SALT, playerId);
 
-      await kolClient.chat.send(
+      await ctx.kol.chat.send(
         playerId,
         `Your token is ${token} (expires in ${getRemainingTime(undefined, TOTP_PERIOD) + 120} seconds)`,
       );
     })();
   });
 
-  void synchroniseRoles(discordClient);
-  discordClient.on(
+  void synchroniseRoles(ctx, ctx.discord);
+  ctx.discord.on(
     Events.GuildMemberRemove,
-    (member) => void removeVerification(member),
+    (member) => void removeVerification(ctx, member),
   );
-  discordClient.on(Events.MessageCreate, (message) => void onMessage(message));
+  ctx.discord.on(
+    Events.MessageCreate,
+    (message) => void onMessage(ctx, message),
+  );
 }

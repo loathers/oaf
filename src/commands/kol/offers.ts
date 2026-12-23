@@ -5,8 +5,6 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { resolveKoLImage } from "kol.js";
-import { database } from "../../clients/database/client.ts";
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
 import type { Context } from "../../context.ts";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
@@ -41,14 +39,17 @@ export const data = new SlashCommandBuilder()
       ),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const subcommand = interaction.options.getSubcommand();
 
   switch (subcommand) {
     case "view":
-      return await viewStandingOffers(interaction);
+      return await viewStandingOffers(ctx, interaction);
     case "manage":
-      return await manageStandingOffers(interaction);
+      return await manageStandingOffers(ctx, interaction);
     default:
       return await interaction.reply({
         content:
@@ -58,12 +59,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 }
 
-async function viewStandingOffers(interaction: ChatInputCommandInteraction) {
+async function viewStandingOffers(
+  ctx: Context,
+  interaction: ChatInputCommandInteraction,
+) {
   const itemId = interaction.options.getInteger("item", true);
 
   await interaction.deferReply();
 
-  const item = dataOfLoathingClient.findItemById(itemId);
+  const item = ctx.dol.findItemById(itemId);
 
   if (!item) {
     return void (await interaction.editReply(`That item does not exist.`));
@@ -75,7 +79,7 @@ async function viewStandingOffers(interaction: ChatInputCommandInteraction) {
     ));
   }
 
-  const offers = (await database.offers.getTopOffersForItem(item.id, 10)).map(
+  const offers = (await ctx.db.offers.getTopOffersForItem(item.id, 10)).map(
     (offer) =>
       `${formatPlayer(offer)} buys at ${numberFormat.format(offer.price)} Meat.`,
   );
@@ -88,7 +92,7 @@ async function viewStandingOffers(interaction: ChatInputCommandInteraction) {
 
   const embed = createEmbed()
     .setTitle(`Standing Offers for ${item.name}`)
-    .setURL(dataOfLoathingClient.getWikiLink(item))
+    .setURL(ctx.dol.getWikiLink(item))
     .setDescription(offers.join("\n"))
     .setThumbnail(resolveKoLImage(item.getImagePath()));
 
@@ -97,14 +101,15 @@ async function viewStandingOffers(interaction: ChatInputCommandInteraction) {
   });
 }
 
-async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
+async function manageStandingOffers(
+  ctx: Context,
+  interaction: ChatInputCommandInteraction,
+) {
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   const itemId = interaction.options.getInteger("item", true);
   const price = interaction.options.getInteger("price", true);
 
-  const buyer = await database.players.findPlayerByDiscordId(
-    interaction.user.id,
-  );
+  const buyer = await ctx.db.players.findPlayerByDiscordId(interaction.user.id);
 
   if (!buyer) {
     return void (await interaction.editReply(
@@ -112,7 +117,7 @@ async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
     ));
   }
 
-  const item = dataOfLoathingClient.findItemById(itemId);
+  const item = ctx.dol.findItemById(itemId);
 
   if (!item) {
     return void (await interaction.editReply(`That item does not exist.`));
@@ -125,7 +130,7 @@ async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
   }
 
   if (price === 0) {
-    const deleted = await database.offers.deleteOffer(buyer.playerId, itemId);
+    const deleted = await ctx.db.offers.deleteOffer(buyer.playerId, itemId);
     if (deleted) {
       await interaction.editReply("Offer removed.");
     } else {
@@ -137,9 +142,9 @@ async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  await database.offers.upsertOffer(buyer.playerId, itemId, price);
+  await ctx.db.offers.upsertOffer(buyer.playerId, itemId, price);
 
-  const betterOffers = await database.offers.countBetterOffers(itemId, price);
+  const betterOffers = await ctx.db.offers.countBetterOffers(itemId, price);
 
   await interaction.editReply(
     `Offer posted successfully (currently beaten by ${betterOffers.toLocaleString()} offer(s))`,

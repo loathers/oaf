@@ -4,18 +4,11 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
-import {
-  FloralMercantileExchange,
-  type FlowerPrices,
-} from "kol.js/domains/FloralMercantileExchange";
-import { database } from "../../clients/database/client.ts";
-import { createEmbed, discordClient } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
-import { scheduler } from "../../scheduler.ts";
+import type { FlowerPrices } from "kol.js/domains/FloralMercantileExchange";
+import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 
 const CHECK_DURATION = { minutes: 1 };
-const floralExchange = new FloralMercantileExchange(kolClient);
-
 export const data = new SlashCommandBuilder()
   .setName("flowers")
   .setDescription(
@@ -60,15 +53,18 @@ function createPriceEmbed(prices: FlowerPrices) {
     ]);
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const subcommand = interaction.options.getSubcommand();
 
   switch (subcommand) {
     case "check": {
-      return await replyWithFlowerPrices(interaction);
+      return await replyWithFlowerPrices(ctx, interaction);
     }
     case "manage":
-      return await manageAlerts(interaction);
+      return await manageAlerts(ctx, interaction);
     default:
       return await interaction.reply({
         content:
@@ -78,10 +74,13 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 }
 
-async function replyWithFlowerPrices(interaction: ChatInputCommandInteraction) {
+async function replyWithFlowerPrices(
+  ctx: Context,
+  interaction: ChatInputCommandInteraction,
+) {
   await interaction.deferReply();
 
-  const prices = await checkPrices();
+  const prices = await checkPrices(ctx);
 
   if (!prices) {
     return void (await interaction.editReply(
@@ -93,12 +92,15 @@ async function replyWithFlowerPrices(interaction: ChatInputCommandInteraction) {
   return await interaction.editReply({ embeds: [embed] });
 }
 
-async function manageAlerts(interaction: ChatInputCommandInteraction) {
+async function manageAlerts(
+  ctx: Context,
+  interaction: ChatInputCommandInteraction,
+) {
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
   const price = interaction.options.getInteger("price", true);
 
-  const player = await database.players.findPlayerByDiscordId(
+  const player = await ctx.db.players.findPlayerByDiscordId(
     interaction.user.id,
   );
 
@@ -109,26 +111,26 @@ async function manageAlerts(interaction: ChatInputCommandInteraction) {
   }
 
   if (price === 0) {
-    await database.flowers.deleteFlowerAlert(player.playerId);
+    await ctx.db.flowers.deleteFlowerAlert(player.playerId);
     return void (await interaction.editReply("Removed your price alert."));
   }
 
-  await database.flowers.upsertFlowerAlert(player.playerId, price);
+  await ctx.db.flowers.upsertFlowerAlert(player.playerId, price);
 
   return await interaction.editReply(
     `You will be alerted when the price of a tulip is at or above ${numberFormat.format(price)} Meat.`,
   );
 }
 
-async function checkPrices() {
+async function checkPrices(ctx: Context) {
   let prices: FlowerPrices;
   try {
-    prices = await floralExchange.getPrices();
+    prices = await ctx.kol.floralExchange.getPrices();
   } catch {
     return null;
   }
 
-  const lastPrices = await database.flowers.getLatestFlowerPrices();
+  const lastPrices = await ctx.db.flowers.getLatestFlowerPrices();
 
   // Return if we already have these prices
   if (
@@ -139,13 +141,13 @@ async function checkPrices() {
   )
     return prices;
 
-  await database.flowers.createFlowerPrices(prices);
+  await ctx.db.flowers.createFlowerPrices(prices);
 
-  const alertees = await database.flowers.getTriggeredAlerts(prices);
+  const alertees = await ctx.db.flowers.getTriggeredAlerts(prices);
 
   for (const { price, discordId } of alertees) {
     if (!discordId) continue;
-    const user = await discordClient.users.fetch(discordId);
+    const user = await ctx.discord.users.fetch(discordId);
     const channel = await user.createDM();
     await channel.send({
       content: `🌷 You are receiving this alert because you asked me to notify you when a tulip is redeemable for ${price} or higher.`,
@@ -156,8 +158,13 @@ async function checkPrices() {
   return prices;
 }
 
-export function init() {
-  scheduler.every("flower prices", milliseconds(CHECK_DURATION), checkPrices, {
-    skipDuringRollover: true,
-  });
+export function init(ctx: Context) {
+  ctx.scheduler.every(
+    "flower prices",
+    milliseconds(CHECK_DURATION),
+    () => checkPrices(ctx),
+    {
+      skipDuringRollover: true,
+    },
+  );
 }

@@ -13,9 +13,7 @@ import {
 } from "kol.js/domains/Leaderboard";
 
 import { createEmbed } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
-
-const leaderboard = new Leaderboard(kolClient);
+import type { Context } from "../../context.ts";
 
 const BOARD_ALIASES: Record<string, BoardName | number> = {
   // Automatically alias board names without non-alphanumerics
@@ -172,12 +170,15 @@ export const data = new SlashCommandBuilder()
       .setAutocomplete(true),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const board = parseBoard(interaction.options.getString("leaderboard", true));
 
   await interaction.deferReply();
 
-  const result = await leaderboard.getLeaderboard(board);
+  const result = await ctx.kol.leaderboard.getLeaderboard(board);
   if (!result || result.name === "Weird Leaderboards") {
     await interaction.editReply(
       "I don't think that's a real leaderboard, sorry.",

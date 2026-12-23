@@ -9,9 +9,7 @@ import {
   time,
 } from "discord.js";
 import type { KoLElement } from "kol.js";
-import { database } from "../../clients/database/client.ts";
-import { createEmbed, discordClient } from "../../clients/discord.ts";
-import { greenboxClient } from "../../clients/greenbox.ts";
+import { createEmbed } from "../../clients/discord.ts";
 import { snapshotClient } from "../../clients/snapshot.ts";
 import type { Context } from "../../context.ts";
 import { findPlayer, identifyPlayer } from "../../features/identifyPlayer.ts";
@@ -139,7 +137,7 @@ export async function execute(
 
     // Show different greenboxen services
     const greenboxes = [
-      ["Greenbox", await greenboxClient.getInfo(player)] as const,
+      ["Greenbox", await ctx.greenbox.getInfo(player)] as const,
       ["Snapshot", await snapshotClient.getInfo(player)] as const,
     ].flatMap(([name, info]) => {
       if (!info) return [];
@@ -171,7 +169,7 @@ export async function execute(
   // Use this opportunity to either
   // a) learn about a new player for our database, or
   // b) update player names either from name changes or capitalization changes
-  await database.players.upsertPlayerInfo(
+  await ctx.db.players.upsertPlayerInfo(
     player.id,
     player.name,
     player.createdDate,
@@ -209,7 +207,7 @@ export async function execute(
       files,
     });
   } catch (error) {
-    await discordClient.alert("Unknown error", interaction, error);
+    await ctx.discord.alert("Unknown error", interaction, error);
     await interaction.editReply(
       "I was unable to fetch this user, sorry. I might be unable to log in!",
     );
