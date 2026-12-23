@@ -4,6 +4,7 @@ import { dedent } from "ts-dedent";
 
 import { discordClient } from "../clients/discord.ts";
 import { config } from "../config.ts";
+import { scheduler } from "../scheduler.ts";
 
 const CHECK_DURATION: Duration = { seconds: 10 };
 
@@ -41,5 +42,9 @@ async function checkAnnounceParka() {
 }
 
 export function init() {
-  setInterval(() => void checkAnnounceParka(), milliseconds(CHECK_DURATION));
+  scheduler.every(
+    "parka prank",
+    milliseconds(CHECK_DURATION),
+    checkAnnounceParka,
+  );
 }

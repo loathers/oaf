@@ -11,6 +11,7 @@ import { getJoustState, setJoustState } from "../clients/database/settings.ts";
 import { createEmbed, discordClient } from "../clients/discord.ts";
 import { kolClient } from "../clients/kol.ts";
 import { config } from "../config.ts";
+import { scheduler } from "../scheduler.ts";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
@@ -143,19 +144,20 @@ export async function checkJoust(): Promise<CheckResult> {
   return news ? "news" : "quiet";
 }
 
-async function loop(retries: number) {
-  let result: CheckResult = "skip";
-  try {
-    result = await checkJoust();
-  } catch (error) {
-    await discordClient.alert("checkJoust failed", undefined, error);
-  }
-
-  const next = nextCheck(new Date(), result, retries);
-  setTimeout(() => void loop(next.retries), next.delay);
-}
-
 export function init() {
   if (!config.JOUST_CHANNEL_ID) return;
-  void loop(0);
+
+  let retries = 0;
+  scheduler.every(
+    "joust",
+    () => nextCheck(new Date(), "skip", 0).delay,
+    async () => {
+      const previousRetries = retries;
+      retries = 0;
+      const next = nextCheck(new Date(), await checkJoust(), previousRetries);
+      retries = next.retries;
+      return next.delay;
+    },
+    { runImmediately: true },
+  );
 }

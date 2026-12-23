@@ -24,6 +24,7 @@ import {
   markReminderSent,
 } from "../../clients/database/reminders.ts";
 import { discordClient } from "../../clients/discord.ts";
+import { scheduler } from "../../scheduler.ts";
 
 const CHECK_DURATION: Duration = { seconds: 10 };
 
@@ -182,5 +183,5 @@ async function checkReminders() {
 
 export async function init() {
   await clearOldReminders();
-  setInterval(() => void checkReminders(), milliseconds(CHECK_DURATION));
+  scheduler.every("reminders", milliseconds(CHECK_DURATION), checkReminders);
 }

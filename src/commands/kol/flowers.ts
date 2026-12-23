@@ -19,6 +19,7 @@ import {
 import { findPlayerByDiscordId } from "../../clients/database/players.ts";
 import { createEmbed, discordClient } from "../../clients/discord.ts";
 import { kolClient } from "../../clients/kol.ts";
+import { scheduler } from "../../scheduler.ts";
 
 const CHECK_DURATION = { minutes: 1 };
 const floralExchange = new FloralMercantileExchange(kolClient);
@@ -162,5 +163,12 @@ async function checkPrices() {
 }
 
 export function init() {
-  setInterval(() => void checkPrices(), milliseconds(CHECK_DURATION));
+  scheduler.every(
+    "flower prices",
+    milliseconds(CHECK_DURATION),
+    async () => {
+      await checkPrices();
+    },
+    { skipDuringRollover: true },
+  );
 }

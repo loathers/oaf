@@ -6,6 +6,7 @@ import { discordClient } from "./clients/discord.ts";
 import { kolClient } from "./clients/kol.ts";
 import { initCommands } from "./commands/dispatch.ts";
 import { initFeatures } from "./features/index.ts";
+import { scheduler } from "./scheduler.ts";
 import { startApiServer } from "./server/index.ts";
 import { waitForPendingRetries } from "./utils/general.ts";
 
@@ -35,6 +36,7 @@ async function main() {
   await kolClient.startChatBot();
 
   const shutdown = async (signal: string) => {
+    await scheduler.stop();
     await waitForPendingRetries();
     await discordClient.alert(`${inlineCode("oaf")} shutting down (${signal})`);
     process.exit(0);
