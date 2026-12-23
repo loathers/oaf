@@ -33,19 +33,33 @@ function safeStringify(value: unknown): string {
 export class DiscordClient extends Client {
   private clientId: string;
   private alertsChannelId: string;
+  private guildId: string;
+  private debug: boolean;
   private alertsQueue: MessageCreateOptions[] = [];
   private alertsChannel: SendableChannels | null = null;
   parka: Date | null = null;
 
   get guild(): Guild | null {
-    return this.guilds.cache.get(config.GUILD_ID) ?? null;
+    return this.guilds.cache.get(this.guildId) ?? null;
   }
 
   get member(): GuildMember | null {
     return this.guild?.members.cache.get(this.user?.id ?? "") ?? null;
   }
 
-  constructor(clientId: string, token: string, alertsChannelId: string) {
+  constructor({
+    clientId,
+    token,
+    alertsChannelId,
+    guildId,
+    debug,
+  }: {
+    clientId: string;
+    token: string;
+    alertsChannelId: string;
+    guildId: string;
+    debug: boolean;
+  }) {
     super({
       partials: [Partials.Message, Partials.Reaction, Partials.User],
       intents: [
@@ -62,6 +76,8 @@ export class DiscordClient extends Client {
     this.clientId = clientId;
     this.token = token;
     this.alertsChannelId = alertsChannelId;
+    this.guildId = guildId;
+    this.debug = debug;
   }
 
   async registerApplicationCommands(
@@ -97,7 +113,7 @@ export class DiscordClient extends Client {
       console.error(description);
     }
 
-    if (config.DEBUG) {
+    if (this.debug) {
       return;
     }
 
@@ -180,8 +196,10 @@ export const createEmbed = () =>
 export const blankEmbed = (description: string) =>
   createEmbed().setDescription(description);
 
-export const discordClient = new DiscordClient(
-  config.CLIENT_ID,
-  config.DISCORD_TOKEN,
-  config.ALERTS_CHANNEL_ID,
-);
+export const discordClient = new DiscordClient({
+  clientId: config.CLIENT_ID,
+  token: config.DISCORD_TOKEN,
+  alertsChannelId: config.ALERTS_CHANNEL_ID,
+  guildId: config.GUILD_ID,
+  debug: config.DEBUG,
+});

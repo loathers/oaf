@@ -67,7 +67,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
           "Searching the KoLmafia wiki hasn't been configured.",
         );
       }
-      const { error, results } = await googleSearch(context, item);
+      const { error, results } = await googleSearch(
+        config.GOOGLE_API_KEY,
+        context,
+        item,
+      );
 
       if (error && error.status !== StatusCodes.NOT_FOUND) {
         await discordClient.alert(

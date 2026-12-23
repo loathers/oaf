@@ -14,6 +14,12 @@ type GreenboxResponse = {
 };
 
 export class GreenboxClient {
+  #token: string;
+
+  constructor(token: string) {
+    this.#token = token;
+  }
+
   static toLink(input: string) {
     return `https://greenbox.loathers.net/?u=${encodeURI(input)}`;
   }
@@ -24,7 +30,7 @@ export class GreenboxClient {
       {
         method: "POST",
         body: JSON.stringify({ playerId, playerName, greenboxString }),
-        headers: { Authorization: `Bearer ${config.GREENBOX_TOKEN}` },
+        headers: { Authorization: `Bearer ${this.#token}` },
       },
     );
 
@@ -43,7 +49,7 @@ export class GreenboxClient {
       {
         method: "POST",
         body: JSON.stringify({ playerId }),
-        headers: { Authorization: `Bearer ${config.GREENBOX_TOKEN}` },
+        headers: { Authorization: `Bearer ${this.#token}` },
       },
     );
 
@@ -70,4 +76,4 @@ export class GreenboxClient {
   }
 }
 
-export const greenboxClient = new GreenboxClient();
+export const greenboxClient = new GreenboxClient(config.GREENBOX_TOKEN);

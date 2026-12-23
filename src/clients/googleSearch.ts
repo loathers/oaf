@@ -1,13 +1,14 @@
 import { StatusCodes } from "http-status-codes";
 
-import { config } from "../config.ts";
-
 type SearchResponse = {
   items?: { link: string }[];
 };
 
-export async function googleSearch(context: string, query: string) {
-  const key = config.GOOGLE_API_KEY;
+export async function googleSearch(
+  key: string | undefined,
+  context: string,
+  query: string,
+) {
   if (!key)
     return {
       results: [],
