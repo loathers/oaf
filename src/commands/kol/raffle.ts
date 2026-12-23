@@ -39,7 +39,7 @@ export async function execute(
   }
 
   await interaction.editReply(
-    `Results were posted here ${messageLink(ctx.config.RAFFLE_CHANNEL_ID, raffle.messageId)}`,
+    `Results were posted here ${messageLink(ctx.config.RAFFLE_CHANNEL_ID, raffle.messageId, ctx.config.GUILD_ID)}`,
   );
 }
 

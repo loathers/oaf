@@ -117,7 +117,7 @@ describe("/daily", () => {
     expect(title).toContain("# The Daily Toot");
     expect(title).toContain(`Today is **${new LoathingDate().toString()}**`);
     expect(raffle).toBe(
-      "## Raffle Results \u{1F3B0}\n\nhttps://discord.com/channels/@me/raffles/raffleMessage",
+      "## Raffle Results \u{1F3B0}\n\nhttps://discord.com/channels/guild/raffles/raffleMessage",
     );
     expect(globals).toContain("## Globals");
     expect(globals).toContain("**Chez Snootée**: _waiting for reports_");

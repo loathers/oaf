@@ -109,7 +109,7 @@ describe("/raffle", () => {
       flags: [MessageFlags.Ephemeral],
     });
     expect(editReply).toHaveBeenCalledWith(
-      expect.stringMatching(/^Results were posted here .*\/raffles\/message$/),
+      "Results were posted here https://discord.com/channels/guild/raffles/message",
     );
     expect(send).not.toHaveBeenCalled();
   });
