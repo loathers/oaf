@@ -65,7 +65,6 @@ function item(name: string, urgency = 0): MrStoreItem {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
   getMrStoreItemsInStore.mockResolvedValue([]);
 });
 

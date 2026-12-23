@@ -1,6 +1,6 @@
 import type { Interaction } from "discord.js";
 import { RolloverError } from "kol.js";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 const { alert, execute, ignoreButton } = vi.hoisted(() => ({
   alert: vi.fn(),
@@ -44,10 +44,6 @@ function buttonInteraction(customId: string) {
 }
 
 describe("handleInteraction", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   test("Runs the named command", async () => {
     const interaction = slashInteraction("roll");
     await handleInteraction(interaction as unknown as Interaction);

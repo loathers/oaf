@@ -1,5 +1,5 @@
 import type { ChatInputCommandInteraction } from "discord.js";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 const { findPlayerWithRaffleWins } = vi.hoisted(() => ({
   findPlayerWithRaffleWins: vi.fn(),
@@ -26,10 +26,6 @@ function mockInteraction(player: string | null) {
     user: { id: DISCORD_ID },
   } as unknown as ChatInputCommandInteraction;
 }
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 describe("Player validation", () => {
   test("real queries pass validation", () => {

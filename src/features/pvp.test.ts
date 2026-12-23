@@ -109,7 +109,6 @@ async function rollover(at: Date) {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
   // Date only, so the real setTimeout that drains the handler still fires.
   vi.useFakeTimers({ toFake: ["Date"] });
 });

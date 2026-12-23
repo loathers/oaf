@@ -98,7 +98,6 @@ function counter(overrides: Partial<BettingCounter> = {}): BettingCounter {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
 

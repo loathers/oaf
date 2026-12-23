@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import type { SubmissionSummary } from "../clients/database/dailies.js";
 
@@ -106,10 +106,6 @@ function summary(
 ): SubmissionSummary {
   return { key: "snootee", value, topCount, totalCount };
 }
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 describe("parseSubmission", () => {
   test("parses a simple key:value pair", () => {

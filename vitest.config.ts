@@ -35,6 +35,7 @@ const env = {
 export default defineConfig({
   test: {
     env,
+    clearMocks: true,
     coverage: {
       provider: "v8",
       reporter: ["lcov"],
