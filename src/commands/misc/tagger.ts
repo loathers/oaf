@@ -18,6 +18,7 @@ import {
 } from "discord.js";
 import { ApplicationCommandType } from "discord-api-types/v10";
 import type { Context } from "../../context.ts";
+import { isAtLeastRole } from "../../utils/discord.ts";
 import { init } from "./tag.ts";
 
 export const data = new ContextMenuCommandBuilder()
@@ -48,21 +49,13 @@ export async function execute(
     throw new Error("This can only be done in guild");
   }
 
-  const roleToCompare = await interaction.guild.roles.fetch(
-    ctx.config.EXTENDED_TEAM_ROLE_ID,
-  );
-
-  if (!roleToCompare) {
-    throw new Error("Comparison role does not exist for tagging permissions");
-  }
-
-  const highestRole = interaction.member.roles.highest;
-  const canPost = interaction.guild.roles.comparePositions(
-    highestRole,
-    roleToCompare,
-  );
-
-  if (canPost < 0) {
+  if (
+    !(await isAtLeastRole(
+      interaction.guild,
+      interaction.user.id,
+      ctx.config.EXTENDED_TEAM_ROLE_ID,
+    ))
+  ) {
     await interaction.reply({
       flags: [MessageFlags.Ephemeral],
       content:

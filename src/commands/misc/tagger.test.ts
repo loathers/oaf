@@ -75,8 +75,11 @@ function fakeMenu({
     targetMessage,
     isMessageContextMenuCommand: () => true,
     inCachedGuild: () => true,
-    member: { roles: { highest: { position: rolePosition } } },
+    user: { id: "tagger" },
     guild: {
+      members: {
+        fetch: async () => ({ roles: { highest: { position: rolePosition } } }),
+      },
       roles: {
         fetch: async () => ({ position: 0 }),
         comparePositions: (a: { position: number }, b: { position: number }) =>
