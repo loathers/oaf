@@ -24,7 +24,7 @@ import {
   setPlayerDiscordId,
 } from "../../clients/database/players.ts";
 import { discordClient } from "../../clients/discord.ts";
-import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
 
 const OAF_USER = config.KOL_USER.replaceAll(" ", "_");
@@ -114,7 +114,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  assertNotRollover();
+  kolClient.assertNotRollover();
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 

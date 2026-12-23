@@ -17,7 +17,7 @@ import {
 import type { Player } from "../../clients/database/types.ts";
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed, discordClient } from "../../clients/discord.ts";
-import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
 import { formatPlayer } from "../../utils/discord.ts";
 import { embedForItem } from "../wiki/item.ts";
@@ -30,7 +30,7 @@ const numberFormat = new Intl.NumberFormat();
 const kolRaffle = new Raffle(kolClient);
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  assertNotRollover();
+  kolClient.assertNotRollover();
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   const { daynumber } = await kolClient.fetchStatus();

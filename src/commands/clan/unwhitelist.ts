@@ -4,7 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { assertNotRollover, clan } from "../../clients/kol.ts";
+import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
 import { DUNGEON_CLANS } from "../../features/dungeonClans.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
@@ -37,7 +37,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  assertNotRollover();
+  kolClient.assertNotRollover();
 
   await interaction.deferReply();
 
@@ -58,8 +58,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 
   for (const dungeonClan of DUNGEON_CLANS) {
-    await clan.bootPlayer(player.playerId, dungeonClan.id);
-    await clan.removePlayerFromWhitelist(player.playerId, dungeonClan.id);
+    await kolClient.clan.bootPlayer(player.playerId, dungeonClan.id);
+    await kolClient.clan.removePlayerFromWhitelist(
+      player.playerId,
+      dungeonClan.id,
+    );
   }
 
   await interaction.editReply({

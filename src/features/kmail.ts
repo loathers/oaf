@@ -2,7 +2,7 @@ import { blockQuote, inlineCode } from "discord.js";
 import type { KmailMessage } from "kol.js/domains/KmailMailbox";
 
 import { discordClient } from "../clients/discord.ts";
-import { displayCase, kolClient } from "../clients/kol.ts";
+import { kolClient } from "../clients/kol.ts";
 import { handleGreenboxKmail } from "./greenboxKmail.ts";
 
 async function depositGorf(message: KmailMessage) {
@@ -13,7 +13,7 @@ async function depositGorf(message: KmailMessage) {
   const [gorfBag, kmailQuantity] = gorfEntry;
   const inventory = await kolClient.inventory.get();
   const quantity = inventory.get(gorfBag) ?? kmailQuantity;
-  await displayCase.deposit(gorfBag, quantity);
+  await kolClient.displayCase.deposit(gorfBag, quantity);
 }
 
 async function onKmail(message: KmailMessage) {

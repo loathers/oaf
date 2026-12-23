@@ -10,7 +10,7 @@ import {
   getPlayersEligibleForBrains,
 } from "../../clients/database/players.ts";
 import type { Player } from "../../clients/database/types.ts";
-import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { kolClient } from "../../clients/kol.ts";
 import { formatPlayer } from "../../utils/discord.ts";
 
 const BASE_CLASSES = [
@@ -49,7 +49,7 @@ function formatPlayerList(players: Player[]) {
 }
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  assertNotRollover();
+  kolClient.assertNotRollover();
 
   await interaction.deferReply();
 

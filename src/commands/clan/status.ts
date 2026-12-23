@@ -8,7 +8,7 @@ import { JoinClanError } from "kol.js";
 import { DreadsylvaniaDungeon } from "kol.js/domains/Dreadsylvania";
 
 import { discordClient } from "../../clients/discord.ts";
-import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
 import { pluralize } from "../../utils/general.ts";
@@ -53,7 +53,7 @@ async function constructDreadStatusMessage(): Promise<{
 }
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  assertNotRollover();
+  kolClient.assertNotRollover();
 
   await interaction.deferReply();
 

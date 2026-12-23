@@ -6,7 +6,7 @@ import {
 import { bold, hyperlink } from "discord.js";
 import { toWikiLink } from "kol.js";
 
-import { getMallPrice, kolClient } from "../clients/kol.ts";
+import { kolClient } from "../clients/kol.ts";
 import { cached } from "../utils/cached.ts";
 import { pluralize, titleCase } from "../utils/general.ts";
 import type { Familiar } from "./Familiar.ts";
@@ -341,7 +341,7 @@ export class Item extends Thing<DolItem> {
       limitedMallPrice,
       formattedMallPrice,
       formattedLimitedMallPrice,
-    } = await getMallPrice(this.id);
+    } = await kolClient.getMallPrice(this.id);
 
     if (kolClient.isRollover()) {
       return `Mall Price: ${this.getPriceLink("Can't check, rollover")}`;
@@ -377,7 +377,7 @@ export class Item extends Thing<DolItem> {
         group
           .filter((item) => item.tradeable)
           .map(async (item) => {
-            const price = await getMallPrice(item.id);
+            const price = await kolClient.getMallPrice(item.id);
             const { minPrice } = price;
             return minPrice ? [{ item, price, minPrice }] : [];
           }),

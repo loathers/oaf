@@ -15,7 +15,7 @@ import {
   getParsedRaidIds,
 } from "../../clients/database/raids.ts";
 import { discordClient } from "../../clients/discord.ts";
-import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { kolClient } from "../../clients/kol.ts";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
 import { columnsByMaxLength, formatPlayer } from "../../utils/discord.ts";
@@ -109,7 +109,7 @@ async function parseLogs() {
 export async function execute(interaction: ChatInputCommandInteraction) {
   const input = interaction.options.getString("player", false);
 
-  assertNotRollover();
+  kolClient.assertNotRollover();
 
   await interaction.deferReply();
 

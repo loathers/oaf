@@ -9,7 +9,7 @@ import {
 import { getGlobalsMessage } from "../clients/database/settings.ts";
 import { dataOfLoathingClient } from "../clients/dataOfLoathing.ts";
 import { discordClient } from "../clients/discord.ts";
-import { getMallPrice, kolClient } from "../clients/kol.ts";
+import { kolClient } from "../clients/kol.ts";
 import { config } from "../config.ts";
 
 // ── Daily key definitions ──
@@ -38,7 +38,7 @@ async function renderSocp(data: string): Promise<string> {
     if (price <= 0) return null;
     if (!item.tradeable) return `\u{267E}\u{FE0F}`;
     try {
-      const mallPrice = (await getMallPrice(item.id)).mallPrice;
+      const mallPrice = (await kolClient.getMallPrice(item.id)).mallPrice;
       const meatPerKnuckle = numberFormat.format(Math.round(mallPrice / price));
       return hyperlink(
         `${meatPerKnuckle} Meat`,

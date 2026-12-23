@@ -1,23 +1,25 @@
 import { Client, RolloverError } from "kol.js";
 import { Clan } from "kol.js/domains/Clan";
-import { Closet } from "kol.js/domains/Closet";
 import { DisplayCase } from "kol.js/domains/DisplayCase";
-import { Storage } from "kol.js/domains/Storage";
 
 import { config } from "../config.ts";
 import { cached } from "../utils/cached.ts";
 
-export const kolClient = new Client(config.KOL_USER, config.KOL_PASS);
-export const clan = new Clan(kolClient);
-export const closet = new Closet(kolClient);
-export const displayCase = new DisplayCase(kolClient);
-export const storage = new Storage(kolClient);
+export class KolClient extends Client {
+  readonly clan = new Clan(this);
+  readonly displayCase = new DisplayCase(this);
 
-export function assertNotRollover(): void {
-  if (kolClient.isRollover()) throw new RolloverError();
+  #mallPrice = cached((itemId: number) => super.getMallPrice(itemId), {
+    ttl: 60 * 60 * 1000,
+  });
+
+  override getMallPrice(item: Parameters<Client["getMallPrice"]>[0]) {
+    return this.#mallPrice(typeof item === "number" ? item : item.id);
+  }
+
+  assertNotRollover(): void {
+    if (this.isRollover()) throw new RolloverError();
+  }
 }
 
-export const getMallPrice = cached(
-  (itemId: number) => kolClient.getMallPrice(itemId),
-  { ttl: 60 * 60 * 1000 },
-);
+export const kolClient = new KolClient(config.KOL_USER, config.KOL_PASS);

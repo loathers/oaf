@@ -17,7 +17,7 @@ import { getMrStoreItemByName } from "../../clients/database/mrStore.ts";
 import { getBirthdays } from "../../clients/database/players.ts";
 import { setGlobalsMessage } from "../../clients/database/settings.ts";
 import { discordClient } from "../../clients/discord.ts";
-import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
 import { buildGlobals } from "../../features/dailyGlobals.ts";
 import { checkStore } from "../../features/mrStore.ts";
@@ -250,7 +250,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  assertNotRollover();
+  kolClient.assertNotRollover();
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   await onRollover();
