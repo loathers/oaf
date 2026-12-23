@@ -110,7 +110,8 @@ export async function execute(
     }
     case "js": {
       const func = interaction.options.getString("function", true);
-      JS_FUNCTION_CACHE = await getJsRef();
+      // A miss might be a function added since we last looked
+      if (!JS_FUNCTION_CACHE.has(func)) JS_FUNCTION_CACHE = await getJsRef();
       const signatures = JS_FUNCTION_CACHE.get(func);
       if (!signatures) {
         return interaction.editReply({

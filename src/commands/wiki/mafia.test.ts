@@ -137,6 +137,30 @@ describe("/mafia js", () => {
     );
   });
 
+  test("uses the cached standard library", async () => {
+    await init();
+    fetch.mockClear();
+
+    await mafia("js", { function: "myHp" });
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("checks for a newer standard library before giving up", async () => {
+    await init();
+    fetch.mockResolvedValueOnce(
+      new Response(`${STANDARD_LIBRARY}export function newThing(): void;\n`),
+    );
+
+    const { editReply } = await mafia("js", { function: "newThing" });
+
+    expect(editReply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: "```ts\nfunction newThing(): void;\n```",
+      }),
+    );
+  });
+
   test("autocompletes function names", async () => {
     await init();
     const fake = fakeInteraction<AutocompleteInteraction>({ focused: "TOI" });
