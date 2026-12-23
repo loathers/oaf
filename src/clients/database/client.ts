@@ -21,7 +21,15 @@ const pool = new pg.Pool({
   connectionString: getConnectionString(),
 });
 
-// Handle idle client errors gracefully - the pool replaces dead connections automatically
+// The pool only listens for errors on idle clients. One that drops while
+// checked out would otherwise throw from an unhandled "error" event; its
+// queries are already rejected and the pool replaces it on release.
+pool.on("connect", (client) => {
+  client.on("error", (err) => {
+    console.error("Database connection lost:", err);
+  });
+});
+
 pool.on("error", (err) => {
   console.error("Database pool error (connection will be replaced):", err);
 });
