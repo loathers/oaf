@@ -3,6 +3,7 @@ import * as announcements from "./announcements.ts";
 import * as aprilFools from "./aprilFools.ts";
 import * as banMe from "./banMe.ts";
 import * as crowdsource from "./crowdsource.ts";
+import * as flowerAlerts from "./flowerAlerts.ts";
 import * as itom from "./itom.ts";
 import * as joust from "./joust.ts";
 import * as kmail from "./kmail.ts";
@@ -17,6 +18,7 @@ const FEATURES: Record<string, Feature> = {
   aprilFools,
   banMe,
   crowdsource,
+  flowerAlerts,
   itom,
   joust,
   kmail,

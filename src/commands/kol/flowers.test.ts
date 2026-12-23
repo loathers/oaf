@@ -2,7 +2,7 @@ import { type APIEmbed, MessageFlags } from "discord.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { fakeContext, fakeInteraction } from "../../utils/testing.ts";
-import { execute, init } from "./flowers.ts";
+import { execute } from "./flowers.ts";
 
 const prices = { red: 1200, white: 30, blue: 45 };
 
@@ -167,20 +167,4 @@ test("/flowers refuses an unknown subcommand", async () => {
   expect(reply).toHaveBeenCalledWith(
     expect.objectContaining({ flags: [MessageFlags.Ephemeral] }),
   );
-});
-
-test("checks prices every minute outside rollover", async () => {
-  init(ctx);
-
-  expect(every).toHaveBeenCalledWith(
-    "flower prices",
-    60_000,
-    expect.any(Function),
-    { skipDuringRollover: true },
-  );
-
-  await every.mock.calls[0][2]();
-
-  expect(getPrices).toHaveBeenCalled();
-  expect(createFlowerPrices).toHaveBeenCalledWith(prices);
 });
