@@ -31,10 +31,15 @@ export async function execute(
   const name = interaction.options.getString("name", true);
   const oaf = ctx.discord.member;
 
+  const failed = async () =>
+    void (await interaction.reply({
+      content: "Sorry, that command didn't work. My name is still my name.",
+      flags: [MessageFlags.Ephemeral],
+    }));
+
   if (!oaf) {
-    return void (await ctx.discord.alert(
-      "Unfortunately, O.A.F. does not exist.",
-    ));
+    await ctx.discord.alert("Unfortunately, O.A.F. does not exist.");
+    return await failed();
   }
 
   await oaf.setNickname(name);
@@ -43,10 +48,7 @@ export async function execute(
     await ctx.discord.alert(
       `${interaction.user.username} tried to change O.A.F.'s name to ${name}, but failed!`,
     );
-    return void (await interaction.reply({
-      content: "Sorry, that command didn't work. My name is still my name.",
-      flags: [MessageFlags.Ephemeral],
-    }));
+    return await failed();
   }
 
   return void (await interaction.reply({

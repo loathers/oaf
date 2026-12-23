@@ -65,12 +65,17 @@ describe("/rename", () => {
   });
 
   test("alerts when oaf isn't a guild member", async () => {
-    await rename(
+    const { reply } = await rename(
       "Toaf",
       undefined,
       fakeContext({ config: ctx.config, discord: { alert } }),
     );
 
     expect(alert).toHaveBeenCalledWith("Unfortunately, O.A.F. does not exist.");
+    expect(reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: "Sorry, that command didn't work. My name is still my name.",
+      }),
+    );
   });
 });
