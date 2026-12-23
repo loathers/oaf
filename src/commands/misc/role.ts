@@ -38,7 +38,11 @@ export async function execute(
 
   const subcommand = interaction.options.getSubcommand();
 
-  if (!interaction.inCachedGuild()) return;
+  if (!interaction.inCachedGuild()) {
+    return await interaction.editReply(
+      "You can only manage your roles from within the server.",
+    );
+  }
 
   const member = interaction.member;
 

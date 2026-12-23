@@ -108,11 +108,13 @@ describe("/role", () => {
     },
   );
 
-  test("does nothing outside a guild", async () => {
+  test("explains that roles only work in the server", async () => {
     const fake = fakeInteraction({ subcommand: "alerts" });
 
     await execute(fake.interaction, ctx);
 
-    expect(fake.editReply).not.toHaveBeenCalled();
+    expect(fake.editReply).toHaveBeenCalledWith(
+      "You can only manage your roles from within the server.",
+    );
   });
 });
