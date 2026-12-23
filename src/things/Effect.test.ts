@@ -1,4 +1,5 @@
 import { Effect as DolEffect, Monster as DolMonster } from "data-of-loathing";
+import { DiabolicPizzaCube } from "kol.js/domains/DiabolicPizzaCube";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
 import { testDb } from "../__fixtures__/testDb.ts";
@@ -39,7 +40,10 @@ beforeAll(async () => {
 
 describe("Effect descriptions", () => {
   test("Can describe an Effect", async () => {
-    pastaEffect.pizza = { letters: "PAST", options: 2 };
+    vi.spyOn(DiabolicPizzaCube, "lettersFor").mockResolvedValueOnce({
+      letters: "PAST",
+      options: 2,
+    });
     blueText.mockResolvedValueOnce({ blueText: "Mysticality +2" });
     const description = await pastaEffect.getDescription();
     expect(description).toBe(
@@ -54,6 +58,7 @@ describe("Effect descriptions", () => {
   });
 
   test("Can describe an avatar effect", async () => {
+    vi.spyOn(DiabolicPizzaCube, "lettersFor").mockResolvedValueOnce(null);
     blueText.mockResolvedValueOnce({
       blueText: "Makes you look like a skeleton",
     });

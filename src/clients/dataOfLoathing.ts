@@ -8,7 +8,6 @@ import {
 } from "data-of-loathing";
 import type { EmbedBuilder } from "discord.js";
 import { cleanString, toWikiLink } from "kol.js";
-import { pizzaTree } from "../kol/pizza.ts";
 import {
   Effect,
   Familiar,
@@ -210,7 +209,6 @@ export class DataOfLoathingClient {
           familiar.familiarEquipment.addEquppingFamiliar(familiar);
       }
 
-      pizzaTree.build(this.effectByName);
       this.#loaded = true;
     } catch (e) {
       console.warn(

@@ -3,10 +3,10 @@ import {
   hyperlink,
   SlashCommandBuilder,
 } from "discord.js";
+import { DiabolicPizzaCube } from "kol.js/domains/DiabolicPizzaCube";
 
 import { createEmbed } from "../../clients/discord.ts";
 import type { Context } from "../../context.ts";
-import { pizzaTree } from "../../kol/pizza.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("pizza")
@@ -32,9 +32,8 @@ export async function execute(
 
   await interaction.deferReply();
 
-  const [options, functionalLetters] = pizzaTree.findPizzas(
-    letters.toLowerCase(),
-  );
+  const { effects: options, functionalLetters } =
+    await DiabolicPizzaCube.effectsFor(letters);
 
   const pizzaName = letters.toUpperCase().padEnd(4, "✱");
   const functionalName = letters

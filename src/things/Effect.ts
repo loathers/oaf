@@ -1,22 +1,11 @@
-import {
-  type Effect as DolEffect,
-  EffectQuality,
-  getModifier,
-} from "data-of-loathing";
+import type { Effect as DolEffect } from "data-of-loathing";
 import { bold } from "discord.js";
+import { DiabolicPizzaCube } from "kol.js/domains/DiabolicPizzaCube";
 
 import { cached } from "../utils/cached.ts";
 import { Thing, type ThingKol } from "./Thing.ts";
 
-export type PizzaData = {
-  letters: string;
-  options: number;
-};
-
 export class Effect extends Thing<DolEffect> {
-  readonly hookah: boolean;
-  pizza?: PizzaData;
-
   static is(thing?: Thing | null): thing is Effect {
     return !!thing && thing instanceof Effect;
   }
@@ -26,23 +15,19 @@ export class Effect extends Thing<DolEffect> {
   constructor(effect: DolEffect, kol: ThingKol) {
     super(effect, effect.image);
     this.#kol = kol;
-    this.hookah =
-      !getModifier(effect, "Avatar") &&
-      !effect.nohookah &&
-      effect.quality !== EffectQuality.Bad;
   }
 
   get modifiers() {
     return this.dol.modifiers?.modifiers ?? [];
   }
 
-  describePizzaCompatibility() {
-    if (!this.hookah) return "Ineligible for pizza, wishes, or hookahs.";
-    if (!this.pizza) return "Pizza: Something is broken.";
+  async describePizzaCompatibility() {
+    const pizza = await DiabolicPizzaCube.lettersFor(this);
+    if (!pizza) return "Ineligible for pizza, wishes, or hookahs.";
 
     const options =
-      this.pizza.options === 1 ? "Uncontested" : `1 in ${this.pizza.options}`;
-    return `Pizza: ${this.pizza.letters.padEnd(4, "✱")} (${options})`;
+      pizza.options === 1 ? "Uncontested" : `1 in ${pizza.options}`;
+    return `Pizza: ${pizza.letters.padEnd(4, "✱")} (${options})`;
   }
 
   #description = cached(() => this.#describe());
@@ -59,7 +44,7 @@ export class Effect extends Thing<DolEffect> {
       `(Effect ${this.id})`,
       blueText || null,
       "",
-      this.describePizzaCompatibility(),
+      await this.describePizzaCompatibility(),
     ]
       .filter((l) => l !== null)
       .join("\n");
