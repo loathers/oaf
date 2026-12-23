@@ -26,7 +26,8 @@ async function synchroniseRoles(ctx: Context, client: Client) {
 
   const results = await Promise.all(
     guild.members.cache
-      .filter((member) => member.roles.cache.size < 1)
+      // A member's roles always include @everyone, which shares the guild's id.
+      .filter((member) => member.roles.cache.every((r) => r.id === guild.id))
       .map((member) => member.roles.add(role)),
   );
 
