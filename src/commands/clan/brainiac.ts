@@ -4,6 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { database } from "../../clients/database/client.ts";
+import type { Context } from "../../context.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
@@ -24,13 +25,16 @@ export const data = new SlashCommandBuilder()
       .setRequired(false),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const input = interaction.options.getString("player", true);
   const available = interaction.options.getBoolean("available", false) ?? true;
 
   await interaction.deferReply();
 
-  const identification = await identifyPlayer(input);
+  const identification = await identifyPlayer(ctx, input);
 
   if (typeof identification === "string") {
     await interaction.editReply(identification);

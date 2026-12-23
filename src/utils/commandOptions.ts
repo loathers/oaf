@@ -1,6 +1,5 @@
 import type { SlashCommandIntegerOption } from "discord.js";
-
-import { dataOfLoathingClient } from "../clients/dataOfLoathing.ts";
+import type { Context } from "../context.ts";
 
 export const itemOption =
   (required = true) =>
@@ -13,8 +12,8 @@ export const itemOption =
       .setAutocomplete(true)
       .setRequired(required);
 
-export const itemAutocomplete = (value: string) =>
-  dataOfLoathingClient.items
+export const itemAutocomplete = (ctx: Context, value: string) =>
+  ctx.dol.items
     .map(({ name, id }) => ({ name, value: id }))
     .filter(({ name }) => name.toLowerCase().includes(value.toLowerCase()))
     .toSorted((a, b) =>

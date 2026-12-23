@@ -11,11 +11,8 @@ import {
   unorderedList,
 } from "discord.js";
 import { LoathingDate, toWikiLink } from "kol.js";
-import { MrStore, MrStoreUrgency } from "kol.js/domains/MrStore";
-import { database } from "../../clients/database/client.ts";
-import { discordClient } from "../../clients/discord.ts";
-import { kolClient } from "../../clients/kol.ts";
-import { config } from "../../config.ts";
+import { MrStoreUrgency } from "kol.js/domains/MrStore";
+import type { Context } from "../../context.ts";
 import { buildGlobals } from "../../features/dailyGlobals.ts";
 import { checkStore } from "../../features/mrStore.ts";
 import {
@@ -74,8 +71,8 @@ const ADJECTIVES = [
 ];
 
 // Relies on checkStore having just synced the MrStoreItem table
-async function timeTwitchingTowerLine(): Promise<string | null> {
-  const toolbelt = await database.mrStore.getMrStoreItemByName(
+async function timeTwitchingTowerLine(ctx: Context): Promise<string | null> {
+  const toolbelt = await ctx.db.mrStore.getMrStoreItemByName(
     TIME_TWITCHING_TOOLBELT,
   );
   const status = getTowerStatus(toolbelt, LoathingDate.getRollover());
@@ -95,7 +92,10 @@ async function timeTwitchingTowerLine(): Promise<string | null> {
   }
 }
 
-async function buildTitleMessage(adjective: string): Promise<Message> {
+async function buildTitleMessage(
+  ctx: Context,
+  adjective: string,
+): Promise<Message> {
   const date = new LoathingDate();
 
   const holidays = date.getHolidays();
@@ -110,7 +110,7 @@ async function buildTitleMessage(adjective: string): Promise<Message> {
   ];
 
   try {
-    const towerLine = await timeTwitchingTowerLine();
+    const towerLine = await timeTwitchingTowerLine(ctx);
     if (towerLine) lines.push(towerLine);
   } catch {
     // The tower line is non-critical
@@ -127,8 +127,8 @@ async function buildTitleMessage(adjective: string): Promise<Message> {
   return { content: lines.join("\n"), files };
 }
 
-async function birthdaySection(): Promise<string | null> {
-  const birthdays = await database.players.getBirthdays();
+async function birthdaySection(ctx: Context): Promise<string | null> {
+  const birthdays = await ctx.db.players.getBirthdays();
 
   if (birthdays.length === 0) return null;
 
@@ -150,10 +150,8 @@ async function birthdaySection(): Promise<string | null> {
   return `${heading("In-Game Birthdays \u{1F382}", 2)}\n\n${content}`;
 }
 
-const mrStore = new MrStore(kolClient);
-
-async function mrStoreSection(): Promise<string | null> {
-  const items = await mrStore.getCurrentItems();
+async function mrStoreSection(ctx: Context): Promise<string | null> {
+  const items = await ctx.kol.mrStore.getCurrentItems();
   const urgent = items.filter((i) => i.urgency > MrStoreUrgency.None);
   if (urgent.length === 0) return null;
 
@@ -168,44 +166,45 @@ async function mrStoreSection(): Promise<string | null> {
 type Message = { content: string; files?: AttachmentBuilder[] };
 
 async function buildSection(
+  ctx: Context,
   name: string,
   fn: () => Promise<Message | null>,
 ): Promise<Message | null> {
   try {
     return await fn();
   } catch (error) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       `${name} section failed in newsletter: ${String(error)}`,
     );
     return null;
   }
 }
 
-async function onRollover() {
-  const guild = await discordClient.guilds.fetch(config.GUILD_ID);
-  const channel = guild?.channels.cache.get(config.NEWSLETTER_CHANNEL_ID);
+async function onRollover(ctx: Context) {
+  const guild = await ctx.discord.guilds.fetch(ctx.config.GUILD_ID);
+  const channel = guild?.channels.cache.get(ctx.config.NEWSLETTER_CHANNEL_ID);
 
   if (!channel?.isTextBased()) {
-    await discordClient.alert("Newsletter channel not found or not text-based");
+    await ctx.discord.alert("Newsletter channel not found or not text-based");
     return;
   }
 
   const adjective = new LoathingDate().isAprilFools()
     ? "foolish"
     : getRandom(ADJECTIVES);
-  const titleMessage = await buildTitleMessage(adjective);
+  const titleMessage = await buildTitleMessage(ctx, adjective);
   await channel.send({ ...titleMessage, allowedMentions: { users: [] } });
 
   const messages = [
-    await buildSection("Birthdays", async () => {
-      const content = await birthdaySection();
+    await buildSection(ctx, "Birthdays", async () => {
+      const content = await birthdaySection(ctx);
       return content ? { content } : null;
     }),
-    await buildSection("Mr. Store", async () => {
-      const content = await mrStoreSection();
+    await buildSection(ctx, "Mr. Store", async () => {
+      const content = await mrStoreSection(ctx);
       return content ? { content } : null;
     }),
-    await buildSection("Raffle", async () => {
+    await buildSection(ctx, "Raffle", async () => {
       const raffleMessage = await postRaffleOnRollover();
       if (!raffleMessage) return null;
       return {
@@ -225,12 +224,12 @@ async function onRollover() {
 
   // Build and send the Globals message (editable in-place as consensus forms)
   const gameday = LoathingDate.gameDayFromRealDate(new Date());
-  const globalsContent = await buildGlobals(gameday);
+  const globalsContent = await buildGlobals(ctx, gameday);
   const globalsMsg = await channel.send({
     content: globalsContent,
     allowedMentions: { users: [] },
   });
-  await database.settings.setGlobalsMessage(
+  await ctx.db.settings.setGlobalsMessage(
     globalsMsg.id,
     globalsMsg.channelId,
     gameday,
@@ -242,10 +241,13 @@ export const data = new SlashCommandBuilder()
   .setName("daily")
   .setDescription("Manually trigger the Daily Toot newsletter");
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   if (!interaction.inCachedGuild()) return;
 
-  if (!interaction.member.roles.cache.has(config.EXTENDED_TEAM_ROLE_ID)) {
+  if (!interaction.member.roles.cache.has(ctx.config.EXTENDED_TEAM_ROLE_ID)) {
     await interaction.reply({
       content: "You are not permitted to trigger the newsletter.",
       flags: [MessageFlags.Ephemeral],
@@ -253,25 +255,25 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  kolClient.assertNotRollover();
+  ctx.kol.assertNotRollover();
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
-  await onRollover();
+  await onRollover(ctx);
   await interaction.editReply("Newsletter posted!");
 }
 
-export function init() {
-  kolClient.on("rollover", () => {
-    void discordClient.alert("Rollover is complete");
+export function init(ctx: Context) {
+  ctx.kol.on("rollover", () => {
+    void ctx.discord.alert("Rollover is complete");
   });
 
-  kolClient.on("rollover", () => {
+  ctx.kol.on("rollover", () => {
     void (async () => {
       try {
-        await checkStore();
-        await onRollover();
+        await checkStore(ctx);
+        await onRollover(ctx);
       } catch (error) {
-        await discordClient.alert(
+        await ctx.discord.alert(
           "Failed to post newsletter after rollover",
           undefined,
           error,

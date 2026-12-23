@@ -4,9 +4,7 @@ import {
   inlineCode,
 } from "discord.js";
 import type { Player } from "kol.js";
-
-import { database } from "../clients/database/client.ts";
-import { kolClient } from "../clients/kol.ts";
+import type { Context } from "../context.ts";
 
 export function validPlayerIdentifier(identifier: string) {
   // If a player id: a number!
@@ -14,11 +12,14 @@ export function validPlayerIdentifier(identifier: string) {
   return /^([a-zA-Z][a-zA-Z0-9_ ]{2,29})|[0-9]+$/.test(identifier);
 }
 
-export async function findPlayer(where: {
-  playerId?: number;
-  discordId?: string;
-}) {
-  return await database.players.findPlayerWithRaffleWins(where);
+export async function findPlayer(
+  ctx: Context,
+  where: {
+    playerId?: number;
+    discordId?: string;
+  },
+) {
+  return await ctx.db.players.findPlayerWithRaffleWins(where);
 }
 
 type FoundPlayer = Awaited<ReturnType<typeof findPlayer>>;
@@ -67,13 +68,14 @@ function describeIdentificationError(
 }
 
 async function identifyClaimedPlayer(
+  ctx: Context,
   discordId: string,
 ): Promise<[Player, FoundPlayer]> {
-  const knownPlayer = await findPlayer({ discordId });
+  const knownPlayer = await findPlayer(ctx, { discordId });
 
   if (knownPlayer === null) throw new UnclaimedAccountError(discordId);
 
-  const player = await kolClient.players.resolve(knownPlayer.playerId);
+  const player = await ctx.kol.players.resolve(knownPlayer.playerId);
 
   if (!player) throw new PlayerNotInGameError(knownPlayer.playerId);
 
@@ -87,12 +89,15 @@ function parseMention(input: string) {
   return MENTION.exec(input)?.groups?.id ?? null;
 }
 
-export async function identifyPlayer(input: string): Promise<Identification> {
+export async function identifyPlayer(
+  ctx: Context,
+  input: string,
+): Promise<Identification> {
   const discordId = parseMention(input);
 
   if (discordId) {
     try {
-      return await identifyClaimedPlayer(discordId);
+      return await identifyClaimedPlayer(ctx, discordId);
     } catch (error) {
       return describeIdentificationError(error, "other");
     }
@@ -103,28 +108,29 @@ export async function identifyPlayer(input: string): Promise<Identification> {
     return "Come now, you know that isn't a player. Can't believe you'd try and trick me like this. After all we've been through? 😔";
   }
 
-  const player = await kolClient.players.resolve(input);
+  const player = await ctx.kol.players.resolve(input);
 
   if (!player)
     return `According to KoL, player ${typeof input === "number" ? "#" : ""}${input} does not exist.`;
 
-  const knownPlayer = await findPlayer({ playerId: player.id });
+  const knownPlayer = await findPlayer(ctx, { playerId: player.id });
 
   return [player, knownPlayer];
 }
 
 /** Identify the player named in the "player" option, defaulting to the caller's own claimed account. */
 export async function identifyPlayerOrSelf(
+  ctx: Context,
   interaction: ChatInputCommandInteraction,
 ): Promise<Identification> {
   const input = interaction.options.getString("player", false);
 
   // Mentioning yourself should read the same as leaving the option out
   if (input && parseMention(input) !== interaction.user.id)
-    return await identifyPlayer(input);
+    return await identifyPlayer(ctx, input);
 
   try {
-    return await identifyClaimedPlayer(interaction.user.id);
+    return await identifyClaimedPlayer(ctx, interaction.user.id);
   } catch (error) {
     return describeIdentificationError(error, "self");
   }

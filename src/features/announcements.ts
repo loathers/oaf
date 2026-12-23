@@ -1,10 +1,7 @@
 import { blockQuote, ThreadAutoArchiveDuration } from "discord.js";
 import type { ChatMessage } from "kol.js/domains/ChatMailbox";
 import { dedent } from "ts-dedent";
-
-import { discordClient } from "../clients/discord.ts";
-import { kolClient } from "../clients/kol.ts";
-import { config } from "../config.ts";
+import type { Context } from "../context.ts";
 
 function isAnnouncement(message: ChatMessage) {
   return !/^(The system will go down for nightly maintenance in \d+ minutes?|Rollover is over).$/.test(
@@ -19,22 +16,22 @@ function isUpdatesMessage(message: ChatMessage) {
   );
 }
 
-function listenForAnnouncements() {
-  kolClient.on("system", (systemMessage) => {
+function listenForAnnouncements(ctx: Context) {
+  ctx.kol.on("system", (systemMessage) => {
     void (async () => {
       if (!isAnnouncement(systemMessage)) return;
 
       const announcement = isUpdatesMessage(systemMessage)
-        ? (await kolClient.chat.getUpdates())[0]
+        ? (await ctx.kol.chat.getUpdates())[0]
         : systemMessage.msg;
 
-      const guild = await discordClient.guilds.fetch(config.GUILD_ID);
+      const guild = await ctx.discord.guilds.fetch(ctx.config.GUILD_ID);
       const announcementChannel = guild?.channels.cache.get(
-        config.ANNOUNCEMENTS_CHANNEL_ID,
+        ctx.config.ANNOUNCEMENTS_CHANNEL_ID,
       );
 
       if (!announcementChannel?.isTextBased()) {
-        await discordClient.alert("No valid announcement channel");
+        await ctx.discord.alert("No valid announcement channel");
         return;
       }
 
@@ -53,6 +50,6 @@ function listenForAnnouncements() {
   });
 }
 
-export function init() {
-  listenForAnnouncements();
+export function init(ctx: Context) {
+  listenForAnnouncements(ctx);
 }

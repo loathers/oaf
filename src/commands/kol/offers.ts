@@ -8,6 +8,7 @@ import { resolveKoLImage } from "kol.js";
 import { database } from "../../clients/database/client.ts";
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
 import { formatPlayer } from "../../utils/discord.ts";
 
@@ -145,6 +146,11 @@ async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
   );
 }
 
-export async function autocomplete(interaction: AutocompleteInteraction) {
-  await interaction.respond(itemAutocomplete(interaction.options.getFocused()));
+export async function autocomplete(
+  interaction: AutocompleteInteraction,
+  ctx: Context,
+) {
+  await interaction.respond(
+    itemAutocomplete(ctx, interaction.options.getFocused()),
+  );
 }

@@ -11,6 +11,7 @@ import {
 import { database } from "../../clients/database/client.ts";
 import { discordClient } from "../../clients/discord.ts";
 import { kolClient } from "../../clients/kol.ts";
+import type { Context } from "../../context.ts";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
 import { columnsByMaxLength, formatPlayer } from "../../utils/discord.ts";
@@ -101,7 +102,10 @@ async function parseLogs() {
   await database.raids.createRaidsWithParticipation(raidUpdates);
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const input = interaction.options.getString("player", false);
 
   kolClient.assertNotRollover();
@@ -126,7 +130,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     );
 
     if (input) {
-      const identifyResult = await identifyPlayer(input);
+      const identifyResult = await identifyPlayer(ctx, input);
       if (typeof identifyResult === "string") {
         return void (await interaction.editReply(identifyResult));
       }

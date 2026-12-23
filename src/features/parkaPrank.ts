@@ -1,20 +1,17 @@
 import { type Duration, differenceInMinutes, milliseconds } from "date-fns";
 import { blockQuote, ThreadAutoArchiveDuration } from "discord.js";
 import { dedent } from "ts-dedent";
-
-import { discordClient } from "../clients/discord.ts";
-import { config } from "../config.ts";
-import { scheduler } from "../scheduler.ts";
+import type { Context } from "../context.ts";
 
 const CHECK_DURATION: Duration = { seconds: 10 };
 
-async function announceParka() {
-  const announcementChannel = discordClient.guild?.channels.cache.get(
-    config.ANNOUNCEMENTS_CHANNEL_ID,
+async function announceParka(ctx: Context) {
+  const announcementChannel = ctx.discord.guild?.channels.cache.get(
+    ctx.config.ANNOUNCEMENTS_CHANNEL_ID,
   );
 
   if (!announcementChannel?.isTextBased()) {
-    await discordClient.alert("No valid announcement channel");
+    await ctx.discord.alert("No valid announcement channel");
     return;
   }
 
@@ -33,18 +30,16 @@ async function announceParka() {
   }));
 }
 
-async function checkAnnounceParka() {
-  if (!discordClient.parka) return;
-  if (differenceInMinutes(new Date(), discordClient.parka) >= 30) {
-    discordClient.parka = null;
-    return await announceParka();
+async function checkAnnounceParka(ctx: Context) {
+  if (!ctx.discord.parka) return;
+  if (differenceInMinutes(new Date(), ctx.discord.parka) >= 30) {
+    ctx.discord.parka = null;
+    return await announceParka(ctx);
   }
 }
 
-export function init() {
-  scheduler.every(
-    "parka prank",
-    milliseconds(CHECK_DURATION),
-    checkAnnounceParka,
+export function init(ctx: Context) {
+  ctx.scheduler.every("parka prank", milliseconds(CHECK_DURATION), () =>
+    checkAnnounceParka(ctx),
   );
 }

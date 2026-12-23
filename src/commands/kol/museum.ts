@@ -7,6 +7,7 @@ import {
 import { resolveKoLImage } from "kol.js";
 
 import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
 
 interface MuseumResponse {
@@ -100,6 +101,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   });
 }
 
-export async function autocomplete(interaction: AutocompleteInteraction) {
-  await interaction.respond(itemAutocomplete(interaction.options.getFocused()));
+export async function autocomplete(
+  interaction: AutocompleteInteraction,
+  ctx: Context,
+) {
+  await interaction.respond(
+    itemAutocomplete(ctx, interaction.options.getFocused()),
+  );
 }

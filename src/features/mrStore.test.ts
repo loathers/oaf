@@ -1,24 +1,18 @@
 import type { MrStoreItem } from "kol.js/domains/MrStore";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const {
-  upsertMrStoreItemByName,
-  clearMrStoreItemRemovedFromStore,
-  setMrStoreItemRemovedFromStore,
-  getMrStoreItemsInStore,
-} = vi.hoisted(() => ({
-  upsertMrStoreItemByName: vi.fn(),
-  clearMrStoreItemRemovedFromStore: vi.fn(),
-  setMrStoreItemRemovedFromStore: vi.fn(),
-  getMrStoreItemsInStore: vi.fn(),
-}));
+import { fakeContext } from "../utils/testing.ts";
+import { checkStore } from "./mrStore.ts";
 
-const { alert } = vi.hoisted(() => ({ alert: vi.fn() }));
+const upsertMrStoreItemByName = vi.fn();
+const clearMrStoreItemRemovedFromStore = vi.fn();
+const setMrStoreItemRemovedFromStore = vi.fn();
+const getMrStoreItemsInStore = vi.fn();
+const alert = vi.fn();
+const getCurrentItems = vi.fn();
 
-const { getCurrentItems } = vi.hoisted(() => ({ getCurrentItems: vi.fn() }));
-
-vi.mock("../clients/database/client.ts", () => ({
-  database: {
+const ctx = fakeContext({
+  db: {
     mrStore: {
       upsertMrStoreItemByName,
       clearMrStoreItemRemovedFromStore,
@@ -26,15 +20,9 @@ vi.mock("../clients/database/client.ts", () => ({
       getMrStoreItemsInStore,
     },
   },
-}));
-
-vi.mock("../clients/discord.ts", () => ({
-  discordClient: { alert, on: vi.fn() },
-}));
-
-vi.mock("../clients/kol.ts", () => ({
-  kolClient: { on: vi.fn() },
-}));
+  discord: { alert },
+  kol: { mrStore: { getCurrentItems } },
+});
 
 vi.mock("../server/webhooks/subs.ts", () => ({
   determineIotmMonth: () => new Date("2026-06-01T00:00:00Z"),
@@ -46,15 +34,6 @@ vi.mock("kol.js", () => ({
     getNextRollover: () => new Date("2026-06-11T03:30:00Z"),
   },
 }));
-
-vi.mock("kol.js/domains/MrStore", () => ({
-  MrStore: class {
-    getCurrentItems = getCurrentItems;
-  },
-  MrStoreUrgency: { None: 0, Soon: 1, Today: 2 } as const,
-}));
-
-const { checkStore } = await import("./mrStore.ts");
 
 function item(name: string, urgency = 0): MrStoreItem {
   return {
@@ -86,7 +65,7 @@ describe("checkStore", () => {
     // "departed" was tracked previously but is no longer in the store.
     getMrStoreItemsInStore.mockResolvedValue([{ itemName: "departed" }]);
 
-    await checkStore();
+    await checkStore(ctx);
 
     // The bad item was reported but did not abort the run.
     expect(alert).toHaveBeenCalledWith(
@@ -109,7 +88,7 @@ describe("checkStore", () => {
     getCurrentItems.mockResolvedValue([item("leaving", 2)]);
     upsertMrStoreItemByName.mockResolvedValue(undefined);
 
-    await checkStore();
+    await checkStore(ctx);
 
     expect(setMrStoreItemRemovedFromStore).toHaveBeenCalledWith(
       "leaving",
@@ -122,7 +101,7 @@ describe("checkStore", () => {
   test("an empty fetch is skipped without touching the database", async () => {
     getCurrentItems.mockResolvedValue([]);
 
-    await checkStore();
+    await checkStore(ctx);
 
     expect(getMrStoreItemsInStore).not.toHaveBeenCalled();
     expect(setMrStoreItemRemovedFromStore).not.toHaveBeenCalled();
@@ -137,7 +116,7 @@ describe("checkStore", () => {
     ]);
     upsertMrStoreItemByName.mockResolvedValue(undefined);
 
-    await checkStore();
+    await checkStore(ctx);
 
     expect(upsertMrStoreItemByName).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -151,7 +130,7 @@ describe("checkStore", () => {
     getCurrentItems.mockResolvedValue([item("a permanent")]);
     upsertMrStoreItemByName.mockResolvedValue(undefined);
 
-    await checkStore();
+    await checkStore(ctx);
 
     expect(upsertMrStoreItemByName).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -172,7 +151,7 @@ describe("checkStore", () => {
     ]);
     upsertMrStoreItemByName.mockResolvedValue(undefined);
 
-    await checkStore();
+    await checkStore(ctx);
 
     expect(upsertMrStoreItemByName).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -193,7 +172,7 @@ describe("checkStore", () => {
     ]);
     upsertMrStoreItemByName.mockResolvedValue(undefined);
 
-    await checkStore();
+    await checkStore(ctx);
 
     const arg = upsertMrStoreItemByName.mock.calls[0][0] as {
       category: string;

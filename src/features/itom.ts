@@ -5,8 +5,7 @@ import {
   RESTJSONErrorCodes,
 } from "discord.js";
 import unidecode from "unidecode";
-
-import { discordClient } from "../clients/discord.ts";
+import type { Context } from "../context.ts";
 import { getRandom, lowercaseLeadingLetter } from "../utils/general.ts";
 
 const ITOM_MATCHER = /(?:\W|^)(ito(m|y)s?)(?:[^a-z]|$)/i;
@@ -20,7 +19,7 @@ const joiners = [
   "Plus",
 ];
 
-async function onMessage(message: Message) {
+async function onMessage(ctx: Context, message: Message) {
   if (message.author.bot) return;
   if (!message.channel.isSendable()) return;
   const member = message.member;
@@ -36,7 +35,7 @@ async function onMessage(message: Message) {
     } catch (error) {
       if (!(error instanceof DiscordAPIError)) throw error;
       if (error.code !== RESTJSONErrorCodes.ReactionWasBlocked) {
-        return void (await discordClient.alert(
+        return void (await ctx.discord.alert(
           `Tried to :minusone: a message containing the forbidden string by ${message.author.toString()}; received error ${error}.`,
         ));
       }
@@ -64,6 +63,9 @@ async function onMessage(message: Message) {
   }
 }
 
-export function init() {
-  discordClient.on(Events.MessageCreate, (message) => void onMessage(message));
+export function init(ctx: Context) {
+  ctx.discord.on(
+    Events.MessageCreate,
+    (message) => void onMessage(ctx, message),
+  );
 }

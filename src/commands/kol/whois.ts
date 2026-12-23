@@ -13,6 +13,7 @@ import { database } from "../../clients/database/client.ts";
 import { createEmbed, discordClient } from "../../clients/discord.ts";
 import { greenboxClient } from "../../clients/greenbox.ts";
 import { snapshotClient } from "../../clients/snapshot.ts";
+import type { Context } from "../../context.ts";
 import { findPlayer, identifyPlayer } from "../../features/identifyPlayer.ts";
 import { ELEMENT_EMOJI, formatPlayer } from "../../utils/discord.ts";
 import { toMuseumLink, toSamsaraLink } from "../../utils/general.ts";
@@ -37,12 +38,15 @@ export const data = new SlashCommandBuilder()
       .setMaxLength(30),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const input = interaction.options.getString("player", true);
 
   await interaction.deferReply();
 
-  const identification = await identifyPlayer(input);
+  const identification = await identifyPlayer(ctx, input);
 
   if (typeof identification === "string") {
     await interaction.editReply(identification);
@@ -131,7 +135,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
     // Save a database hit if we got here by tracking a claimed Discord account in the first place
     if (knownPlayer === null)
-      knownPlayer = await findPlayer({ playerId: player.id });
+      knownPlayer = await findPlayer(ctx, { playerId: player.id });
 
     // Show different greenboxen services
     const greenboxes = [

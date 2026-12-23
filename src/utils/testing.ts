@@ -37,8 +37,11 @@ export function fakeKol(overrides: Partial<ThingKol> = {}): ThingKol {
   };
 }
 
+// Some discord.js classes override valueOf, which no plain fake object matches
 type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends (...args: never[]) => unknown
+  [K in Exclude<keyof T, "valueOf">]?: T[K] extends (
+    ...args: never[]
+  ) => unknown
     ? T[K]
     : DeepPartial<T[K]>;
 };

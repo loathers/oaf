@@ -4,75 +4,39 @@ import type {
 } from "kol.js/domains/RenaissanceTimes";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const { getMrStoreItemByName, getJoustState, setJoustState } = vi.hoisted(
-  () => ({
-    getMrStoreItemByName: vi.fn(),
-    getJoustState: vi.fn(),
-    setJoustState: vi.fn(),
-  }),
-);
+import { fakeContext } from "../utils/testing.ts";
+import { checkJoust, nextCheck } from "./joust.ts";
 
-const { alert, send, guildsFetch } = vi.hoisted(() => ({
-  alert: vi.fn(),
-  send: vi.fn(),
-  guildsFetch: vi.fn(),
-}));
+const getMrStoreItemByName = vi.fn();
+const getJoustState = vi.fn();
+const setJoustState = vi.fn();
+const alert = vi.fn();
+const send = vi.fn();
+const guildsFetch = vi.fn();
+const isRollover = vi.fn();
+const getBettingCounter = vi.fn();
 
-const { isRollover } = vi.hoisted(() => ({ isRollover: vi.fn() }));
+const config: { GUILD_ID: string; JOUST_CHANNEL_ID?: string } = {
+  GUILD_ID: "guild",
+  JOUST_CHANNEL_ID: "joustchan",
+};
 
-const { getBettingCounter } = vi.hoisted(() => ({
-  getBettingCounter: vi.fn(),
-}));
-
-const { config } = vi.hoisted(() => {
-  const config: { GUILD_ID: string; JOUST_CHANNEL_ID?: string } = {
-    GUILD_ID: "guild",
-    JOUST_CHANNEL_ID: "joustchan",
-  };
-  return { config };
-});
-
-vi.mock("../clients/database/client.ts", () => ({
-  database: {
+const ctx = fakeContext({
+  config,
+  db: {
     mrStore: { getMrStoreItemByName },
     settings: { getJoustState, setJoustState },
   },
-}));
+  discord: { alert, guilds: { fetch: guildsFetch } },
+  kol: { isRollover, renaissanceTimes: { getBettingCounter } },
+});
 
-vi.mock("../clients/discord.ts", () => ({
-  discordClient: {
-    alert,
-    once: vi.fn(),
-    guilds: { fetch: guildsFetch },
-  },
-  createEmbed: vi.fn(() => {
-    const embed = { setTitle: vi.fn(), addFields: vi.fn() };
-    embed.setTitle.mockReturnValue(embed);
-    embed.addFields.mockReturnValue(embed);
-    return embed;
-  }),
-}));
-
-vi.mock("../clients/kol.ts", () => ({
-  kolClient: { isRollover },
-}));
-
-vi.mock("../config.ts", () => ({ config }));
-
-vi.mock("kol.js", () => ({
+vi.mock("kol.js", async (importOriginal) => ({
+  ...(await importOriginal()),
   LoathingDate: {
     getRollover: () => new Date("2026-07-25T03:30:00Z"),
   },
 }));
-
-vi.mock("kol.js/domains/RenaissanceTimes", () => ({
-  RenaissanceTimes: class {
-    getBettingCounter = getBettingCounter;
-  },
-  KNIGHTS: ["Open Mic Knight", "Poker Knight", "Wedding Knight"],
-}));
-
-const { checkJoust, nextCheck } = await import("./joust.ts");
 
 // System time for checkJoust runs: Jul 25 2026 07:43 UTC
 const NOW = new Date("2026-07-25T07:43:00Z");
@@ -121,7 +85,7 @@ describe("checkJoust", () => {
   test("does nothing if no announcement channel is configured", async () => {
     config.JOUST_CHANNEL_ID = undefined;
 
-    expect(await checkJoust()).toBe("skip");
+    expect(await checkJoust(ctx)).toBe("skip");
 
     expect(getBettingCounter).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
@@ -130,7 +94,7 @@ describe("checkJoust", () => {
   test("does nothing during rollover", async () => {
     isRollover.mockReturnValue(true);
 
-    expect(await checkJoust()).toBe("skip");
+    expect(await checkJoust(ctx)).toBe("skip");
 
     expect(getBettingCounter).not.toHaveBeenCalled();
   });
@@ -138,7 +102,7 @@ describe("checkJoust", () => {
   test("does nothing while the tower is closed", async () => {
     getMrStoreItemByName.mockResolvedValue(undefined);
 
-    expect(await checkJoust()).toBe("skip");
+    expect(await checkJoust(ctx)).toBe("skip");
 
     expect(getBettingCounter).not.toHaveBeenCalled();
   });
@@ -146,7 +110,7 @@ describe("checkJoust", () => {
   test("skips quietly when the tower has faded (counter is null)", async () => {
     getBettingCounter.mockResolvedValue(null);
 
-    expect(await checkJoust()).toBe("skip");
+    expect(await checkJoust(ctx)).toBe("skip");
 
     expect(send).not.toHaveBeenCalled();
     expect(setJoustState).not.toHaveBeenCalled();
@@ -155,7 +119,7 @@ describe("checkJoust", () => {
   test("alerts and skips when the betting counter cannot be read", async () => {
     getBettingCounter.mockRejectedValue(new Error("boom"));
 
-    expect(await checkJoust()).toBe("skip");
+    expect(await checkJoust(ctx)).toBe("skip");
 
     expect(alert).toHaveBeenCalledWith(
       "checkJoust: could not read the betting counter",
@@ -169,7 +133,7 @@ describe("checkJoust", () => {
     getBettingCounter.mockResolvedValue(counter({ odds: ODDS }));
     getJoustState.mockResolvedValue(null);
 
-    expect(await checkJoust()).toBe("news");
+    expect(await checkJoust(ctx)).toBe("news");
 
     expect(send).not.toHaveBeenCalled();
     expect(setJoustState).toHaveBeenCalledWith({
@@ -193,7 +157,7 @@ describe("checkJoust", () => {
       oddsAnnouncedFor: null,
     });
 
-    expect(await checkJoust()).toBe("news");
+    expect(await checkJoust(ctx)).toBe("news");
 
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith("🏆 Poker Knight won the joust!");
@@ -209,7 +173,7 @@ describe("checkJoust", () => {
       oddsAnnouncedFor: null,
     });
 
-    expect(await checkJoust()).toBe("quiet");
+    expect(await checkJoust(ctx)).toBe("quiet");
 
     expect(send).not.toHaveBeenCalled();
     expect(setJoustState).not.toHaveBeenCalled();
@@ -222,7 +186,7 @@ describe("checkJoust", () => {
       oddsAnnouncedFor: null,
     });
 
-    expect(await checkJoust()).toBe("news");
+    expect(await checkJoust(ctx)).toBe("news");
 
     expect(send).toHaveBeenCalledTimes(1);
     const message = send.mock.calls[0][0] as { content: string };
@@ -240,7 +204,7 @@ describe("checkJoust", () => {
       oddsAnnouncedFor: NEWEST_JOUST,
     });
 
-    expect(await checkJoust()).toBe("quiet");
+    expect(await checkJoust(ctx)).toBe("quiet");
 
     expect(send).not.toHaveBeenCalled();
     expect(setJoustState).not.toHaveBeenCalled();

@@ -3,20 +3,15 @@ import { LoathingDate } from "kol.js";
 import {
   type JoustOdds,
   KNIGHTS,
-  RenaissanceTimes,
+  type RenaissanceTimes,
 } from "kol.js/domains/RenaissanceTimes";
 
-import { database } from "../clients/database/client.ts";
-import { createEmbed, discordClient } from "../clients/discord.ts";
-import { kolClient } from "../clients/kol.ts";
-import { config } from "../config.ts";
-import { scheduler } from "../scheduler.ts";
+import { createEmbed } from "../clients/discord.ts";
+import type { Context } from "../context.ts";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
 } from "./timeTwitchingTower.ts";
-
-const renaissanceTimes = new RenaissanceTimes(kolClient);
 
 // Results older than this (e.g. history seen after downtime) are recorded but
 // not announced.
@@ -43,13 +38,13 @@ export function nextCheck(
   return { delay: nextHour + RETRY_DELAY - now.getTime(), retries: 0 };
 }
 
-async function post(message: string | MessageCreateOptions) {
-  if (!config.JOUST_CHANNEL_ID) return;
-  const guild = await discordClient.guilds.fetch(config.GUILD_ID);
-  const channel = guild?.channels.cache.get(config.JOUST_CHANNEL_ID);
+async function post(ctx: Context, message: string | MessageCreateOptions) {
+  if (!ctx.config.JOUST_CHANNEL_ID) return;
+  const guild = await ctx.discord.guilds.fetch(ctx.config.GUILD_ID);
+  const channel = guild?.channels.cache.get(ctx.config.JOUST_CHANNEL_ID);
 
   if (!channel?.isTextBased()) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       "Jousting: announcement channel not found or not text-based",
     );
     return;
@@ -75,11 +70,11 @@ function oddsMessage(odds: JoustOdds): MessageCreateOptions {
   };
 }
 
-export async function checkJoust(): Promise<CheckResult> {
-  if (!config.JOUST_CHANNEL_ID) return "skip";
-  if (kolClient.isRollover()) return "skip";
+export async function checkJoust(ctx: Context): Promise<CheckResult> {
+  if (!ctx.config.JOUST_CHANNEL_ID) return "skip";
+  if (ctx.kol.isRollover()) return "skip";
 
-  const toolbelt = await database.mrStore.getMrStoreItemByName(
+  const toolbelt = await ctx.db.mrStore.getMrStoreItemByName(
     TIME_TWITCHING_TOOLBELT,
   );
   const status = getTowerStatus(toolbelt, LoathingDate.getRollover());
@@ -87,15 +82,15 @@ export async function checkJoust(): Promise<CheckResult> {
 
   const now = new Date();
 
-  let counter: Awaited<ReturnType<typeof renaissanceTimes.getBettingCounter>>;
-  let state: Awaited<ReturnType<typeof database.settings.getJoustState>>;
+  let counter: Awaited<ReturnType<RenaissanceTimes["getBettingCounter"]>>;
+  let state: Awaited<ReturnType<typeof ctx.db.settings.getJoustState>>;
   try {
     [counter, state] = await Promise.all([
-      renaissanceTimes.getBettingCounter(now),
-      database.settings.getJoustState(),
+      ctx.kol.renaissanceTimes.getBettingCounter(now),
+      ctx.db.settings.getJoustState(),
     ]);
   } catch (error) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       "checkJoust: could not read the betting counter",
       undefined,
       error,
@@ -107,7 +102,7 @@ export async function checkJoust(): Promise<CheckResult> {
   const newestJoust = counter.history[0]?.time.toISOString() ?? null;
 
   if (!state) {
-    await database.settings.setJoustState({
+    await ctx.db.settings.setJoustState({
       lastSeenJoustTime: newestJoust,
       oddsAnnouncedFor: counter.odds ? newestJoust : null,
     });
@@ -125,18 +120,18 @@ export async function checkJoust(): Promise<CheckResult> {
   for (const round of newRounds) {
     news = true;
     if (now.getTime() - round.time.getTime() > ANNOUNCE_WINDOW) continue;
-    await post(`🏆 ${round.winner} won the joust!`);
+    await post(ctx, `🏆 ${round.winner} won the joust!`);
   }
 
   let oddsAnnouncedFor = state.oddsAnnouncedFor;
   if (counter.odds && oddsAnnouncedFor !== newestJoust) {
-    await post(oddsMessage(counter.odds));
+    await post(ctx, oddsMessage(counter.odds));
     oddsAnnouncedFor = newestJoust;
     news = true;
   }
 
   if (news) {
-    await database.settings.setJoustState({
+    await ctx.db.settings.setJoustState({
       lastSeenJoustTime: newestJoust ?? state.lastSeenJoustTime,
       oddsAnnouncedFor,
     });
@@ -145,17 +140,21 @@ export async function checkJoust(): Promise<CheckResult> {
   return news ? "news" : "quiet";
 }
 
-export function init() {
-  if (!config.JOUST_CHANNEL_ID) return;
+export function init(ctx: Context) {
+  if (!ctx.config.JOUST_CHANNEL_ID) return;
 
   let retries = 0;
-  scheduler.every(
+  ctx.scheduler.every(
     "joust",
     () => nextCheck(new Date(), "skip", 0).delay,
     async () => {
       const previousRetries = retries;
       retries = 0;
-      const next = nextCheck(new Date(), await checkJoust(), previousRetries);
+      const next = nextCheck(
+        new Date(),
+        await checkJoust(ctx),
+        previousRetries,
+      );
       retries = next.retries;
       return next.delay;
     },

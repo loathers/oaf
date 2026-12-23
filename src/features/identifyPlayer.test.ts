@@ -1,24 +1,20 @@
 import type { ChatInputCommandInteraction } from "discord.js";
 import { describe, expect, test, vi } from "vitest";
 
-const { findPlayerWithRaffleWins } = vi.hoisted(() => ({
-  findPlayerWithRaffleWins: vi.fn(),
-}));
+import { fakeContext } from "../utils/testing.ts";
+import {
+  identifyPlayer,
+  identifyPlayerOrSelf,
+  validPlayerIdentifier,
+} from "./identifyPlayer.ts";
 
-const { resolve } = vi.hoisted(() => ({ resolve: vi.fn() }));
+const findPlayerWithRaffleWins = vi.fn();
+const resolve = vi.fn();
 
-vi.mock("../clients/database/client.ts", () => ({
-  database: {
-    players: { findPlayerWithRaffleWins },
-  },
-}));
-
-vi.mock("../clients/kol.ts", () => ({
-  kolClient: { players: { resolve } },
-}));
-
-const { identifyPlayer, identifyPlayerOrSelf, validPlayerIdentifier } =
-  await import("./identifyPlayer.ts");
+const ctx = fakeContext({
+  db: { players: { findPlayerWithRaffleWins } },
+  kol: { players: { resolve } },
+});
 
 const GAUSIE = { id: 1197090, name: "gausie" };
 
@@ -66,7 +62,7 @@ describe("identifyPlayer", () => {
   test("points an unverified mention at /claim", async () => {
     findPlayerWithRaffleWins.mockResolvedValue(null);
 
-    expect(await identifyPlayer(`<@${DISCORD_ID}>`)).toBe(
+    expect(await identifyPlayer(ctx, `<@${DISCORD_ID}>`)).toBe(
       "That user hasn't claimed a KoL account, so I don't know who they are in-game.",
     );
   });
@@ -76,7 +72,7 @@ describe("identifyPlayer", () => {
     findPlayerWithRaffleWins.mockResolvedValue(knownPlayer);
     resolve.mockResolvedValue(GAUSIE);
 
-    expect(await identifyPlayer(`<@${DISCORD_ID}>`)).toEqual([
+    expect(await identifyPlayer(ctx, `<@${DISCORD_ID}>`)).toEqual([
       GAUSIE,
       knownPlayer,
     ]);
@@ -88,7 +84,7 @@ describe("identifyPlayer", () => {
   test("only treats input that is nothing but a mention as one", async () => {
     resolve.mockResolvedValue(null);
 
-    expect(await identifyPlayer(`gausie <@${DISCORD_ID}>`)).toBe(
+    expect(await identifyPlayer(ctx, `gausie <@${DISCORD_ID}>`)).toBe(
       `According to KoL, player gausie <@${DISCORD_ID}> does not exist.`,
     );
     expect(findPlayerWithRaffleWins).not.toHaveBeenCalled();
@@ -100,7 +96,7 @@ describe("identifyPlayerOrSelf", () => {
     resolve.mockResolvedValue(GAUSIE);
     findPlayerWithRaffleWins.mockResolvedValue(null);
 
-    expect(await identifyPlayerOrSelf(mockInteraction("gausie"))).toEqual([
+    expect(await identifyPlayerOrSelf(ctx, mockInteraction("gausie"))).toEqual([
       GAUSIE,
       null,
     ]);
@@ -112,7 +108,7 @@ describe("identifyPlayerOrSelf", () => {
     findPlayerWithRaffleWins.mockResolvedValue(knownPlayer);
     resolve.mockResolvedValue(GAUSIE);
 
-    expect(await identifyPlayerOrSelf(mockInteraction(null))).toEqual([
+    expect(await identifyPlayerOrSelf(ctx, mockInteraction(null))).toEqual([
       GAUSIE,
       knownPlayer,
     ]);
@@ -124,7 +120,7 @@ describe("identifyPlayerOrSelf", () => {
   test("points an unverified caller at /claim", async () => {
     findPlayerWithRaffleWins.mockResolvedValue(null);
 
-    expect(await identifyPlayerOrSelf(mockInteraction(null))).toBe(
+    expect(await identifyPlayerOrSelf(ctx, mockInteraction(null))).toBe(
       "You haven't claimed a KoL account, so you'll have to tell me which player you mean or link one by running `/claim`.",
     );
     expect(resolve).not.toHaveBeenCalled();
@@ -134,7 +130,7 @@ describe("identifyPlayerOrSelf", () => {
     findPlayerWithRaffleWins.mockResolvedValue(null);
 
     expect(
-      await identifyPlayerOrSelf(mockInteraction(`<@${DISCORD_ID}>`)),
+      await identifyPlayerOrSelf(ctx, mockInteraction(`<@${DISCORD_ID}>`)),
     ).toBe(
       "You haven't claimed a KoL account, so you'll have to tell me which player you mean or link one by running `/claim`.",
     );

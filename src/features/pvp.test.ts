@@ -8,38 +8,22 @@ import {
   vi,
 } from "vitest";
 
-const { getLatestPvpSeason, upsertPvpSeason } = vi.hoisted(() => ({
-  getLatestPvpSeason: vi.fn(),
-  upsertPvpSeason: vi.fn(),
-}));
+import { fakeContext } from "../utils/testing.ts";
+import { init } from "./pvp.ts";
 
-const { alert } = vi.hoisted(() => ({ alert: vi.fn() }));
+const getLatestPvpSeason = vi.fn();
+const upsertPvpSeason = vi.fn();
+const alert = vi.fn();
+const getCurrentSeason = vi.fn();
+const on = vi.fn();
 
-const { getCurrentSeason } = vi.hoisted(() => ({ getCurrentSeason: vi.fn() }));
-
-const { on } = vi.hoisted(() => ({ on: vi.fn() }));
-
-vi.mock("../clients/database/client.ts", () => ({
-  database: {
-    pvp: { getLatestPvpSeason, upsertPvpSeason },
-  },
-}));
-
-vi.mock("../clients/discord.ts", () => ({
-  discordClient: { alert, on: vi.fn() },
-}));
-
-vi.mock("../clients/kol.ts", () => ({ kolClient: { on } }));
-
-vi.mock("kol.js/domains/Pvp", () => ({
-  Pvp: class {
-    getCurrentSeason = getCurrentSeason;
-  },
-}));
-
-const { init } = await import("./pvp.ts");
-
-init();
+init(
+  fakeContext({
+    db: { pvp: { getLatestPvpSeason, upsertPvpSeason } },
+    discord: { alert },
+    kol: { on, pvp: { getCurrentSeason } },
+  }),
+);
 const rolloverCall = on.mock.calls.find(([event]) => event === "rollover");
 assert(rolloverCall);
 const rolloverHandler = rolloverCall[1] as () => void;

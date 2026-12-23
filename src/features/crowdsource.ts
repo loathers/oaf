@@ -8,11 +8,8 @@ import {
 } from "discord.js";
 import { LoathingDate } from "kol.js";
 
-import { database } from "../clients/database/client.ts";
 import type { SubmissionSummary } from "../clients/database/dailies.ts";
-import { discordClient } from "../clients/discord.ts";
-import { kolClient } from "../clients/kol.ts";
-import { config } from "../config.ts";
+import type { Context } from "../context.ts";
 import {
   CONSENSUS_THRESHOLD,
   DAILY_GLOBALS,
@@ -74,7 +71,10 @@ function ignoreButtonsFor(
   return rows;
 }
 
-export async function handleIgnoreButton(interaction: ButtonInteraction) {
+export async function handleIgnoreButton(
+  interaction: ButtonInteraction,
+  ctx: Context,
+) {
   if (!interaction.inCachedGuild()) {
     await interaction.reply({
       flags: [MessageFlags.Ephemeral],
@@ -84,7 +84,7 @@ export async function handleIgnoreButton(interaction: ButtonInteraction) {
   }
 
   const roleToCompare = await interaction.guild.roles.fetch(
-    config.EXTENDED_TEAM_ROLE_ID,
+    ctx.config.EXTENDED_TEAM_ROLE_ID,
   );
   if (!roleToCompare) {
     await interaction.reply({
@@ -110,7 +110,7 @@ export async function handleIgnoreButton(interaction: ButtonInteraction) {
     interaction.customId.slice(IGNORE_BUTTON_PREFIX.length),
     10,
   );
-  await database.dailies.setCrowdsourcingIgnored(playerId, true);
+  await ctx.db.dailies.setCrowdsourcingIgnored(playerId, true);
   await interaction.update({ components: [] });
   await interaction.followUp({
     flags: [MessageFlags.Ephemeral],
@@ -119,6 +119,7 @@ export async function handleIgnoreButton(interaction: ButtonInteraction) {
 }
 
 export async function handleSubmission(
+  ctx: Context,
   playerId: number,
   playerName: string,
   msg: string,
@@ -131,21 +132,18 @@ export async function handleSubmission(
 
   const gameday = LoathingDate.gameDayFromRealDate(time);
 
-  await database.players.upsertPlayerInfo(playerId, playerName);
-  await database.dailies.upsertDailySubmission(key, value, playerId, gameday);
+  await ctx.db.players.upsertPlayerInfo(playerId, playerName);
+  await ctx.db.dailies.upsertDailySubmission(key, value, playerId, gameday);
 
   // Reactively clear old submissions from previous days
-  await database.dailies.clearDailySubmissions(gameday);
+  await ctx.db.dailies.clearDailySubmissions(gameday);
 
-  const summary = await database.dailies.getSubmissionSummaryForKey(
-    key,
-    gameday,
-  );
+  const summary = await ctx.db.dailies.getSubmissionSummaryForKey(key, gameday);
   if (!summary) return;
 
   if (isQuorateConsensus(summary)) {
-    const existing = await database.dailies.getDaily(key, gameday);
-    await database.dailies.upsertDaily(key, gameday, summary.value, true);
+    const existing = await ctx.db.dailies.getDaily(key, gameday);
+    await ctx.db.dailies.upsertDaily(key, gameday, summary.value, true);
 
     // True if this is a new quorate consensus, a changed value, or an
     // inquorate preliminary value that just crossed the threshold
@@ -155,7 +153,7 @@ export async function handleSubmission(
       !existing.thresholdReached;
 
     if (justFormed) {
-      const dissenters = await database.dailies.getDissentersForKey(
+      const dissenters = await ctx.db.dailies.getDissentersForKey(
         key,
         gameday,
         summary.value,
@@ -164,39 +162,40 @@ export async function handleSubmission(
         (d) => !d.crowdsourcingIgnored,
       );
       if (activeDissenters.length > 0) {
-        await discordClient.alert({
+        await ctx.discord.alert({
           content: `Consensus reached for **${key}** = \`${summary.value}\` (${summary.topCount} votes). Dissenters:\n${activeDissenters.map(formatDissenter).join("\n")}`,
           components: ignoreButtonsFor(activeDissenters),
         });
       }
-      await updateGlobalsMessage();
+      await updateGlobalsMessage(ctx);
     } else if (value !== summary.value) {
-      if (await database.dailies.isPlayerIgnoredForCrowdsourcing(playerId))
+      if (await ctx.db.dailies.isPlayerIgnoredForCrowdsourcing(playerId))
         return;
-      const player = await kolClient.players.resolve(playerId);
+      const player = await ctx.kol.players.resolve(playerId);
       const playerDisplay = player?.name ?? playerName;
-      await discordClient.alert({
+      await ctx.discord.alert({
         content: `Disagreeing submission for **${key}**: ${playerDisplay} (#${playerId}) submitted \`${value}\` (consensus is \`${summary.value}\`)`,
         components: ignoreButtonsFor([{ playerId, playerName: playerDisplay }]),
       });
     }
   } else if (isInquorateUnanimous(summary)) {
     // Inquorate but unanimous: store as preliminary value
-    const existing = await database.dailies.getDaily(key, gameday);
-    await database.dailies.upsertDaily(key, gameday, summary.value, false);
+    const existing = await ctx.db.dailies.getDaily(key, gameday);
+    await ctx.db.dailies.upsertDaily(key, gameday, summary.value, false);
     if (!existing || existing.value !== summary.value) {
-      await updateGlobalsMessage();
+      await updateGlobalsMessage(ctx);
     }
   } else {
     // Inquorate with dissent: remove any preliminary value
-    await database.dailies.deleteDaily(key, gameday);
-    await updateGlobalsMessage();
+    await ctx.db.dailies.deleteDaily(key, gameday);
+    await updateGlobalsMessage(ctx);
   }
 }
 
-export function init() {
-  kolClient.on("whisper", (whisper) => {
+export function init(ctx: Context) {
+  ctx.kol.on("whisper", (whisper) => {
     void handleSubmission(
+      ctx,
       whisper.who.id,
       whisper.who.name,
       whisper.msg,
@@ -204,8 +203,8 @@ export function init() {
     );
   });
 
-  kolClient.on("rollover", (time) => {
+  ctx.kol.on("rollover", (time) => {
     const gameday = LoathingDate.gameDayFromRealDate(time);
-    void database.dailies.clearDailySubmissions(gameday);
+    void ctx.db.dailies.clearDailySubmissions(gameday);
   });
 }

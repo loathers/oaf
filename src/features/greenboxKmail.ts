@@ -1,30 +1,28 @@
 import type { KmailMessage } from "kol.js/domains/KmailMailbox";
+import type { Context } from "../context.ts";
 
-import { discordClient } from "../clients/discord.ts";
-import { greenboxClient } from "../clients/greenbox.ts";
-import { kolClient } from "../clients/kol.ts";
-
-export async function handleGreenboxKmail(message: KmailMessage) {
+export async function handleGreenboxKmail(ctx: Context, message: KmailMessage) {
   // Remove spaces - KoL adds weird spaces to long messages.
   const text = message.msg.replace(/ /g, "").slice(9);
 
   switch (text) {
     case "WIPE":
-      await wipe(message.who.id);
+      await wipe(ctx, message.who.id);
       break;
     default:
-      await update(message.who.id, message.who.name, text);
+      await update(ctx, message.who.id, message.who.name, text);
       break;
   }
 }
 
 async function update(
+  ctx: Context,
   playerId: number,
   playerName: string,
   greenboxString: string,
 ) {
   try {
-    const response = await greenboxClient.update(
+    const response = await ctx.greenbox.update(
       playerId,
       playerName,
       greenboxString,
@@ -34,33 +32,33 @@ async function update(
       response,
     );
   } catch (error) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       "Error processing greenbox submission",
       undefined,
       `Failed to update greenbox for player ${playerId}: ${error instanceof Error ? error.message : JSON.stringify(error)}`,
     );
-    await kolClient.kmail.send(
+    await ctx.kol.kmail.send(
       playerId,
       "There was an error processing your greenbox submission",
     );
   }
 }
 
-async function wipe(playerId: number) {
+async function wipe(ctx: Context, playerId: number) {
   try {
-    const response = await greenboxClient.wipe(playerId);
+    const response = await ctx.greenbox.wipe(playerId);
     console.log(`Wiped greenbox for player ${playerId}`, response);
-    await kolClient.kmail.send(
+    await ctx.kol.kmail.send(
       playerId,
       "At your request, your public greenbox profile, if it existed, has been removed",
     );
   } catch (error) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       "Error processing greenbox wipe request",
       undefined,
       `Failed to wipe greenbox for player ${playerId}: ${String(error)}`,
     );
-    await kolClient.kmail.send(
+    await ctx.kol.kmail.send(
       playerId,
       "There was an error processing your greenbox wipe request",
     );

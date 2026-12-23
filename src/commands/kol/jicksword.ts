@@ -6,6 +6,7 @@ import {
 import { SwordOfProceduralGeneration } from "kol.js/domains/SwordOfProceduralGeneration";
 
 import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 import { identifyPlayerOrSelf } from "../../features/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
@@ -23,10 +24,13 @@ export const data = new SlashCommandBuilder()
       .setMaxLength(30),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   await interaction.deferReply();
 
-  const identification = await identifyPlayerOrSelf(interaction);
+  const identification = await identifyPlayerOrSelf(ctx, interaction);
 
   if (typeof identification === "string") {
     await interaction.editReply(identification);

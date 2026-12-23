@@ -1,8 +1,4 @@
-import { Pvp } from "kol.js/domains/Pvp";
-
-import { database } from "../clients/database/client.ts";
-import { discordClient } from "../clients/discord.ts";
-import { kolClient } from "../clients/kol.ts";
+import type { Context } from "../context.ts";
 
 /**
  * Seasons run two months from rollover (03:30 UTC) on the 1st. Working back
@@ -17,28 +13,23 @@ function seasonStart(endsAt: Date | undefined) {
   return start;
 }
 
-export function init() {
-  kolClient.on("rollover", () => {
+export function init(ctx: Context) {
+  ctx.kol.on("rollover", () => {
     void (async () => {
       try {
-        const pvp = new Pvp(kolClient);
         const { seasonNumber, seasonName, endsAt } =
-          await pvp.getCurrentSeason();
+          await ctx.kol.pvp.getCurrentSeason();
 
-        const latestSeason = await database.pvp.getLatestPvpSeason();
+        const latestSeason = await ctx.db.pvp.getLatestPvpSeason();
         if (latestSeason?.seasonNumber === seasonNumber) return;
 
-        await database.pvp.upsertPvpSeason({
+        await ctx.db.pvp.upsertPvpSeason({
           seasonNumber,
           seasonName,
           startDate: seasonStart(endsAt),
         });
       } catch (error) {
-        await discordClient.alert(
-          "Failed to sync PvP season",
-          undefined,
-          error,
-        );
+        await ctx.discord.alert("Failed to sync PvP season", undefined, error);
       }
     })();
   });

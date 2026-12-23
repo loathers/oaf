@@ -6,6 +6,7 @@ import {
 
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
 
 export const data = new SlashCommandBuilder()
@@ -43,6 +44,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   });
 }
 
-export async function autocomplete(interaction: AutocompleteInteraction) {
-  await interaction.respond(itemAutocomplete(interaction.options.getFocused()));
+export async function autocomplete(
+  interaction: AutocompleteInteraction,
+  ctx: Context,
+) {
+  await interaction.respond(
+    itemAutocomplete(ctx, interaction.options.getFocused()),
+  );
 }

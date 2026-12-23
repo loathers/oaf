@@ -1,43 +1,22 @@
 import { describe, expect, test, vi } from "vitest";
 
 import type { SubmissionSummary } from "../clients/database/dailies.ts";
+import { fakeContext } from "../utils/testing.ts";
 
-const {
-  upsertPlayerInfo,
-  upsertDailySubmission,
-  clearDailySubmissions,
-  getSubmissionSummaryForKey,
-  getDaily,
-  upsertDaily,
-  deleteDaily,
-  getDissentersForKey,
-  isPlayerIgnoredForCrowdsourcing,
-} = vi.hoisted(() => ({
-  upsertPlayerInfo: vi.fn(),
-  upsertDailySubmission: vi.fn(),
-  clearDailySubmissions: vi.fn(),
-  getSubmissionSummaryForKey: vi.fn(),
-  getDaily: vi.fn(),
-  upsertDaily: vi.fn(),
-  deleteDaily: vi.fn(),
-  getDissentersForKey: vi.fn().mockResolvedValue([]),
-  isPlayerIgnoredForCrowdsourcing: vi.fn().mockResolvedValue(false),
-}));
+const upsertPlayerInfo = vi.fn();
+const upsertDailySubmission = vi.fn();
+const clearDailySubmissions = vi.fn();
+const getSubmissionSummaryForKey = vi.fn();
+const getDaily = vi.fn();
+const upsertDaily = vi.fn();
+const deleteDaily = vi.fn();
+const getDissentersForKey = vi.fn().mockResolvedValue([]);
+const isPlayerIgnoredForCrowdsourcing = vi.fn().mockResolvedValue(false);
+const alert = vi.fn();
+const playersResolve = vi.fn();
 
-const { alert } = vi.hoisted(() => ({
-  alert: vi.fn(),
-}));
-
-const { updateGlobalsMessage } = vi.hoisted(() => ({
-  updateGlobalsMessage: vi.fn(),
-}));
-
-const { playersResolve } = vi.hoisted(() => ({
-  playersResolve: vi.fn(),
-}));
-
-vi.mock("../clients/database/client.ts", () => ({
-  database: {
+const ctx = fakeContext({
+  db: {
     dailies: {
       upsertDailySubmission,
       clearDailySubmissions,
@@ -50,17 +29,12 @@ vi.mock("../clients/database/client.ts", () => ({
     },
     players: { upsertPlayerInfo },
   },
-}));
+  discord: { alert },
+  kol: { players: { resolve: playersResolve } },
+});
 
-vi.mock("../clients/discord.ts", () => ({
-  discordClient: { alert, on: vi.fn() },
-}));
-
-vi.mock("../clients/kol.ts", () => ({
-  kolClient: {
-    on: vi.fn(),
-    players: { resolve: playersResolve },
-  },
+const { updateGlobalsMessage } = vi.hoisted(() => ({
+  updateGlobalsMessage: vi.fn(),
 }));
 
 vi.mock("./dailyGlobals.ts", () => ({
@@ -95,11 +69,6 @@ vi.mock("kol.js", async (importOriginal) => ({
   ...(await importOriginal()),
   LoathingDate: { gameDayFromRealDate },
 }));
-
-vi.mock("../config.ts", async (importOriginal) => {
-  const { config } = await importOriginal<typeof import("../config.ts")>();
-  return { config: { ...config, KOL_USER: "oaf", KOL_PASS: "pass" } };
-});
 
 const { handleSubmission, parseSubmission } = await import("./crowdsource.ts");
 
@@ -202,19 +171,19 @@ describe("parseSubmission", () => {
 
 describe("handleSubmission", () => {
   test("ignores unparseable messages", async () => {
-    await handleSubmission(1, "player", "gibberish");
+    await handleSubmission(ctx, 1, "player", "gibberish");
     expect(upsertDailySubmission).not.toHaveBeenCalled();
   });
 
   test("ignores messages for unknown keys", async () => {
-    await handleSubmission(1, "player", "unknown:value");
+    await handleSubmission(ctx, 1, "player", "unknown:value");
     expect(upsertDailySubmission).not.toHaveBeenCalled();
   });
 
   test("upserts player info and submission for valid messages", async () => {
     getSubmissionSummaryForKey.mockResolvedValueOnce(null);
 
-    await handleSubmission(1, "player", "snootee:testvalue");
+    await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
     expect(upsertPlayerInfo).toHaveBeenCalledWith(1, "player");
     expect(upsertDailySubmission).toHaveBeenCalledWith(
@@ -234,7 +203,7 @@ describe("handleSubmission", () => {
     );
     getSubmissionSummaryForKey.mockResolvedValueOnce(null);
 
-    await handleSubmission(1, "player", "snootee:testvalue", whisperTime);
+    await handleSubmission(ctx, 1, "player", "snootee:testvalue", whisperTime);
 
     expect(gameDayFromRealDate).toHaveBeenCalledWith(whisperTime);
     expect(upsertDailySubmission).toHaveBeenCalledWith(
@@ -251,7 +220,7 @@ describe("handleSubmission", () => {
       getSubmissionSummaryForKey.mockResolvedValueOnce(summary(5, 5));
       getDaily.mockResolvedValueOnce(undefined);
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(upsertDaily).toHaveBeenCalledWith(
         "snootee",
@@ -272,7 +241,7 @@ describe("handleSubmission", () => {
         thresholdReached: true,
       });
 
-      await handleSubmission(1, "player", "snootee:new");
+      await handleSubmission(ctx, 1, "player", "snootee:new");
 
       expect(upsertDaily).toHaveBeenCalledWith("snootee", 100, "new", true);
       expect(alert).not.toHaveBeenCalled();
@@ -288,7 +257,7 @@ describe("handleSubmission", () => {
         thresholdReached: false,
       });
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(upsertDaily).toHaveBeenCalledWith(
         "snootee",
@@ -309,7 +278,7 @@ describe("handleSubmission", () => {
         thresholdReached: true,
       });
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(upsertDaily).toHaveBeenCalled();
       expect(alert).not.toHaveBeenCalled();
@@ -326,7 +295,7 @@ describe("handleSubmission", () => {
       });
       playersResolve.mockResolvedValueOnce({ name: "Player One" });
 
-      await handleSubmission(1, "Player One", "snootee:wrongvalue");
+      await handleSubmission(ctx, 1, "Player One", "snootee:wrongvalue");
 
       expect(alert).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -349,7 +318,7 @@ describe("handleSubmission", () => {
         },
       ]);
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(alert).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -371,7 +340,7 @@ describe("handleSubmission", () => {
         },
       ]);
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(alert).not.toHaveBeenCalled();
     });
@@ -386,7 +355,7 @@ describe("handleSubmission", () => {
       });
       isPlayerIgnoredForCrowdsourcing.mockResolvedValueOnce(true);
 
-      await handleSubmission(1, "player", "snootee:wrongvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:wrongvalue");
 
       expect(alert).not.toHaveBeenCalled();
     });
@@ -397,7 +366,7 @@ describe("handleSubmission", () => {
       getSubmissionSummaryForKey.mockResolvedValueOnce(summary(2, 2));
       getDaily.mockResolvedValueOnce(undefined);
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(upsertDaily).toHaveBeenCalledWith(
         "snootee",
@@ -417,7 +386,7 @@ describe("handleSubmission", () => {
         thresholdReached: false,
       });
 
-      await handleSubmission(1, "player", "snootee:new");
+      await handleSubmission(ctx, 1, "player", "snootee:new");
 
       expect(upsertDaily).toHaveBeenCalledWith("snootee", 100, "new", false);
       expect(updateGlobalsMessage).toHaveBeenCalled();
@@ -432,7 +401,7 @@ describe("handleSubmission", () => {
         thresholdReached: false,
       });
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(upsertDaily).toHaveBeenCalledWith(
         "snootee",
@@ -447,7 +416,7 @@ describe("handleSubmission", () => {
       getSubmissionSummaryForKey.mockResolvedValueOnce(summary(2, 2));
       getDaily.mockResolvedValueOnce(undefined);
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(alert).not.toHaveBeenCalled();
     });
@@ -457,7 +426,7 @@ describe("handleSubmission", () => {
     test("deletes daily row and updates globals", async () => {
       getSubmissionSummaryForKey.mockResolvedValueOnce(summary(2, 3));
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(deleteDaily).toHaveBeenCalledWith("snootee", 100);
       expect(updateGlobalsMessage).toHaveBeenCalled();
@@ -467,7 +436,7 @@ describe("handleSubmission", () => {
     test("does not alert discord", async () => {
       getSubmissionSummaryForKey.mockResolvedValueOnce(summary(2, 3));
 
-      await handleSubmission(1, "player", "snootee:testvalue");
+      await handleSubmission(ctx, 1, "player", "snootee:testvalue");
 
       expect(alert).not.toHaveBeenCalled();
     });

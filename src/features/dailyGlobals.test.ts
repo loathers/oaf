@@ -1,9 +1,6 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import { parseSocp } from "./dailyGlobals.ts";
-
-vi.mock("../clients/kol.ts", () => ({ kolClient: {} }));
-vi.mock("../clients/discord.ts", () => ({ discordClient: {} }));
 
 describe("parseSocp", () => {
   test("Reads the stored item and price", () => {

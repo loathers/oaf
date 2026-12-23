@@ -6,6 +6,7 @@ import {
 
 import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
+import type { Context } from "../../context.ts";
 import { DUNGEON_CLANS } from "../../features/dungeonClans.ts";
 import { findPlayer } from "../../features/identifyPlayer.ts";
 
@@ -23,7 +24,10 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   if (!interaction.inCachedGuild()) return;
 
   if (!PERMITTED_ROLE_IDS.some((r) => interaction.member.roles.cache.has(r))) {
@@ -46,7 +50,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     ));
   }
 
-  const player = await findPlayer({ discordId: input.slice(2, -1) });
+  const player = await findPlayer(ctx, { discordId: input.slice(2, -1) });
 
   if (!player) {
     return void (await interaction.editReply(

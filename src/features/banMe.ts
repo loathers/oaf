@@ -1,14 +1,16 @@
 import { blockQuote, Events, type GuildMember, type Message } from "discord.js";
-
-import { discordClient } from "../clients/discord.ts";
-import { config } from "../config.ts";
+import type { Context } from "../context.ts";
 
 // Discord caps communication timeouts at 28 days.
 const VERIFIED_TIMEOUT_MS = 28 * 24 * 60 * 60 * 1000;
 
-async function timeoutVerified(member: GuildMember, message: Message) {
+async function timeoutVerified(
+  ctx: Context,
+  member: GuildMember,
+  message: Message,
+) {
   if (!member.moderatable) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       `Tried to time out ${member.user.tag} for posting in the autoban channel, but I couldn't.`,
     );
     return;
@@ -17,14 +19,18 @@ async function timeoutVerified(member: GuildMember, message: Message) {
   await member.timeout(VERIFIED_TIMEOUT_MS, "Posted in the autoban channel");
   await message.delete();
 
-  await discordClient.alert(
+  await ctx.discord.alert(
     `Timed out ${member.user.tag} for 28 days for posting in the autoban channel.\n\n${blockQuote(message.content)}`,
   );
 }
 
-async function banUnverified(member: GuildMember, message: Message) {
+async function banUnverified(
+  ctx: Context,
+  member: GuildMember,
+  message: Message,
+) {
   if (!member.bannable) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       `Tried to ban ${member.user.tag} for posting in the autoban channel, but I couldn't ban them.`,
     );
     return;
@@ -42,27 +48,30 @@ async function banUnverified(member: GuildMember, message: Message) {
     );
   }
 
-  await discordClient.alert(
+  await ctx.discord.alert(
     `Banned ${member.user.tag} for posting in the autoban channel.\n\n${blockQuote(message.content)}`,
   );
 }
 
-async function onMessage(message: Message) {
-  if (message.author.id === discordClient.user?.id) return;
+async function onMessage(ctx: Context, message: Message) {
+  if (message.author.id === ctx.discord.user?.id) return;
   const member = message.member;
   if (!member) return;
 
-  if (message.channelId !== config.BAN_ME_CHANNEL_ID) return;
+  if (message.channelId !== ctx.config.BAN_ME_CHANNEL_ID) return;
 
-  if (member.roles.cache.has(config.VERIFIED_ROLE_ID)) {
-    await timeoutVerified(member, message);
+  if (member.roles.cache.has(ctx.config.VERIFIED_ROLE_ID)) {
+    await timeoutVerified(ctx, member, message);
     return;
   }
 
-  await banUnverified(member, message);
+  await banUnverified(ctx, member, message);
 }
 
-export function init() {
-  if (!config.BAN_ME_CHANNEL_ID) return;
-  discordClient.on(Events.MessageCreate, (message) => void onMessage(message));
+export function init(ctx: Context) {
+  if (!ctx.config.BAN_ME_CHANNEL_ID) return;
+  ctx.discord.on(
+    Events.MessageCreate,
+    (message) => void onMessage(ctx, message),
+  );
 }

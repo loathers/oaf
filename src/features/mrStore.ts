@@ -1,9 +1,6 @@
 import { LoathingDate } from "kol.js";
-import { MrStore, MrStoreUrgency } from "kol.js/domains/MrStore";
-
-import { database } from "../clients/database/client.ts";
-import { discordClient } from "../clients/discord.ts";
-import { kolClient } from "../clients/kol.ts";
+import { type MrStore, MrStoreUrgency } from "kol.js/domains/MrStore";
+import type { Context } from "../context.ts";
 import { determineIotmMonth } from "../server/webhooks/subs.ts";
 
 const IOTM_CATEGORY_PATTERN = /^.+'s Item-of-the-Month$/;
@@ -22,14 +19,12 @@ function getMonthForCategory(category: "iotm" | "ioty" | "other"): Date | null {
   return null;
 }
 
-const mrStore = new MrStore(kolClient);
-
-export async function checkStore() {
-  let items: Awaited<ReturnType<typeof mrStore.getCurrentItems>>;
+export async function checkStore(ctx: Context) {
+  let items: Awaited<ReturnType<MrStore["getCurrentItems"]>>;
   try {
-    items = await mrStore.getCurrentItems();
+    items = await ctx.kol.mrStore.getCurrentItems();
   } catch (error) {
-    void discordClient.alert(
+    void ctx.discord.alert(
       "checkStore failed to fetch Mr. Store",
       undefined,
       error instanceof Error ? error : undefined,
@@ -41,7 +36,7 @@ export async function checkStore() {
     // An empty fetch is treated as untrustworthy (the API returns {} during
     // rollover) - skip rather than mark every tracked item as removed.
     if (items.length === 0) {
-      void discordClient.alert(
+      void ctx.discord.alert(
         "checkStore: store fetch was empty - skipping (possible rollover quirk)",
       );
       return;
@@ -64,7 +59,7 @@ export async function checkStore() {
         // ("other") items have no meaningful month.
         const month = getMonthForCategory(category);
 
-        await database.mrStore.upsertMrStoreItemByName({
+        await ctx.db.mrStore.upsertMrStoreItemByName({
           itemName: item.name,
           itemDescid: item.descid,
           itemImage: item.image,
@@ -77,18 +72,18 @@ export async function checkStore() {
         });
 
         // Always clear first so stale predictions are removed, then re-predict if still leaving today
-        await database.mrStore.clearMrStoreItemRemovedFromStore(item.name);
+        await ctx.db.mrStore.clearMrStoreItemRemovedFromStore(item.name);
         if (item.urgency === MrStoreUrgency.Today) {
-          void discordClient.alert(
+          void ctx.discord.alert(
             `checkStore: predicting removal of "${item.name}" at next rollover`,
           );
-          await database.mrStore.setMrStoreItemRemovedFromStore(
+          await ctx.db.mrStore.setMrStoreItemRemovedFromStore(
             item.name,
             LoathingDate.getNextRollover(),
           );
         }
       } catch (error) {
-        void discordClient.alert(
+        void ctx.discord.alert(
           `checkStore: failed to process "${item.name}"`,
           undefined,
           error instanceof Error ? error : undefined,
@@ -97,20 +92,20 @@ export async function checkStore() {
     }
 
     // Mark any previously-tracked items no longer in the store as removed
-    const inStore = await database.mrStore.getMrStoreItemsInStore();
+    const inStore = await ctx.db.mrStore.getMrStoreItemsInStore();
     for (const storeItem of inStore) {
       if (storeItem.itemName && !currentNames.has(storeItem.itemName)) {
-        void discordClient.alert(
+        void ctx.discord.alert(
           `checkStore: marking "${storeItem.itemName}" as removed from store`,
         );
-        await database.mrStore.setMrStoreItemRemovedFromStore(
+        await ctx.db.mrStore.setMrStoreItemRemovedFromStore(
           storeItem.itemName,
           now,
         );
       }
     }
   } catch (error) {
-    void discordClient.alert(
+    void ctx.discord.alert(
       "checkStore failed unexpectedly",
       undefined,
       error instanceof Error ? error : undefined,

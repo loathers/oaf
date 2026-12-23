@@ -1,12 +1,7 @@
 import { bold, heading, hideLinkEmbed, hyperlink, italic } from "discord.js";
 import { LoathingDate } from "kol.js";
-import { SkeletonOfCrimboPast } from "kol.js/domains/SkeletonOfCrimboPast";
 import * as z from "zod";
-import { database } from "../clients/database/client.ts";
-import { dataOfLoathingClient } from "../clients/dataOfLoathing.ts";
-import { discordClient } from "../clients/discord.ts";
-import { kolClient } from "../clients/kol.ts";
-import { config } from "../config.ts";
+import type { Context } from "../context.ts";
 
 // ── Daily key definitions ──
 
@@ -19,13 +14,13 @@ export function parseSocp(data: string) {
   return socpSchema.parse(JSON.parse(data));
 }
 
-async function renderSocp(data: string): Promise<string> {
+async function renderSocp(ctx: Context, data: string): Promise<string> {
   const { itemId, price } = parseSocp(data);
 
-  const item = dataOfLoathingClient.findItemById(itemId);
+  const item = ctx.dol.findItemById(itemId);
   if (!item) return data;
 
-  const wikiLink = dataOfLoathingClient.getWikiLink(item);
+  const wikiLink = ctx.dol.getWikiLink(item);
   const itemDisplay = wikiLink
     ? hyperlink(item.name, hideLinkEmbed(wikiLink))
     : item.name;
@@ -34,7 +29,7 @@ async function renderSocp(data: string): Promise<string> {
     if (price <= 0) return null;
     if (!item.tradeable) return `\u{267E}\u{FE0F}`;
     try {
-      const mallPrice = (await kolClient.getMallPrice(item.id)).mallPrice;
+      const mallPrice = (await ctx.kol.getMallPrice(item.id)).mallPrice;
       const meatPerKnuckle = numberFormat.format(Math.round(mallPrice / price));
       return hyperlink(
         `${meatPerKnuckle} Meat`,
@@ -48,13 +43,10 @@ async function renderSocp(data: string): Promise<string> {
   return `${itemDisplay} for ${numberFormat.format(price)} knucklebones${value ? ` (${value}/\u{1F9B4})` : ""}`;
 }
 
-function renderRestaurantItem(data: string): string {
-  const item = dataOfLoathingClient.findItemByName(data);
+function renderRestaurantItem(ctx: Context, data: string): string {
+  const item = ctx.dol.findItemByName(data);
   if (!item) return data;
-  const link = hyperlink(
-    data,
-    hideLinkEmbed(dataOfLoathingClient.getWikiLink(item) ?? ""),
-  );
+  const link = hyperlink(data, hideLinkEmbed(ctx.dol.getWikiLink(item) ?? ""));
   const price = item.autosell * 3;
   return `${link} (${price > 0 ? `${price} Meat` : "unknown price"})`;
 }
@@ -63,7 +55,7 @@ export type DailyGlobal = {
   key: string;
   displayName: string;
   crowdsourced: boolean;
-  render?: (data: string) => Promise<string> | string;
+  render?: (ctx: Context, data: string) => Promise<string> | string;
 };
 
 export const DAILY_GLOBALS: DailyGlobal[] = [
@@ -71,29 +63,29 @@ export const DAILY_GLOBALS: DailyGlobal[] = [
     key: "snootee",
     displayName: "Chez Snootée",
     crowdsourced: true,
-    render: (data) => renderRestaurantItem(data),
+    render: renderRestaurantItem,
   },
   {
     key: "microbrewery",
     displayName: "Gnomish Microbrewery",
     crowdsourced: true,
-    render: (data) => renderRestaurantItem(data),
+    render: renderRestaurantItem,
   },
   {
     key: "jickjar",
     displayName: "Jick Jar",
     crowdsourced: true,
-    render: (data) =>
+    render: (_ctx, data) =>
       `players whose id % 23 = ${data} can make a ${hyperlink("jar of psychoses (Jick)", hideLinkEmbed("https://wiki.kingdomofloathing.com/Jar%5Fof%5Fpsychoses%5F(Jick)"))} today!`,
   },
   {
     key: "votemonster",
     displayName: "Voting Booth Monster",
     crowdsourced: true,
-    render: (data) => {
-      const monster = dataOfLoathingClient.findMonsterByName(data);
+    render: (ctx, data) => {
+      const monster = ctx.dol.findMonsterByName(data);
       if (!monster) return data;
-      const wikiLink = dataOfLoathingClient.getWikiLink(monster);
+      const wikiLink = ctx.dol.getWikiLink(monster);
       return wikiLink ? hyperlink(data, hideLinkEmbed(wikiLink)) : data;
     },
   },
@@ -107,7 +99,7 @@ export const DAILY_GLOBALS: DailyGlobal[] = [
     key: "g9",
     displayName: "Experimental Effect G-9",
     crowdsourced: true,
-    render: (data) => `+${data}% all stats`,
+    render: (_ctx, data) => `+${data}% all stats`,
   },
 ];
 
@@ -115,15 +107,13 @@ export const CONSENSUS_THRESHOLD = 5;
 
 // ── SOCP fetching ──
 
-const socp = new SkeletonOfCrimboPast(kolClient);
-
-async function fetchSocpData(): Promise<string> {
-  const special = await socp.getDailySpecial();
+async function fetchSocpData(ctx: Context): Promise<string> {
+  const special = await ctx.kol.skeletonOfCrimboPast.getDailySpecial();
   if (!special) throw new Error("Could not fetch SOCP data");
 
   const { descId, price } = special;
 
-  const item = dataOfLoathingClient.findItemByDescId(descId);
+  const item = ctx.dol.findItemByDescId(descId);
   if (!item) throw new Error(`Unknown item with descid ${descId}`);
 
   return JSON.stringify({
@@ -135,19 +125,23 @@ async function fetchSocpData(): Promise<string> {
 // ── Globals message ──
 
 async function renderDailyValue(
+  ctx: Context,
   entry: DailyGlobal,
   data: string,
 ): Promise<string> {
   if (!entry.render) return data;
   try {
-    return await entry.render(data);
+    return await entry.render(ctx, data);
   } catch {
     return data;
   }
 }
 
-export async function buildGlobalsContent(gameday: number): Promise<string> {
-  const dailies = await database.dailies.getDailiesForGameday(gameday);
+export async function buildGlobalsContent(
+  ctx: Context,
+  gameday: number,
+): Promise<string> {
+  const dailies = await ctx.db.dailies.getDailiesForGameday(gameday);
   const dailyByKey = new Map(dailies.map((d) => [d.key, d]));
 
   const lines = [`${heading("Globals \u{1F30D}", 2)}`];
@@ -156,7 +150,7 @@ export async function buildGlobalsContent(gameday: number): Promise<string> {
     const daily = dailyByKey.get(entry.key);
     let display: string;
     if (daily) {
-      const rendered = await renderDailyValue(entry, daily.value);
+      const rendered = await renderDailyValue(ctx, entry, daily.value);
       display = daily.thresholdReached
         ? rendered
         : italic(`waiting for more reports, but I'm hearing ${rendered}`);
@@ -169,31 +163,34 @@ export async function buildGlobalsContent(gameday: number): Promise<string> {
   return lines.join("\n");
 }
 
-export async function updateGlobalsMessage() {
+export async function updateGlobalsMessage(ctx: Context) {
   try {
     const gameday = LoathingDate.gameDayFromRealDate(new Date());
-    const stored = await database.settings.getGlobalsMessage(gameday);
+    const stored = await ctx.db.settings.getGlobalsMessage(gameday);
     if (!stored) return;
 
-    const guild = await discordClient.guilds.fetch(config.GUILD_ID);
+    const guild = await ctx.discord.guilds.fetch(ctx.config.GUILD_ID);
     const channel = guild?.channels.cache.get(stored.channelId);
     if (!channel?.isTextBased()) return;
 
     const message = await channel.messages.fetch(stored.messageId);
-    const content = await buildGlobalsContent(gameday);
+    const content = await buildGlobalsContent(ctx, gameday);
     await message.edit({ content, allowedMentions: { users: [] } });
   } catch {
     // Message may have been deleted - silently ignore
   }
 }
 
-export async function buildGlobals(gameday: number): Promise<string> {
+export async function buildGlobals(
+  ctx: Context,
+  gameday: number,
+): Promise<string> {
   try {
-    const socpData = await fetchSocpData();
-    await database.dailies.upsertDaily("socp", gameday, socpData, true);
+    const socpData = await fetchSocpData(ctx);
+    await ctx.db.dailies.upsertDaily("socp", gameday, socpData, true);
   } catch {
     // SOCP fetch failed - placeholder will show
   }
 
-  return await buildGlobalsContent(gameday);
+  return await buildGlobalsContent(ctx, gameday);
 }
