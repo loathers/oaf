@@ -10,7 +10,6 @@ import {
 } from "discord.js";
 import type { KoLElement } from "kol.js";
 import { createEmbed } from "../../clients/discord.ts";
-import { snapshotClient } from "../../clients/snapshot.ts";
 import type { Context } from "../../context.ts";
 import { findPlayer, identifyPlayer } from "../../features/identifyPlayer.ts";
 import { ELEMENT_EMOJI, formatPlayer } from "../../utils/discord.ts";
@@ -138,7 +137,7 @@ export async function execute(
     // Show different greenboxen services
     const greenboxes = [
       ["Greenbox", await ctx.greenbox.getInfo(player)] as const,
-      ["Snapshot", await snapshotClient.getInfo(player)] as const,
+      ["Snapshot", await ctx.snapshot.getInfo(player)] as const,
     ].flatMap(([name, info]) => {
       if (!info) return [];
       return [

@@ -3,6 +3,7 @@ import { DataOfLoathingClient } from "./clients/dataOfLoathing.ts";
 import { DiscordClient } from "./clients/discord.ts";
 import { GreenboxClient } from "./clients/greenbox.ts";
 import { KolClient } from "./clients/kol.ts";
+import { SnapshotClient } from "./clients/snapshot.ts";
 import { WikiClient } from "./clients/wiki.ts";
 import type { Config } from "./config.ts";
 import { Scheduler } from "./utils/scheduler.ts";
@@ -16,6 +17,7 @@ export type Context = {
   dol: DataOfLoathingClient;
   wiki: WikiClient;
   greenbox: GreenboxClient;
+  snapshot: SnapshotClient;
   scheduler: Scheduler;
 };
 
@@ -38,6 +40,7 @@ export function createContext(config: Config): Context {
     dol: new DataOfLoathingClient(kol, wiki),
     wiki,
     greenbox: new GreenboxClient(config.GREENBOX_TOKEN),
+    snapshot: new SnapshotClient(),
     scheduler: new Scheduler({
       alert: (content, interaction, error) =>
         discord.alert(content, interaction, error),

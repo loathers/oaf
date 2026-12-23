@@ -20,5 +20,3 @@ export class SnapshotClient {
     return { date, link };
   }
 }
-
-export const snapshotClient = new SnapshotClient();
