@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 
 import { testDb } from "../__fixtures__/testDb.ts";
 import { Effect } from "../things/Effect.ts";
+import { fakeKol } from "../utils/testing.ts";
 import { PizzaTree } from "./pizza.ts";
 
 let hookahEffect: Effect;
@@ -14,6 +15,7 @@ beforeAll(async () => {
   // Effect 23: hookah-eligible
   hookahEffect = new Effect(
     await em.findOneOrFail(DolEffect, { id: 23 }, { populate: ["modifiers"] }),
+    fakeKol(),
   );
   // Effect 1888: avatar (hookah-ineligible)
   avatarEffect = new Effect(
@@ -22,6 +24,7 @@ beforeAll(async () => {
       { id: 1888 },
       { populate: ["modifiers"] },
     ),
+    fakeKol(),
   );
 });
 

@@ -5,9 +5,8 @@ import {
 } from "data-of-loathing";
 import { bold } from "discord.js";
 
-import { kolClient } from "../clients/kol.ts";
 import { cached } from "../utils/cached.ts";
-import { Thing } from "./Thing.ts";
+import { Thing, type ThingKol } from "./Thing.ts";
 
 export type PizzaData = {
   letters: string;
@@ -22,8 +21,11 @@ export class Effect extends Thing<DolEffect> {
     return !!thing && thing instanceof Effect;
   }
 
-  constructor(effect: DolEffect) {
+  #kol: ThingKol;
+
+  constructor(effect: DolEffect, kol: ThingKol) {
     super(effect, effect.image);
+    this.#kol = kol;
     this.hookah =
       !getModifier(effect, "Avatar") &&
       !effect.nohookah &&
@@ -51,7 +53,7 @@ export class Effect extends Thing<DolEffect> {
 
   async #describe() {
     if (!this.dol.descid) return "This effect seems to have no description";
-    const { blueText } = await kolClient.getEffectDescription(this.dol.descid);
+    const { blueText } = await this.#kol.getEffectDescription(this.dol.descid);
     return [
       bold("Effect"),
       `(Effect ${this.id})`,

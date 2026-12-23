@@ -2,9 +2,10 @@ import { Item as DolItem } from "data-of-loathing";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
 import { testDb } from "../__fixtures__/testDb.ts";
+import { fakeKol } from "../utils/testing.ts";
 import { Item } from "./Item.ts";
 
-const { mallPrice, blueText } = vi.hoisted(() => ({
+const { mallPrice, blueText } = {
   blueText: vi.fn().mockResolvedValue({ blueText: "" }),
   mallPrice: vi.fn().mockResolvedValue({
     formattedMallPrice: "1",
@@ -14,15 +15,8 @@ const { mallPrice, blueText } = vi.hoisted(() => ({
     limitedMallPrice: 2,
     minPrice: 3,
   }),
-}));
-
-vi.mock("kol.js", async (importOriginal) => {
-  const koljs = await importOriginal<typeof import("kol.js")>();
-  koljs.Client.prototype.getItemDescription = blueText;
-  koljs.Client.prototype.getMallPrice = mallPrice;
-  koljs.Client.prototype.isRollover = () => false;
-  return koljs;
-});
+};
+const kol = fakeKol({ getItemDescription: blueText, getMallPrice: mallPrice });
 
 async function loadItem(id: number): Promise<Item> {
   const client = await testDb;
@@ -39,7 +33,7 @@ async function loadItem(id: number): Promise<Item> {
       ],
     },
   );
-  return new Item(dolItem);
+  return new Item(dolItem, kol);
 }
 
 let tofurkeyLeg: Item;

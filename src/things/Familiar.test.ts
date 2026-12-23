@@ -2,15 +2,11 @@ import { Familiar as DolFamiliar } from "data-of-loathing";
 import { beforeAll, expect, test, vi } from "vitest";
 
 import { testDb } from "../__fixtures__/testDb.ts";
+import { fakeKol } from "../utils/testing.ts";
 import { Familiar } from "./Familiar.ts";
 
-const blueText = vi.hoisted(() => vi.fn().mockResolvedValue({ blueText: "" }));
-
-vi.mock("kol.js", async (importOriginal) => {
-  const koljs = await importOriginal<typeof import("kol.js")>();
-  koljs.Client.prototype.getItemDescription = blueText;
-  return koljs;
-});
+const blueText = vi.fn().mockResolvedValue({ blueText: "" });
+const kol = fakeKol({ getItemDescription: blueText });
 
 let mosquito: Familiar;
 
@@ -39,7 +35,7 @@ beforeAll(async () => {
     ]);
   }
 
-  mosquito = new Familiar(dolFamiliar);
+  mosquito = new Familiar(dolFamiliar, kol);
 });
 
 test("Can describe a Familiar", async () => {

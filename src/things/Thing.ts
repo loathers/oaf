@@ -2,6 +2,18 @@ import type { EmbedBuilder } from "discord.js";
 import { decodeHTML } from "entities";
 import { resolveKoLImage } from "kol.js";
 
+import type { KolClient } from "../clients/kol.ts";
+
+/** The parts of the KoL client that things use to describe themselves */
+export type ThingKol = Pick<
+  KolClient,
+  | "getItemDescription"
+  | "getEffectDescription"
+  | "getSkillDescription"
+  | "getMallPrice"
+  | "isRollover"
+>;
+
 export abstract class Thing<
   T extends { id: number; name: string } = { id: number; name: string },
 > {

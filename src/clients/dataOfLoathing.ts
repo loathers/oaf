@@ -17,11 +17,21 @@ import {
   Skill,
   type Thing,
 } from "../things/index.ts";
+import type { ThingKol } from "../things/Thing.ts";
 import { createEmbed } from "./discord.ts";
-import { wikiClient } from "./wiki.ts";
+import { kolClient } from "./kol.ts";
+import { type WikiClient, wikiClient } from "./wiki.ts";
 
 export class DataOfLoathingClient {
-  #client = createClient();
+  #client: ReturnType<typeof createClient>;
+  #kol: ThingKol;
+  #wiki: WikiClient;
+
+  constructor(kol: ThingKol, wiki: WikiClient, client = createClient()) {
+    this.#kol = kol;
+    this.#wiki = wiki;
+    this.#client = client;
+  }
   #loaded = false;
 
   get loaded() {
@@ -132,7 +142,7 @@ export class DataOfLoathingClient {
 
       const skills = await em.find(DolSkill, {}, { populate: ["modifiers"] });
       for (const s of skills) {
-        const skill = new Skill(s);
+        const skill = new Skill(s, this.#kol);
         this.register(skill);
         const block = skill.block();
         if (!this.#lastSkills[block] || skill.id > this.#lastSkills[block]) {
@@ -142,7 +152,7 @@ export class DataOfLoathingClient {
 
       const effects = await em.find(DolEffect, {}, { populate: ["modifiers"] });
       for (const e of effects) {
-        this.register(new Effect(e));
+        this.register(new Effect(e, this.#kol));
       }
 
       const monsters = await em.find(
@@ -170,7 +180,7 @@ export class DataOfLoathingClient {
         },
       );
       for (const f of familiars) {
-        const familiar = new Familiar(f);
+        const familiar = new Familiar(f, this.#kol);
         this.register(familiar);
         if (familiar.id > this.#lastFamiliar) this.#lastFamiliar = familiar.id;
       }
@@ -189,7 +199,7 @@ export class DataOfLoathingClient {
         },
       );
       for (const i of items) {
-        const item = new Item(i);
+        const item = new Item(i, this.#kol);
         this.register(item);
         if (item.id > this.#lastItem) this.#lastItem = item.id;
       }
@@ -266,7 +276,7 @@ export class DataOfLoathingClient {
   }
 
   async getEmbed(item: string): Promise<EmbedBuilder | null> {
-    const foundName = await wikiClient.findName(item);
+    const foundName = await this.#wiki.findName(item);
     if (!foundName) return null;
 
     const thing = this.findThingByName(foundName.name);
@@ -283,4 +293,7 @@ export class DataOfLoathingClient {
   }
 }
 
-export const dataOfLoathingClient = new DataOfLoathingClient();
+export const dataOfLoathingClient = new DataOfLoathingClient(
+  kolClient,
+  wikiClient,
+);

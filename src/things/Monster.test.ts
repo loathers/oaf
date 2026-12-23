@@ -2,6 +2,7 @@ import { Effect as DolEffect, Monster as DolMonster } from "data-of-loathing";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { testDb } from "../__fixtures__/testDb.ts";
+import { fakeKol } from "../utils/testing.ts";
 import { Effect } from "./Effect.ts";
 import { Monster } from "./Monster.ts";
 
@@ -135,7 +136,7 @@ describe("Hashcodes", () => {
       { id: 23 },
       { populate: ["modifiers"] },
     );
-    const effect = new Effect(dolEffect);
+    const effect = new Effect(dolEffect, fakeKol());
     expect(bar.hashcode()).not.toEqual(effect.hashcode());
   });
 });

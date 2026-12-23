@@ -1,9 +1,8 @@
 import { type Skill as DolSkill, SkillTag } from "data-of-loathing";
 import { bold } from "discord.js";
 
-import { kolClient } from "../clients/kol.ts";
 import { cached } from "../utils/cached.ts";
-import { Thing } from "./Thing.ts";
+import { Thing, type ThingKol } from "./Thing.ts";
 
 const TAG_LABELS: Record<SkillTag, string> = {
   [SkillTag.Passive]: "Passive Skill",
@@ -24,8 +23,11 @@ export class Skill extends Thing<DolSkill> {
     return !!thing && thing instanceof Skill;
   }
 
-  constructor(skill: DolSkill) {
+  #kol: ThingKol;
+
+  constructor(skill: DolSkill, kol: ThingKol) {
     super(skill, skill.image);
+    this.#kol = kol;
   }
 
   block(): number {
@@ -52,7 +54,7 @@ export class Skill extends Thing<DolSkill> {
       description.push(`Cost: ${this.dol.mpCost}mp`);
     }
 
-    const { blueText } = await kolClient.getSkillDescription(this.id);
+    const { blueText } = await this.#kol.getSkillDescription(this.id);
     if (blueText) description.push("", blueText);
 
     return description.join("\n");

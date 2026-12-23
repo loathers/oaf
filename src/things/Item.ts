@@ -6,12 +6,11 @@ import {
 import { bold, hyperlink } from "discord.js";
 import { toWikiLink } from "kol.js";
 
-import { kolClient } from "../clients/kol.ts";
 import { cached } from "../utils/cached.ts";
 import { pluralize, titleCase } from "../utils/general.ts";
 import type { Familiar } from "./Familiar.ts";
 import packages from "./iotmPackages.json" with { type: "json" };
-import { Thing } from "./Thing.ts";
+import { Thing, type ThingKol } from "./Thing.ts";
 
 const reversedPackages = new Map([
   ["grinning ghostling", "box o' ghosts"],
@@ -60,8 +59,11 @@ export class Item extends Thing<DolItem> {
     return !!thing && thing instanceof Item;
   }
 
-  constructor(item: DolItem, shallow = false) {
+  #kol: ThingKol;
+
+  constructor(item: DolItem, kol: ThingKol, shallow = false) {
     super(item, item.image);
+    this.#kol = kol;
 
     if (item.name in packages) {
       this.contents = packages[item.name as keyof typeof packages];
@@ -74,11 +76,11 @@ export class Item extends Thing<DolItem> {
     } else {
       this.foldGroup = item.foldGroups
         .getItems()
-        .flatMap((fg) => fg.items.getItems().map((i) => new Item(i, true)))
+        .flatMap((fg) => fg.items.getItems().map((i) => new Item(i, kol, true)))
         .filter((i) => i.id !== item.id);
       this.zapGroup = item.zapGroups
         .getItems()
-        .flatMap((zg) => zg.items.getItems().map((i) => new Item(i, true)))
+        .flatMap((zg) => zg.items.getItems().map((i) => new Item(i, kol, true)))
         .filter((i) => i.id !== item.id);
     }
   }
@@ -341,9 +343,9 @@ export class Item extends Thing<DolItem> {
       limitedMallPrice,
       formattedMallPrice,
       formattedLimitedMallPrice,
-    } = await kolClient.getMallPrice(this.id);
+    } = await this.#kol.getMallPrice(this.id);
 
-    if (kolClient.isRollover()) {
+    if (this.#kol.isRollover()) {
       return `Mall Price: ${this.getPriceLink("Can't check, rollover")}`;
     } else if (mallPrice) {
       let output = `Mall Price: ${this.getPriceLink(`${formattedMallPrice} Meat`)}`;
@@ -377,7 +379,7 @@ export class Item extends Thing<DolItem> {
         group
           .filter((item) => item.tradeable)
           .map(async (item) => {
-            const price = await kolClient.getMallPrice(item.id);
+            const price = await this.#kol.getMallPrice(item.id);
             const { minPrice } = price;
             return minPrice ? [{ item, price, minPrice }] : [];
           }),
@@ -415,7 +417,7 @@ export class Item extends Thing<DolItem> {
     if (withAddl) description.push(this._addlDescription);
 
     if (this.dol.descid) {
-      const { blueText } = await kolClient.getItemDescription(this.dol.descid);
+      const { blueText } = await this.#kol.getItemDescription(this.dol.descid);
       if (blueText) description.push(blueText);
     }
 

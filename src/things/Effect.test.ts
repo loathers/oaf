@@ -2,16 +2,12 @@ import { Effect as DolEffect, Monster as DolMonster } from "data-of-loathing";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
 import { testDb } from "../__fixtures__/testDb.ts";
+import { fakeKol } from "../utils/testing.ts";
 import { Effect } from "./Effect.ts";
 import { Monster } from "./Monster.ts";
 
-const blueText = vi.hoisted(() => vi.fn().mockResolvedValue({ blueText: "" }));
-
-vi.mock("kol.js", async (importOriginal) => {
-  const koljs = await importOriginal<typeof import("kol.js")>();
-  koljs.Client.prototype.getEffectDescription = blueText;
-  return koljs;
-});
+const blueText = vi.fn().mockResolvedValue({ blueText: "" });
+const kol = fakeKol({ getEffectDescription: blueText });
 
 let pastaEffect: Effect;
 let avatarEffect: Effect;
@@ -22,6 +18,7 @@ beforeAll(async () => {
   const em = client.query;
   pastaEffect = new Effect(
     await em.findOneOrFail(DolEffect, { id: 23 }, { populate: ["modifiers"] }),
+    kol,
   );
   avatarEffect = new Effect(
     await em.findOneOrFail(
@@ -29,6 +26,7 @@ beforeAll(async () => {
       { id: 1888 },
       { populate: ["modifiers"] },
     ),
+    kol,
   );
   barMonster = new Monster(
     await em.findOneOrFail(

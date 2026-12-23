@@ -5,11 +5,10 @@ import {
 import { bold, hyperlink } from "discord.js";
 import { cleanString, toWikiLink } from "kol.js";
 
-import { kolClient } from "../clients/kol.ts";
 import { cached } from "../utils/cached.ts";
 import { indent } from "../utils/general.ts";
 import { Item } from "./Item.ts";
-import { Thing } from "./Thing.ts";
+import { Thing, type ThingKol } from "./Thing.ts";
 
 type FamiliarClassification = {
   combination: FamiliarCategory[];
@@ -289,13 +288,16 @@ export class Familiar extends Thing<DolFamiliar> {
     return !!thing && thing instanceof Familiar;
   }
 
-  constructor(familiar: DolFamiliar) {
+  #kol: ThingKol;
+
+  constructor(familiar: DolFamiliar, kol: ThingKol) {
     super(familiar, familiar.image);
+    this.#kol = kol;
     this.hatchling = familiar.larva
-      ? new Item(familiar.larva, true)
+      ? new Item(familiar.larva, kol, true)
       : undefined;
     this.familiarEquipment = familiar.equipment
-      ? new Item(familiar.equipment, true)
+      ? new Item(familiar.equipment, kol, true)
       : undefined;
   }
 
@@ -326,7 +328,7 @@ export class Familiar extends Thing<DolFamiliar> {
     if (!this.familiarEquipment?.descid) return "";
 
     const { melting, singleEquip, blueText, effect } =
-      await kolClient.getItemDescription(this.familiarEquipment.descid);
+      await this.#kol.getItemDescription(this.familiarEquipment.descid);
 
     const output: string[] = [];
 
@@ -341,7 +343,7 @@ export class Familiar extends Thing<DolFamiliar> {
       );
       if (gained.descid) {
         const { blueText: effectBlueText } =
-          await kolClient.getEffectDescription(gained.descid);
+          await this.#kol.getEffectDescription(gained.descid);
         output.push(indent(effectBlueText));
       }
     }
