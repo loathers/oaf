@@ -6,7 +6,7 @@ import {
 import { bold } from "discord.js";
 
 import { kolClient } from "../clients/kol.js";
-import { memoize } from "../utils/memoize.js";
+import { cached } from "../utils/cached.js";
 import { Thing } from "./Thing.js";
 
 export type PizzaData = {
@@ -43,8 +43,13 @@ export class Effect extends Thing<DolEffect> {
     return `Pizza: ${this.pizza.letters.padEnd(4, "✱")} (${options})`;
   }
 
-  @memoize()
-  async getDescription() {
+  #description = cached(() => this.#describe());
+
+  getDescription(): Promise<string> {
+    return this.#description();
+  }
+
+  async #describe() {
     if (!this.dol.descid) return "This effect seems to have no description";
     const { blueText } = await kolClient.getEffectDescription(this.dol.descid);
     return [

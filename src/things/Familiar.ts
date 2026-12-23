@@ -6,8 +6,8 @@ import { bold, hyperlink } from "discord.js";
 import { cleanString, toWikiLink } from "kol.js";
 
 import { kolClient } from "../clients/kol.js";
+import { cached } from "../utils/cached.js";
 import { indent } from "../utils/general.js";
-import { memoize } from "../utils/memoize.js";
 import { Item } from "./Item.js";
 import { Thing } from "./Thing.js";
 
@@ -349,8 +349,13 @@ export class Familiar extends Thing<DolFamiliar> {
     return output.join("\n");
   }
 
-  @memoize()
-  async getDescription(): Promise<string> {
+  #description = cached(() => this.#describe());
+
+  getDescription(): Promise<string> {
+    return this.#description();
+  }
+
+  async #describe(): Promise<string> {
     const description = [
       bold("Familiar"),
       this.classify(),

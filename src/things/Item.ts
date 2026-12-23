@@ -7,8 +7,8 @@ import { bold, hyperlink } from "discord.js";
 import { toWikiLink } from "kol.js";
 
 import { getMallPrice, kolClient } from "../clients/kol.js";
+import { cached } from "../utils/cached.js";
 import { pluralize, titleCase } from "../utils/general.js";
-import { memoizeExpiring } from "../utils/memoize.js";
 import type { Familiar } from "./Familiar.js";
 import packages from "./iotmPackages.json" with { type: "json" };
 import { Thing } from "./Thing.js";
@@ -400,8 +400,16 @@ export class Item extends Thing<DolItem> {
     return output.join("\n");
   }
 
-  @memoizeExpiring(15 * 60 * 1000)
-  async getDescription(withAddl = true): Promise<string> {
+  // Mall prices change, so descriptions only last a while
+  #description = cached((withAddl: boolean) => this.#describe(withAddl), {
+    ttl: 15 * 60 * 1000,
+  });
+
+  getDescription(withAddl = true): Promise<string> {
+    return this.#description(withAddl);
+  }
+
+  async #describe(withAddl: boolean): Promise<string> {
     const description: (string | null)[] = [this.getShortDescription()];
 
     if (withAddl) description.push(this._addlDescription);

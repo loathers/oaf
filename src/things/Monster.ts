@@ -4,9 +4,8 @@ import {
 } from "data-of-loathing";
 import { bold, hyperlink } from "discord.js";
 import { type KoLElement, toWikiLink } from "kol.js";
-
+import { cached } from "../utils/cached.js";
 import { ELEMENT_EMOJI, inlineExpression } from "../utils/discord.js";
-import { memoize } from "../utils/memoize.js";
 import { Thing } from "./Thing.js";
 
 export class Monster extends Thing<DolMonster> {
@@ -134,8 +133,13 @@ export class Monster extends Thing<DolMonster> {
     return description.join("\n");
   }
 
-  @memoize()
+  #description = cached(() => this.#describe());
+
   getDescription(): Promise<string> {
+    return this.#description();
+  }
+
+  #describe(): Promise<string> {
     const description = [bold("Monster"), `(Monster ${this.id})`];
 
     const atk = this.dol.attack;

@@ -2,7 +2,7 @@ import { type Skill as DolSkill, SkillTag } from "data-of-loathing";
 import { bold } from "discord.js";
 
 import { kolClient } from "../clients/kol.js";
-import { memoize } from "../utils/memoize.js";
+import { cached } from "../utils/cached.js";
 import { Thing } from "./Thing.js";
 
 const TAG_LABELS: Record<SkillTag, string> = {
@@ -32,8 +32,13 @@ export class Skill extends Thing<DolSkill> {
     return Math.floor(this.dol.id / 1000);
   }
 
-  @memoize()
-  async getDescription(): Promise<string> {
+  #description = cached(() => this.#describe());
+
+  getDescription(): Promise<string> {
+    return this.#description();
+  }
+
+  async #describe(): Promise<string> {
     const description: string[] = [];
 
     const tags = this.dol.tags

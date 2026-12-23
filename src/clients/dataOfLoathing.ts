@@ -17,7 +17,6 @@ import {
   Skill,
   type Thing,
 } from "../things/index.js";
-import { clearMemoized, memoize } from "../utils/memoize.js";
 import { createEmbed } from "./discord.js";
 import { wikiClient } from "./wiki.js";
 
@@ -55,7 +54,19 @@ export class DataOfLoathingClient {
     return this.#lastSkills;
   }
 
+  // Lists of every thing, built on first use from the maps above
+  #items?: Item[];
+  #monsters?: Monster[];
+  #skills?: Skill[];
+  #familiars?: Familiar[];
+  #effects?: Effect[];
+
   clearMaps() {
+    this.#items = undefined;
+    this.#monsters = undefined;
+    this.#skills = undefined;
+    this.#familiars = undefined;
+    this.#effects = undefined;
     this.itemByName.clear();
     this.itemById.clear();
     this.itemByDescId.clear();
@@ -205,7 +216,6 @@ export class DataOfLoathingClient {
   async reload(): Promise<boolean> {
     if (this.lastDownloadTime < Date.now() - 3600000) {
       this.clearMaps();
-      clearMemoized(["things"]);
       this.#loaded = false;
       await this.load();
       return true;
@@ -213,29 +223,29 @@ export class DataOfLoathingClient {
     return false;
   }
 
-  @memoize({ tags: ["things"] })
   get items(): Item[] {
-    return [...this.itemByName.values()];
+    this.#items ??= [...this.itemByName.values()];
+    return this.#items;
   }
 
-  @memoize({ tags: ["things"] })
   get monsters(): Monster[] {
-    return [...this.monsterByName.values()];
+    this.#monsters ??= [...this.monsterByName.values()];
+    return this.#monsters;
   }
 
-  @memoize({ tags: ["things"] })
   get skills(): Skill[] {
-    return [...this.skillByName.values()];
+    this.#skills ??= [...this.skillByName.values()];
+    return this.#skills;
   }
 
-  @memoize({ tags: ["things"] })
   get familiars(): Familiar[] {
-    return [...this.familiarByName.values()];
+    this.#familiars ??= [...this.familiarByName.values()];
+    return this.#familiars;
   }
 
-  @memoize({ tags: ["things"] })
   get effects(): Effect[] {
-    return [...this.effectByName.values()];
+    this.#effects ??= [...this.effectByName.values()];
+    return this.#effects;
   }
 
   findEffectById(id: number): Effect | undefined {
@@ -268,7 +278,6 @@ export class DataOfLoathingClient {
     return embed;
   }
 
-  @memoize({ tags: ["things"] })
   getWikiLink(thing: Thing) {
     return toWikiLink(thing.wiki);
   }

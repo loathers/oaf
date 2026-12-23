@@ -13,7 +13,6 @@
     "pretty": true,
     "skipLibCheck": true,
     "strict": true,
-    "experimentalDecorators": true,
     "moduleResolution": "NodeNext",
     "target": "ESNext",
     "jsx": "react-jsx",

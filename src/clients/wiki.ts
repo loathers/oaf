@@ -1,5 +1,5 @@
+import { cached } from "../utils/cached.js";
 import { resolveWikiLink } from "../utils/general.js";
-import { memoize, memoizeExpiring } from "../utils/memoize.js";
 
 type FoundName = {
   name: string;
@@ -102,8 +102,13 @@ export class WikiClient {
     );
   }
 
-  @memoize()
-  async findName(searchTerm: string): Promise<FoundName | null> {
+  #findName = cached((searchTerm: string) => this.#lookUpName(searchTerm));
+
+  findName(searchTerm: string): Promise<FoundName | null> {
+    return this.#findName(searchTerm);
+  }
+
+  async #lookUpName(searchTerm: string): Promise<FoundName | null> {
     if (!searchTerm.length) return null;
     const clean = emoteNamesFromEmotes(searchTerm).replace(/\u2019/g, "'");
     return (
@@ -148,8 +153,15 @@ export class WikiClient {
     return imageMatch ? resolveWikiLink(imageMatch[1]) : "";
   }
 
-  @memoizeExpiring(60 * 60 * 1000) // Cache for 60 minutes
-  async getAllPageTitles() {
+  #allPageTitles = cached(() => this.#fetchAllPageTitles(), {
+    ttl: 60 * 60 * 1000,
+  });
+
+  getAllPageTitles(): Promise<string[]> {
+    return this.#allPageTitles();
+  }
+
+  async #fetchAllPageTitles() {
     const request = {
       action: "query",
       format: "json",
