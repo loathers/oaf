@@ -92,6 +92,20 @@ describe("/flowers check", () => {
     );
   });
 
+  test("keeps alerting when one DM fails", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    getTriggeredAlerts.mockResolvedValue([
+      { price: 1000, discordId: "456" },
+      { price: 900, discordId: "789" },
+    ]);
+    send.mockRejectedValueOnce(new Error("Cannot send messages to this user"));
+
+    const { editReply } = await flowers("check");
+
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(editReply).toHaveBeenCalledWith({ embeds: [expect.anything()] });
+  });
+
   test("doesn't record or alert on prices it has already seen", async () => {
     getLatestFlowerPrices.mockResolvedValue({ ...prices });
 

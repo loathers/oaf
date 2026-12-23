@@ -147,12 +147,17 @@ async function checkPrices(ctx: Context) {
 
   for (const { price, discordId } of alertees) {
     if (!discordId) continue;
-    const user = await ctx.discord.users.fetch(discordId);
-    const channel = await user.createDM();
-    await channel.send({
-      content: `🌷 You are receiving this alert because you asked me to notify you when a tulip is redeemable for ${price} or higher.`,
-      embeds: [createPriceEmbed(prices)],
-    });
+    // One user with closed DMs shouldn't cost everyone after them their alert
+    try {
+      const user = await ctx.discord.users.fetch(discordId);
+      const channel = await user.createDM();
+      await channel.send({
+        content: `🌷 You are receiving this alert because you asked me to notify you when a tulip is redeemable for ${price} or higher.`,
+        embeds: [createPriceEmbed(prices)],
+      });
+    } catch (error) {
+      console.warn(`Could not send flower alert to ${discordId}`, error);
+    }
   }
 
   return prices;
