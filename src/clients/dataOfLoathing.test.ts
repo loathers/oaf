@@ -1,14 +1,35 @@
-import { createClient, Monster as DolMonster } from "data-of-loathing";
+import { Monster as DolMonster } from "data-of-loathing";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
 import { testDb } from "../__fixtures__/testDb.ts";
 import { Monster } from "../things/Monster.ts";
 import { fakeKol } from "../utils/testing.ts";
-import { DataOfLoathingClient } from "./dataOfLoathing.ts";
+import { DataOfLoathingClient, type GameDataSource } from "./dataOfLoathing.ts";
 import { WikiClient } from "./wiki.ts";
 
-function createDolClient(client = createClient()) {
+function createDolClient(client: GameDataSource = unavailableSource()) {
   return new DataOfLoathingClient(fakeKol(), new WikiClient(), client);
+}
+
+function unavailableSource() {
+  const fail = () => Promise.reject(new Error("network error"));
+  return {
+    load: vi.fn(fail),
+    reload: vi.fn(fail),
+    get query(): GameDataSource["query"] {
+      throw new Error("not loaded");
+    },
+  };
+}
+
+function localSource(client: Awaited<typeof testDb>): GameDataSource {
+  return {
+    load: () => client.load(),
+    reload: () => client.load(),
+    get query() {
+      return client.query;
+    },
+  };
 }
 
 let hermit: Monster;
@@ -32,36 +53,44 @@ describe("Wiki link", () => {
 
 describe("Degraded mode", () => {
   test("load() does not throw when data source is unavailable", async () => {
-    const mockClient = createClient();
-    vi.spyOn(mockClient, "load").mockRejectedValue(new Error("network error"));
-    const client = createDolClient(mockClient);
+    const client = createDolClient();
     await expect(client.load()).resolves.toBeUndefined();
   });
 
   test("loaded is false after a failed load", async () => {
-    const mockClient = createClient();
-    vi.spyOn(mockClient, "load").mockRejectedValue(new Error("network error"));
-    const client = createDolClient(mockClient);
+    const client = createDolClient();
     await client.load();
     expect(client.loaded).toBe(false);
   });
 
   test("loaded is true after a successful load", async () => {
     const realClient = await testDb;
-    const client = createDolClient(realClient);
+    const client = createDolClient(localSource(realClient));
     await client.load();
     expect(client.loaded).toBe(true);
   }, 15000);
 
   test("reload() does not retry within an hour after a failed load", async () => {
-    const mockClient = createClient();
-    const mockLoad = vi
-      .spyOn(mockClient, "load")
-      .mockRejectedValue(new Error("network error"));
-    const client = createDolClient(mockClient);
+    const source = unavailableSource();
+    const client = createDolClient(source);
     await client.load();
     const result = await client.reload();
     expect(result).toBe(false);
-    expect(mockLoad).toHaveBeenCalledTimes(1);
+    expect(source.load).toHaveBeenCalledTimes(1);
+    expect(source.reload).not.toHaveBeenCalled();
+  });
+
+  test("reload() asks the source for newer data after an hour", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const source = unavailableSource();
+      const client = createDolClient(source);
+      await client.load();
+      vi.setSystemTime(Date.now() + 60 * 60 * 1000 + 1);
+      await expect(client.reload()).resolves.toBe(true);
+      expect(source.reload).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

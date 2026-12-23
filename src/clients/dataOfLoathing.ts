@@ -1,5 +1,4 @@
 import {
-  createClient,
   Effect as DolEffect,
   Familiar as DolFamiliar,
   Item as DolItem,
@@ -7,7 +6,7 @@ import {
   Skill as DolSkill,
 } from "data-of-loathing";
 import type { EmbedBuilder } from "discord.js";
-import { cleanString, toWikiLink } from "kol.js";
+import { cleanString, gameData, toWikiLink } from "kol.js";
 import {
   Effect,
   Familiar,
@@ -20,12 +19,18 @@ import type { ThingKol } from "../things/Thing.ts";
 import { createEmbed } from "./discord.ts";
 import type { WikiClient } from "./wiki.ts";
 
+export type GameDataSource = Pick<typeof gameData, "load" | "reload" | "query">;
+
 export class DataOfLoathingClient {
-  #client: ReturnType<typeof createClient>;
+  #client: GameDataSource;
   #kol: ThingKol;
   #wiki: WikiClient;
 
-  constructor(kol: ThingKol, wiki: WikiClient, client = createClient()) {
+  constructor(
+    kol: ThingKol,
+    wiki: WikiClient,
+    client: GameDataSource = gameData,
+  ) {
     this.#kol = kol;
     this.#wiki = wiki;
     this.#client = client;
@@ -134,8 +139,12 @@ export class DataOfLoathingClient {
   }
 
   async load() {
+    await this.#build(() => this.#client.load());
+  }
+
+  async #build(fetch: () => Promise<void>) {
     try {
-      await this.#client.load();
+      await fetch();
       const em = this.#client.query;
 
       const skills = await em.find(DolSkill, {}, { populate: ["modifiers"] });
@@ -224,7 +233,7 @@ export class DataOfLoathingClient {
     if (this.lastDownloadTime < Date.now() - 3600000) {
       this.clearMaps();
       this.#loaded = false;
-      await this.load();
+      await this.#build(() => this.#client.reload());
       return true;
     }
     return false;
