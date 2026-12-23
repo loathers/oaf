@@ -16,9 +16,7 @@ import {
 } from "discord.js";
 import { LoathingDate } from "kol.js";
 import { dedent } from "ts-dedent";
-import { database } from "../../clients/database/client.ts";
-import { discordClient } from "../../clients/discord.ts";
-import { scheduler } from "../../scheduler.ts";
+import type { Context } from "../../context.ts";
 
 const CHECK_DURATION: Duration = { seconds: 10 };
 
@@ -64,7 +62,10 @@ export const data = new SlashCommandBuilder()
       .setRequired(false),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const when = interaction.options.getString("when", true);
   const reminderText =
     interaction.options.getString("reminder") || "Time's up!";
@@ -104,7 +105,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     withResponse: true,
   });
 
-  await database.reminders.createReminder({
+  await ctx.db.reminders.createReminder({
     guildId: interaction.guildId,
     channelId: interaction.channelId,
     userId: interaction.user.id,
@@ -114,19 +115,19 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   });
 }
 
-async function clearOldReminders() {
-  const count = await database.reminders.deleteOldSentReminders(
+async function clearOldReminders(ctx: Context) {
+  const count = await ctx.db.reminders.deleteOldSentReminders(
     sub(new Date(), { days: 30 }),
   );
   if (count > 0) {
-    await discordClient.alert(`Cleared ${count} old sent reminder(s)`);
+    await ctx.discord.alert(`Cleared ${count} old sent reminder(s)`);
   }
 }
 
-async function checkReminders() {
-  let reminders: Awaited<ReturnType<typeof database.reminders.getDueReminders>>;
+async function checkReminders(ctx: Context) {
+  let reminders: Awaited<ReturnType<typeof ctx.db.reminders.getDueReminders>>;
   try {
-    reminders = await database.reminders.getDueReminders();
+    reminders = await ctx.db.reminders.getDueReminders();
   } catch {
     // Database temporarily unavailable, will retry on next interval
     return;
@@ -134,13 +135,13 @@ async function checkReminders() {
 
   for (const reminder of reminders) {
     try {
-      const user = await discordClient.users.fetch(reminder.userId);
+      const user = await ctx.discord.users.fetch(reminder.userId);
       const channel = reminder.guildId
-        ? await discordClient.channels.fetch(reminder.channelId)
+        ? await ctx.discord.channels.fetch(reminder.channelId)
         : await user.createDM();
 
       if (!channel?.isSendable()) {
-        await discordClient.alert(
+        await ctx.discord.alert(
           `Skipping reminder #${reminder.id} for ${userMention(
             user.id,
           )} due to unknown channel or cannot be posted in ${reminder.channelId}`,
@@ -162,7 +163,7 @@ async function checkReminders() {
       });
     } catch (error) {
       if (!(error instanceof DiscordAPIError)) throw error;
-      await discordClient.alert(
+      await ctx.discord.alert(
         dedent`
           Could not action reminder #${reminder.id}.
           It will be marked as sent so that we don't keep retrying.
@@ -173,11 +174,13 @@ async function checkReminders() {
       );
     }
 
-    await database.reminders.markReminderSent(reminder.id);
+    await ctx.db.reminders.markReminderSent(reminder.id);
   }
 }
 
-export async function init() {
-  await clearOldReminders();
-  scheduler.every("reminders", milliseconds(CHECK_DURATION), checkReminders);
+export async function init(ctx: Context) {
+  await clearOldReminders(ctx);
+  ctx.scheduler.every("reminders", milliseconds(CHECK_DURATION), () =>
+    checkReminders(ctx),
+  );
 }

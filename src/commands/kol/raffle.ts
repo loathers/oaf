@@ -77,7 +77,7 @@ async function trackRaffle(
   }
 }
 
-async function buildRaffleEmbeds(raffle: RaffleResult) {
+async function buildRaffleEmbeds(ctx: Context, raffle: RaffleResult) {
   const embeds = [];
 
   if (raffle.today.first === null || raffle.today.second === null) {
@@ -91,13 +91,13 @@ async function buildRaffleEmbeds(raffle: RaffleResult) {
   }
 
   const first =
-    (await embedForItem(raffle.today.first)) ??
+    (await embedForItem(ctx, raffle.today.first)) ??
     createEmbed().setTitle(`Unknown item (#${raffle.today.first})`);
   first.setTitle(`Today's First Prize: ${first.toJSON().title}`);
   embeds.push(first);
 
   const second =
-    (await embedForItem(raffle.today.second)) ??
+    (await embedForItem(ctx, raffle.today.second)) ??
     createEmbed().setTitle(`Unknown item (#${raffle.today.second})`);
   second.setTitle(`Today's Second Prize: ${second.toJSON().title}`);
   embeds.push(second);
@@ -157,7 +157,7 @@ async function sendRaffleMessage(ctx: Context, raffle: RaffleResult) {
 
   return await raffleChannel.send({
     content: `${heading("Raffle Winners")}\n\n${winners.join("\n")}`,
-    embeds: await buildRaffleEmbeds(raffle),
+    embeds: await buildRaffleEmbeds(ctx, raffle),
     allowedMentions: { users: alertable },
   });
 }

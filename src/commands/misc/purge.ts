@@ -3,10 +3,7 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
-
-import { discordClient } from "../../clients/discord.ts";
-
-const getOwnUserId = () => discordClient.user?.id;
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("purge")
@@ -19,7 +16,10 @@ export const data = new SlashCommandBuilder()
       .setMinValue(1),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   const channel = interaction.channel;
 
@@ -50,7 +50,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     if (messagesToDelete.length >= quantity) break;
 
     // Only consider messages from OAF
-    if (message.author.id !== getOwnUserId()) continue;
+    if (message.author.id !== ctx.discord.user?.id) continue;
 
     // If the message is a slash command interaction, was it was initiated by the user?
     const originator = message.interactionMetadata?.user.id;

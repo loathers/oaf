@@ -11,10 +11,10 @@ import {
   userMention,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
-import { blankEmbed, discordClient } from "../../clients/discord.ts";
+import { blankEmbed } from "../../clients/discord.ts";
 import { getPissLevel } from "../../clients/iss.ts";
-import { WikiSearchError, wikiClient } from "../../clients/wiki.ts";
+import { WikiSearchError } from "../../clients/wiki.ts";
+import type { Context } from "../../context.ts";
 import { lf } from "../../utils/general.ts";
 
 const ITEMMATCHER = /\[\[([^[\]]*)\]\]/g;
@@ -30,9 +30,9 @@ export const data = new SlashCommandBuilder()
       .setAutocomplete(true),
   );
 
-async function getWikiReply(query: string) {
+async function getWikiReply(ctx: Context, query: string) {
   try {
-    const embed = await dataOfLoathingClient.getEmbed(query);
+    const embed = await ctx.dol.getEmbed(query);
     if (!embed) {
       return blankEmbed(`"${query}" wasn't found. Please refine your search.`);
     }
@@ -47,7 +47,7 @@ async function getWikiReply(query: string) {
       );
     }
 
-    await discordClient.alert(
+    await ctx.discord.alert(
       `Wiki search query failed unexpectedly on step "${error.step}" ${error.url ? `(${error.url})` : ""}`,
       undefined,
       error,
@@ -58,10 +58,13 @@ async function getWikiReply(query: string) {
   }
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const item = interaction.options.getString("term", true);
   await interaction.deferReply();
-  const embed = await getWikiReply(item);
+  const embed = await getWikiReply(ctx, item);
   await interaction.editReply({
     content: null,
     embeds: [embed],
@@ -74,7 +77,7 @@ const trim = (message: string) =>
     .replace(/^[*_\s\u200B-\u200F\uFEFF]+/, "")
     .replace(/[*_\s\u200B-\u200F\uFEFF]+$/, "");
 
-async function onMessage(message: Message) {
+async function onMessage(ctx: Context, message: Message) {
   if (message.author.bot) return;
   if (!message.channel.isSendable()) return;
   const member = message.member;
@@ -111,7 +114,7 @@ async function onMessage(message: Message) {
   } catch (error) {
     if (!(error instanceof DiscordAPIError)) throw error;
     if (error.code !== RESTJSONErrorCodes.ReactionWasBlocked) {
-      return void (await discordClient.alert(
+      return void (await ctx.discord.alert(
         `Tried to react to an old-style wiki search by ${message.author.toString()}; received error ${error}.`,
       ));
     }
@@ -143,7 +146,7 @@ async function onMessage(message: Message) {
   });
 
   const embeds = await Promise.all(
-    considered.map((query) => getWikiReply(query)),
+    considered.map((query) => getWikiReply(ctx, query)),
   );
 
   await searchingMessage.edit({
@@ -155,10 +158,13 @@ async function onMessage(message: Message) {
   });
 }
 
-export async function init() {
-  discordClient.on(Events.MessageCreate, (message) => void onMessage(message));
+export async function init(ctx: Context) {
+  ctx.discord.on(
+    Events.MessageCreate,
+    (message) => void onMessage(ctx, message),
+  );
   try {
-    await wikiClient.getAllPageTitles();
+    await ctx.wiki.getAllPageTitles();
   } catch (error) {
     console.error(
       `Wiki page title prefetch failed, autocomplete unavailable: ${error instanceof Error ? error.message : String(error)}`,
@@ -166,11 +172,14 @@ export async function init() {
   }
 }
 
-export async function autocomplete(interaction: AutocompleteInteraction) {
+export async function autocomplete(
+  interaction: AutocompleteInteraction,
+  ctx: Context,
+) {
   const value = interaction.options.getFocused();
   let pages: string[];
   try {
-    pages = await wikiClient.getAllPageTitles();
+    pages = await ctx.wiki.getAllPageTitles();
   } catch {
     await interaction.respond([]);
     return;

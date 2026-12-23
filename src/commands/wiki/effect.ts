@@ -4,8 +4,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("effect")
@@ -18,11 +18,14 @@ export const data = new SlashCommandBuilder()
       .setAutocomplete(true),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const effectId = interaction.options.getNumber("effect", true);
   await interaction.deferReply();
 
-  const effect = dataOfLoathingClient.effects.find((i) => i.id === effectId);
+  const effect = ctx.dol.effects.find((i) => i.id === effectId);
 
   const embed = createEmbed();
 
@@ -34,7 +37,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  embed.setTitle(effect.name).setURL(dataOfLoathingClient.getWikiLink(effect));
+  embed.setTitle(effect.name).setURL(ctx.dol.getWikiLink(effect));
 
   await effect.addToEmbed(embed);
 
@@ -45,10 +48,13 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   });
 }
 
-export async function autocomplete(interaction: AutocompleteInteraction) {
+export async function autocomplete(
+  interaction: AutocompleteInteraction,
+  ctx: Context,
+) {
   const focusedValue = interaction.options.getFocused();
 
-  const filtered = dataOfLoathingClient.effects
+  const filtered = ctx.dol.effects
     .map(({ name, id }) => ({ name, value: id }))
     .filter(({ name }) =>
       name.toLowerCase().includes(focusedValue.toLowerCase()),

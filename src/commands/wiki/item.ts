@@ -4,7 +4,6 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
 import type { Context } from "../../context.ts";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
@@ -14,20 +13,23 @@ export const data = new SlashCommandBuilder()
   .setDescription("Get information about the given item.")
   .addIntegerOption(itemOption());
 
-export async function embedForItem(id: number) {
-  const item = dataOfLoathingClient.findItemById(id);
+export async function embedForItem(ctx: Context, id: number) {
+  const item = ctx.dol.findItemById(id);
   if (!item) return null;
   const embed = createEmbed();
-  embed.setTitle(item.name).setURL(dataOfLoathingClient.getWikiLink(item));
+  embed.setTitle(item.name).setURL(ctx.dol.getWikiLink(item));
   await item.addToEmbed(embed);
   return embed;
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const itemId = interaction.options.getInteger("item", true);
   await interaction.deferReply();
 
-  const embed = await embedForItem(itemId);
+  const embed = await embedForItem(ctx, itemId);
 
   if (!embed) {
     await interaction.editReply({

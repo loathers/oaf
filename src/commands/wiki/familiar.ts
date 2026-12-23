@@ -4,8 +4,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("familiar")
@@ -18,13 +18,14 @@ export const data = new SlashCommandBuilder()
       .setAutocomplete(true),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const familiarId = interaction.options.getNumber("familiar", true);
   await interaction.deferReply();
 
-  const familiar = dataOfLoathingClient.familiars.find(
-    (f) => f.id === familiarId,
-  );
+  const familiar = ctx.dol.familiars.find((f) => f.id === familiarId);
 
   const embed = createEmbed();
 
@@ -36,9 +37,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  embed
-    .setTitle(familiar.name)
-    .setURL(dataOfLoathingClient.getWikiLink(familiar));
+  embed.setTitle(familiar.name).setURL(ctx.dol.getWikiLink(familiar));
   await familiar.addToEmbed(embed);
 
   await interaction.editReply({
@@ -48,10 +47,13 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   });
 }
 
-export async function autocomplete(interaction: AutocompleteInteraction) {
+export async function autocomplete(
+  interaction: AutocompleteInteraction,
+  ctx: Context,
+) {
   const focusedValue = interaction.options.getFocused();
 
-  const filtered = dataOfLoathingClient.familiars
+  const filtered = ctx.dol.familiars
     .map(({ name, id }) => ({ name, value: id }))
     .filter(({ name }) =>
       name.toLowerCase().includes(focusedValue.toLowerCase()),

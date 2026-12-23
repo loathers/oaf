@@ -4,9 +4,8 @@ import {
   TimestampStyles,
   time,
 } from "discord.js";
-import { discordClient } from "../../clients/discord.ts";
 import { LibreLinkUpClient } from "../../clients/libreLinkup.ts";
-import { config } from "../../config.ts";
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("kenny")
@@ -23,11 +22,14 @@ export function makeComment(data: { isHigh: boolean; isLow: boolean }) {
 const KENNY_TOO_HIGH = 180;
 const KENNY_TOO_LOW = 70;
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   await interaction.deferReply();
 
   const { KENNY_MONITOR_EMAIL: email, KENNY_MONITOR_PASSWORD: password } =
-    config;
+    ctx.config;
   if (!email || !password) {
     return void (await interaction.editReply(
       "Kenny's cyborg implant hasn't been configured.",
@@ -58,7 +60,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       )}. ${makeComment({ isHigh: latest.value >= KENNY_TOO_HIGH, isLow: latest.value <= KENNY_TOO_LOW })}`,
     );
   } catch (error) {
-    await discordClient.alert(
+    await ctx.discord.alert(
       `Kenny cyborg implant error: ${JSON.stringify(error)}`,
       interaction,
       error,

@@ -3,17 +3,20 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
-import { config } from "../../config.ts";
+import type { Context } from "../../context.ts";
 import { signToken } from "../../utils/jwt.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("admin")
   .setDescription("Administrate OAF.");
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   if (!interaction.inCachedGuild()) return;
 
-  if (!interaction.member.roles.cache.has(config.EXTENDED_TEAM_ROLE_ID)) {
+  if (!interaction.member.roles.cache.has(ctx.config.EXTENDED_TEAM_ROLE_ID)) {
     await interaction.reply({
       content: "You are not permitted to administrate O.A.F.",
       flags: [MessageFlags.Ephemeral],

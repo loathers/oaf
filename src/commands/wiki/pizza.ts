@@ -4,9 +4,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
-import { wikiClient } from "../../clients/wiki.ts";
+import type { Context } from "../../context.ts";
 import { pizzaTree } from "../../features/pizza.ts";
 
 export const data = new SlashCommandBuilder()
@@ -25,7 +24,10 @@ export const data = new SlashCommandBuilder()
       .setMaxLength(4),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const letters = interaction.options.getString("letters", true);
 
   await interaction.deferReply();
@@ -46,7 +48,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
     return interaction.editReply({
       content: null,
-      embeds: [(await dataOfLoathingClient.getEmbed(name)) || createEmbed()],
+      embeds: [(await ctx.dol.getEmbed(name)) || createEmbed()],
       allowedMentions: {
         parse: [],
       },
@@ -66,7 +68,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   } else {
     const description: string[] = await Promise.all(
       options.map(async (effect) => {
-        const foundName = await wikiClient.findName(effect.name);
+        const foundName = await ctx.wiki.findName(effect.name);
         return hyperlink(
           foundName?.name ?? "",
           encodeURI(foundName?.url || ""),

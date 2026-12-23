@@ -16,17 +16,16 @@ import {
   TextInputStyle,
 } from "discord.js";
 import { ApplicationCommandType } from "discord-api-types/v10";
-import { database } from "../../clients/database/client.ts";
-import { config } from "../../config.ts";
+import type { Context } from "../../context.ts";
 import { init } from "./tag.ts";
 
 export const data = new ContextMenuCommandBuilder()
   .setName("Tag message")
   .setType(ApplicationCommandType.Message);
 
-async function getExistingTagForMessage(message: Message<true>) {
+async function getExistingTagForMessage(ctx: Context, message: Message<true>) {
   return (
-    (await database.tags.findTagByMessage(
+    (await ctx.db.tags.findTagByMessage(
       message.guildId,
       message.channelId,
       message.id,
@@ -34,7 +33,10 @@ async function getExistingTagForMessage(message: Message<true>) {
   );
 }
 
-export async function execute(interaction: ContextMenuCommandInteraction) {
+export async function execute(
+  interaction: ContextMenuCommandInteraction,
+  ctx: Context,
+) {
   if (!interaction.isMessageContextMenuCommand())
     throw new Error(
       "Somehow you're trying to tag something that isn't a message",
@@ -45,7 +47,7 @@ export async function execute(interaction: ContextMenuCommandInteraction) {
   }
 
   const roleToCompare = await interaction.guild.roles.fetch(
-    config.EXTENDED_TEAM_ROLE_ID,
+    ctx.config.EXTENDED_TEAM_ROLE_ID,
   );
 
   if (!roleToCompare) {
@@ -69,7 +71,10 @@ export async function execute(interaction: ContextMenuCommandInteraction) {
 
   const customId = `messageTagger-${interaction.targetId}`;
 
-  const existing = await getExistingTagForMessage(interaction.targetMessage);
+  const existing = await getExistingTagForMessage(
+    ctx,
+    interaction.targetMessage,
+  );
 
   const modal = new ModalBuilder()
     .setCustomId(customId)
@@ -104,7 +109,7 @@ export async function execute(interaction: ContextMenuCommandInteraction) {
       time: 120_000, // 2 minutes should be fine?
     });
 
-    await handleModal(interaction.targetMessage, submit);
+    await handleModal(ctx, interaction.targetMessage, submit);
   } catch (error) {
     if (
       error instanceof DiscordjsError &&
@@ -119,6 +124,7 @@ export async function execute(interaction: ContextMenuCommandInteraction) {
 }
 
 async function handleModal(
+  ctx: Context,
   targetMessage: Message<true>,
   interaction: ModalSubmitInteraction,
 ) {
@@ -128,9 +134,9 @@ async function handleModal(
     .toLowerCase();
   const reason = interaction.fields.getTextInputValue("messageTaggerReason");
 
-  const tagNameInUse = await database.tags.findTagByName(tag);
+  const tagNameInUse = await ctx.db.tags.findTagByName(tag);
 
-  const existing = await getExistingTagForMessage(targetMessage);
+  const existing = await getExistingTagForMessage(ctx, targetMessage);
 
   // A special tag name can be used to delete existing tags
   if (tag === "!delete") {
@@ -139,7 +145,7 @@ async function handleModal(
       return;
     }
 
-    await database.tags.deleteTag(existing.tag);
+    await ctx.db.tags.deleteTag(existing.tag);
     await interaction.editReply(
       `Tag removed from the message that was previously tagged with ${bold(
         existing.tag,
@@ -161,7 +167,7 @@ async function handleModal(
     return;
   }
 
-  await database.tags.replaceTag(existing?.tag ?? null, {
+  await ctx.db.tags.replaceTag(existing?.tag ?? null, {
     tag,
     reason,
     messageId: targetMessage.id,
@@ -171,7 +177,7 @@ async function handleModal(
   });
 
   // Update cache
-  await init();
+  await init(ctx);
 
   const verb = existing ? `retagged from ${bold(existing.tag)} to` : `tagged`;
 

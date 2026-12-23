@@ -4,8 +4,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("monster")
@@ -18,11 +18,14 @@ export const data = new SlashCommandBuilder()
       .setAutocomplete(true),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const monsterId = interaction.options.getNumber("monster", true);
   await interaction.deferReply();
 
-  const monster = dataOfLoathingClient.findMonsterById(monsterId);
+  const monster = ctx.dol.findMonsterById(monsterId);
 
   const embed = createEmbed();
 
@@ -34,9 +37,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  embed
-    .setTitle(monster.name)
-    .setURL(dataOfLoathingClient.getWikiLink(monster));
+  embed.setTitle(monster.name).setURL(ctx.dol.getWikiLink(monster));
   await monster.addToEmbed(embed);
 
   await interaction.editReply({
@@ -46,10 +47,13 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   });
 }
 
-export async function autocomplete(interaction: AutocompleteInteraction) {
+export async function autocomplete(
+  interaction: AutocompleteInteraction,
+  ctx: Context,
+) {
   const focusedValue = interaction.options.getFocused();
 
-  const filtered = dataOfLoathingClient.monsters
+  const filtered = ctx.dol.monsters
     .map(({ name, id }) => ({ name, value: id }))
     .filter(({ name }) =>
       name.toLowerCase().includes(focusedValue.toLowerCase()),

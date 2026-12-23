@@ -9,7 +9,7 @@ import {
 } from "discord.js";
 import proj4 from "proj4";
 import { dedent } from "ts-dedent";
-import { database } from "../../clients/database/client.ts";
+import type { Context } from "../../context.ts";
 import { bufferToDataUri } from "../../utils/general.ts";
 import { renderSvg } from "../../utils/svg.ts";
 
@@ -27,12 +27,16 @@ export const data = new SlashCommandBuilder()
       .setRequired(false),
   );
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   const location = interaction.options.getString("location", false);
 
-  if (!location) return await renderMap(interaction);
-  if (location.trim() === "clear") return await removeLocation(interaction);
-  return await addLocation(interaction, location);
+  if (!location) return await renderMap(ctx, interaction);
+  if (location.trim() === "clear")
+    return await removeLocation(ctx, interaction);
+  return await addLocation(ctx, interaction, location);
 }
 
 proj4.defs(
@@ -56,10 +60,13 @@ const MAP = bufferToDataUri(
   ),
 );
 
-async function renderMap(interaction: ChatInputCommandInteraction) {
+async function renderMap(
+  ctx: Context,
+  interaction: ChatInputCommandInteraction,
+) {
   await interaction.deferReply();
 
-  const positions = await database.players.getMapPositions();
+  const positions = await ctx.db.players.getMapPositions();
 
   const coords = positions.map(({ longitude, latitude }) =>
     longLatToRobinson(longitude, latitude),
@@ -83,10 +90,13 @@ async function renderMap(interaction: ChatInputCommandInteraction) {
   return void (await interaction.editReply({ files: [attachment] }));
 }
 
-async function removeLocation(interaction: ChatInputCommandInteraction) {
+async function removeLocation(
+  ctx: Context,
+  interaction: ChatInputCommandInteraction,
+) {
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
-  await database.players.updatePlayersByDiscordId(interaction.user.id, {
+  await ctx.db.players.updatePlayersByDiscordId(interaction.user.id, {
     latitude: null,
     longitude: null,
   });
@@ -114,6 +124,7 @@ type Geocode = {
 };
 
 async function addLocation(
+  ctx: Context,
   interaction: ChatInputCommandInteraction,
   location: string,
 ) {
@@ -129,7 +140,7 @@ async function addLocation(
 
   const { lat, lon, display_name: displayName } = results[0];
 
-  const count = await database.players.updatePlayersByDiscordId(
+  const count = await ctx.db.players.updatePlayersByDiscordId(
     interaction.user.id,
     {
       latitude: parseFloat(lat),

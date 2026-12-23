@@ -6,7 +6,8 @@ import {
 } from "discord.js";
 import ms from "pretty-ms";
 
-import { createEmbed, discordClient } from "../../clients/discord.ts";
+import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 
 let START_TIME = 0;
 
@@ -36,7 +37,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   });
 }
 
-export function init() {
+export function init(ctx: Context) {
   START_TIME = Date.now();
-  void discordClient.alert(`${inlineCode("oaf")} started`);
+  void ctx.discord.alert(`${inlineCode("oaf")} started`);
 }

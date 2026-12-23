@@ -6,9 +6,9 @@ import {
 } from "discord.js";
 import { StatusCodes } from "http-status-codes";
 
-import { blankEmbed, discordClient } from "../../clients/discord.ts";
+import { blankEmbed } from "../../clients/discord.ts";
 import { googleSearch } from "../../clients/googleSearch.ts";
-import { config } from "../../config.ts";
+import type { Context } from "../../context.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("mafia")
@@ -53,7 +53,10 @@ async function getJsRef() {
   return functions;
 }
 
-export async function execute(interaction: ChatInputCommandInteraction) {
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  ctx: Context,
+) {
   await interaction.deferReply();
 
   const subcommand = interaction.options.getSubcommand() as "wiki" | "js";
@@ -61,20 +64,20 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   switch (subcommand) {
     case "wiki": {
       const item = interaction.options.getString("term", true);
-      const context = config.MAFIA_CUSTOM_SEARCH;
+      const context = ctx.config.MAFIA_CUSTOM_SEARCH;
       if (!context) {
         return interaction.editReply(
           "Searching the KoLmafia wiki hasn't been configured.",
         );
       }
       const { error, results } = await googleSearch(
-        config.GOOGLE_API_KEY,
+        ctx.config.GOOGLE_API_KEY,
         context,
         item,
       );
 
       if (error && error.status !== StatusCodes.NOT_FOUND) {
-        await discordClient.alert(
+        await ctx.discord.alert(
           `Mafia wiki search query failed unexpectedly`,
           undefined,
           error,
