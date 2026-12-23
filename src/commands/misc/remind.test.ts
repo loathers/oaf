@@ -131,8 +131,14 @@ describe("/remind", () => {
     expect(createReminder).not.toHaveBeenCalled();
   });
 
+  test("accepts a reminder of the maximum length", async () => {
+    await remind({ when: "5m", reminder: "a".repeat(128) });
+
+    expect(createReminder).toHaveBeenCalled();
+  });
+
   test("refuses an overly long reminder", async () => {
-    const { reply } = await remind({ when: "5m", reminder: "a".repeat(128) });
+    const { reply } = await remind({ when: "5m", reminder: "a".repeat(129) });
 
     expect(reply).toHaveBeenCalledWith(
       expect.objectContaining({

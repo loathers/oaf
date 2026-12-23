@@ -70,7 +70,7 @@ export async function execute(
   const reminderText =
     interaction.options.getString("reminder") || "Time's up!";
 
-  if (reminderText.length > 127) {
+  if (reminderText.length > 128) {
     return void (await interaction.reply({
       content: "Maximum reminder length is 128 characters.",
       flags: [MessageFlags.Ephemeral],
