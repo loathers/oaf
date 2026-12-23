@@ -1,9 +1,13 @@
-import { type EmbedBuilder, MessageFlags } from "discord.js";
+import { MessageFlags } from "discord.js";
 import { RolloverError } from "kol.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { fakeContext, fakeInteraction } from "../../utils/testing.ts";
 import { execute } from "./raffle.ts";
+
+vi.mock("../../utils/svg.ts", () => ({
+  renderSvg: vi.fn().mockRejectedValue(new Error("No browser in tests")),
+}));
 
 const items: Record<number, { name: string }> = {
   1: { name: "Mr. Accessory" },
@@ -65,7 +69,8 @@ beforeEach(() => {
     id in items
       ? {
           ...items[id],
-          addToEmbed: async (embed: EmbedBuilder) => embed.setDescription("…"),
+          getDescription: async () => "…",
+          getImagePath: () => "/itemimages/item.gif",
         }
       : undefined,
   );

@@ -1,11 +1,18 @@
-import { bold, heading } from "discord.js";
-import type { Player as KoLPlayer } from "kol.js";
+import {
+  AttachmentBuilder,
+  bold,
+  ContainerBuilder,
+  heading,
+  hyperlink,
+  MessageFlags,
+  SeparatorSpacingSize,
+} from "discord.js";
+import { type Player as KoLPlayer, resolveKoLImage } from "kol.js";
 import type { RaffleResult } from "kol.js/domains/Raffle";
 import type { Player } from "../clients/database/types.ts";
-import { createEmbed } from "../clients/discord.ts";
 import type { Context } from "../context.ts";
 import { formatPlayer } from "../utils/discord.ts";
-import { embedForItem } from "./itemEmbed.ts";
+import { renderSvg } from "../utils/svg.ts";
 
 const numberFormat = new Intl.NumberFormat();
 
@@ -47,32 +54,100 @@ async function trackRaffle(
   }
 }
 
-async function buildRaffleEmbeds(ctx: Context, raffle: RaffleResult) {
-  const embeds = [];
-
-  if (raffle.today.first === null || raffle.today.second === null) {
-    embeds.push(
-      createEmbed()
-        .setTitle("First Prize: Rollover anticipation!")
-        // Oprah giving out anticipation to all
-        .setImage("https://i.imgur.com/JNhU5Tt.gif"),
+// Discord blows thumbnails up to a fixed size, so a 30px item picture is
+// drawn at its own size in the middle of a larger transparent image
+async function paddedPicture(url: string, name: string) {
+  try {
+    const png = await renderSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><image href="${url}" x="30" y="30" width="30" height="30" /></svg>`,
     );
-    return embeds;
+    return new AttachmentBuilder(png, { name });
+  } catch {
+    return null;
+  }
+}
+
+async function addPrize(
+  ctx: Context,
+  container: ContainerBuilder,
+  place: number,
+  id: number,
+) {
+  const label = place === 1 ? "Today's First Prize" : "Today's Second Prize";
+  const item = ctx.dol.findItemById(id);
+  if (!item) {
+    container.addTextDisplayComponents((t) =>
+      t.setContent(heading(`${label}: Unknown item (#${id})`, 2)),
+    );
+    return null;
   }
 
-  const first =
-    (await embedForItem(ctx, raffle.today.first)) ??
-    createEmbed().setTitle(`Unknown item (#${raffle.today.first})`);
-  first.setTitle(`Today's First Prize: ${first.toJSON().title}`);
-  embeds.push(first);
+  const title = heading(
+    `${label}: ${hyperlink(item.name, ctx.dol.getWikiLink(item))}`,
+    2,
+  );
+  const description = await item.getDescription();
+  const imageUrl = resolveKoLImage(item.getImagePath());
+  const picture = await paddedPicture(imageUrl, `prize-${place}.png`);
+  container.addSectionComponents((s) =>
+    s
+      .addTextDisplayComponents((t) => t.setContent(`${title}\n${description}`))
+      .setThumbnailAccessory((t) =>
+        t
+          .setURL(picture ? `attachment://${picture.name}` : imageUrl)
+          .setDescription(item.name),
+      ),
+  );
+  return picture;
+}
 
-  const second =
-    (await embedForItem(ctx, raffle.today.second)) ??
-    createEmbed().setTitle(`Unknown item (#${raffle.today.second})`);
-  second.setTitle(`Today's Second Prize: ${second.toJSON().title}`);
-  embeds.push(second);
+function addSeparator(container: ContainerBuilder) {
+  container.addSeparatorComponents((s) =>
+    s.setSpacing(SeparatorSpacingSize.Large),
+  );
+}
 
-  return embeds;
+async function addPrizes(
+  ctx: Context,
+  container: ContainerBuilder,
+  raffle: RaffleResult,
+) {
+  if (raffle.today.first === null || raffle.today.second === null) {
+    container
+      .addTextDisplayComponents((t) =>
+        t.setContent(heading("First Prize: Rollover anticipation!", 2)),
+      )
+      .addMediaGalleryComponents((g) =>
+        g.addItems((i) =>
+          // Oprah giving out anticipation to all
+          i.setURL("https://i.imgur.com/JNhU5Tt.gif"),
+        ),
+      );
+    return [];
+  }
+
+  const first = await addPrize(ctx, container, 1, raffle.today.first);
+  addSeparator(container);
+  const second = await addPrize(ctx, container, 2, raffle.today.second);
+  return [first, second].filter((p) => p !== null);
+}
+
+export async function buildRaffleMessage(
+  ctx: Context,
+  raffle: RaffleResult,
+  members: Player[],
+) {
+  const winners = renderWinners(ctx, raffle, members);
+  const container = new ContainerBuilder().addTextDisplayComponents((t) =>
+    t.setContent(`${heading("Raffle Winners")}\n\n${winners.join("\n")}`),
+  );
+  addSeparator(container);
+  const files = await addPrizes(ctx, container, raffle);
+  return {
+    components: [container],
+    files,
+    flags: MessageFlags.IsComponentsV2,
+  } as const;
 }
 
 async function getWinners(ctx: Context, raffle: RaffleResult) {
@@ -123,11 +198,8 @@ async function sendRaffleMessage(ctx: Context, raffle: RaffleResult) {
   const winningMembers = await getWinners(ctx, raffle);
   const alertable = await getAlertableWinners(ctx, winningMembers);
 
-  const winners = renderWinners(ctx, raffle, winningMembers);
-
   return await raffleChannel.send({
-    content: `${heading("Raffle Winners")}\n\n${winners.join("\n")}`,
-    embeds: await buildRaffleEmbeds(ctx, raffle),
+    ...(await buildRaffleMessage(ctx, raffle, winningMembers)),
     allowedMentions: { users: alertable },
   });
 }

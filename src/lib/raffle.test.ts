@@ -1,8 +1,17 @@
-import type { APIEmbed, EmbedBuilder } from "discord.js";
+import {
+  type APIComponentInContainer,
+  type APIContainerComponent,
+  ComponentType,
+  type ContainerBuilder,
+  MessageFlags,
+} from "discord.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import { renderSvg } from "../utils/svg.ts";
 import { fakeContext } from "../utils/testing.ts";
 import { postRaffleOnRollover } from "./raffle.ts";
+
+vi.mock("../utils/svg.ts", () => ({ renderSvg: vi.fn() }));
 
 const items: Record<number, { name: string }> = {
   1: { name: "Mr. Accessory" },
@@ -54,19 +63,43 @@ const raffle = {
 };
 
 function sentMessage() {
+  expect(send).toHaveBeenCalledTimes(1);
   return send.mock.calls[0][0] as {
-    content: string;
-    embeds: { toJSON(): APIEmbed }[];
+    components: ContainerBuilder[];
+    files: { name: string }[];
+    flags: number;
     allowedMentions: { users: string[] };
   };
 }
 
+function sentComponents(): APIComponentInContainer[] {
+  const [container] = sentMessage().components;
+  return (container.toJSON() as APIContainerComponent).components;
+}
+
+function textOf(component: APIComponentInContainer) {
+  if (component.type === ComponentType.TextDisplay) return component.content;
+  if (component.type === ComponentType.Section) {
+    return component.components.map((t) => t.content).join("\n");
+  }
+  return null;
+}
+
+function prizeHeadings() {
+  return sentComponents()
+    .map(textOf)
+    .filter((t) => t?.startsWith("## "))
+    .map((t) => t?.split("\n")[0]);
+}
+
 beforeEach(() => {
+  vi.mocked(renderSvg).mockRejectedValue(new Error("No browser in tests"));
   findItemById.mockImplementation((id: number) =>
     id in items
       ? {
           ...items[id],
-          addToEmbed: async (embed: EmbedBuilder) => embed.setDescription("…"),
+          getDescription: async () => `${items[id].name} description`,
+          getImagePath: () => `/itemimages/${id}.gif`,
         }
       : undefined,
   );
@@ -96,8 +129,9 @@ describe("postRaffleOnRollover", () => {
     const result = await postRaffleOnRollover(ctx);
 
     expect(result).toEqual({ channelId: "raffles", id: "message" });
-    const { content, embeds, allowedMentions } = sentMessage();
-    const lines = content.split("\n");
+    const { flags, allowedMentions } = sentMessage();
+    expect(flags).toBe(MessageFlags.IsComponentsV2);
+    const lines = textOf(sentComponents()[0])?.split("\n") ?? [];
     expect(lines[0]).toBe("# Raffle Winners");
     expect(lines[2]).toMatch(
       /^🥇 - \*\*Mr\. Accessory\*\* won by .*gausie \(#1197090\).* <@456> \(with 1,500 tickets\)$/,
@@ -105,11 +139,49 @@ describe("postRaffleOnRollover", () => {
     expect(lines[3]).toMatch(
       /^🥈 - \*\*Unknown item \(#3\)\*\* won by .*other \(#2\).*\(with 1,500 tickets\)$/,
     );
-    expect(embeds.map((e) => e.toJSON().title)).toEqual([
-      "Today's First Prize: Mr. Accessory",
-      "Today's Second Prize: Uncle Greenspan's Bathroom Finance Guide",
+    expect(prizeHeadings()).toEqual([
+      "## Today's First Prize: [Mr. Accessory](https://wiki.example)",
+      "## Today's Second Prize: [Uncle Greenspan's Bathroom Finance Guide](https://wiki.example)",
     ]);
     expect(allowedMentions).toEqual({ users: ["456"] });
+  });
+
+  test("shows each prize's description beside its picture", async () => {
+    await postRaffleOnRollover(ctx);
+
+    const first = sentComponents().find(
+      (c) => c.type === ComponentType.Section,
+    );
+    expect(first).toMatchObject({
+      components: [
+        { content: expect.stringContaining("Mr. Accessory description") },
+      ],
+      accessory: {
+        type: ComponentType.Thumbnail,
+        media: { url: expect.stringContaining("/itemimages/1.gif") },
+      },
+    });
+  });
+
+  test("shows prize pictures at their own size, padded out", async () => {
+    vi.mocked(renderSvg).mockResolvedValue(Buffer.from("png"));
+
+    await postRaffleOnRollover(ctx);
+
+    const thumbnails = sentComponents().flatMap((c) =>
+      c.type === ComponentType.Section ? [c.accessory] : [],
+    );
+    expect(thumbnails).toMatchObject([
+      { media: { url: "attachment://prize-1.png" } },
+      { media: { url: "attachment://prize-2.png" } },
+    ]);
+    expect(sentMessage().files.map((f) => f.name)).toEqual([
+      "prize-1.png",
+      "prize-2.png",
+    ]);
+    expect(vi.mocked(renderSvg).mock.calls[0][0]).toContain(
+      'width="30" height="30"',
+    );
   });
 
   test("only pings winners who have the listener role", async () => {
@@ -150,9 +222,10 @@ describe("postRaffleOnRollover", () => {
 
     await postRaffleOnRollover(ctx);
 
-    expect(sentMessage().embeds.map((e) => e.toJSON().title)).toEqual([
-      "First Prize: Rollover anticipation!",
-    ]);
+    expect(prizeHeadings()).toEqual(["## First Prize: Rollover anticipation!"]);
+    expect(sentComponents()).toContainEqual(
+      expect.objectContaining({ type: ComponentType.MediaGallery }),
+    );
     expect(createRaffle).not.toHaveBeenCalled();
     expect(createRaffleWin).not.toHaveBeenCalled();
   });
@@ -162,9 +235,9 @@ describe("postRaffleOnRollover", () => {
 
     await postRaffleOnRollover(ctx);
 
-    expect(sentMessage().embeds.map((e) => e.toJSON().title)).toEqual([
-      "Today's First Prize: Unknown item (#3)",
-      "Today's Second Prize: Unknown item (#4)",
+    expect(prizeHeadings()).toEqual([
+      "## Today's First Prize: Unknown item (#3)",
+      "## Today's Second Prize: Unknown item (#4)",
     ]);
   });
 
