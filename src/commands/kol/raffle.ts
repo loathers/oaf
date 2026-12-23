@@ -30,6 +30,15 @@ export async function execute(
   const raffle = await ctx.db.raffles.findRaffle(Number(daynumber));
 
   if (!raffle) {
+    // Nothing is recorded until the prizes are drawn, so posting now would
+    // post again on every /raffle until then
+    if (!prizesDrawn(await ctx.kol.raffle.getRaffle())) {
+      await interaction.editReply(
+        "Today's prizes haven't been drawn yet. Try again in a bit!",
+      );
+      return;
+    }
+
     // If the rollover post didn't work for whatever reason, just run it now
     await interaction.editReply(
       "Hey, thanks! Rollover post was missing so I'll post it now",
@@ -41,6 +50,10 @@ export async function execute(
   await interaction.editReply(
     `Results were posted here ${messageLink(ctx.config.RAFFLE_CHANNEL_ID, raffle.messageId, ctx.config.GUILD_ID)}`,
   );
+}
+
+function prizesDrawn(raffle: RaffleResult) {
+  return raffle.today.first !== null && raffle.today.second !== null;
 }
 
 async function trackRaffle(

@@ -122,6 +122,20 @@ describe("/raffle", () => {
     );
     expect(send).toHaveBeenCalledTimes(1);
   });
+
+  test("doesn't post before today's prizes are drawn", async () => {
+    getRaffle.mockResolvedValue({
+      ...raffle,
+      today: { first: null, second: null },
+    });
+
+    const { editReply } = await raffleCommand();
+
+    expect(editReply).toHaveBeenCalledWith(
+      "Today's prizes haven't been drawn yet. Try again in a bit!",
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
 });
 
 describe("postRaffleOnRollover", () => {
