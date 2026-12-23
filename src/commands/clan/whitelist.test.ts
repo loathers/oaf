@@ -28,7 +28,9 @@ async function whitelist(player: string, roles = ["20"]) {
 
 describe("/whitelist", () => {
   test("ignores interactions outside the guild", async () => {
-    const fake = fakeInteraction({ options: { player: "<@123>" } });
+    const fake = fakeInteraction({
+      options: { player: "<@141813190901137408>" },
+    });
 
     await execute(fake.interaction, ctx);
 
@@ -37,7 +39,9 @@ describe("/whitelist", () => {
   });
 
   test("refuses members without a whitelisting role", async () => {
-    const { reply, deferReply } = await whitelist("<@123>", ["30"]);
+    const { reply, deferReply } = await whitelist("<@141813190901137408>", [
+      "30",
+    ]);
 
     expect(reply).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -57,14 +61,26 @@ describe("/whitelist", () => {
     expect(addPlayerToWhitelist).not.toHaveBeenCalled();
   });
 
+  test("accepts a nickname mention", async () => {
+    findPlayerWithRaffleWins.mockResolvedValue(null);
+
+    await whitelist("<@!141813190901137408>");
+
+    expect(findPlayerWithRaffleWins).toHaveBeenCalledWith({
+      discordId: "141813190901137408",
+    });
+  });
+
   test("says when the user hasn't claimed an account", async () => {
     findPlayerWithRaffleWins.mockResolvedValue(null);
 
-    const { editReply } = await whitelist("<@123>");
+    const { editReply } = await whitelist("<@141813190901137408>");
 
-    expect(findPlayerWithRaffleWins).toHaveBeenCalledWith({ discordId: "123" });
+    expect(findPlayerWithRaffleWins).toHaveBeenCalledWith({
+      discordId: "141813190901137408",
+    });
     expect(editReply).toHaveBeenCalledWith(
-      "Couldn't find a kol account associated with discord user <@123>",
+      "Couldn't find a kol account associated with discord user <@141813190901137408>",
     );
     expect(addPlayerToWhitelist).not.toHaveBeenCalled();
   });
@@ -75,7 +91,7 @@ describe("/whitelist", () => {
       playerName: "gausie",
     });
 
-    const { editReply } = await whitelist("<@123>");
+    const { editReply } = await whitelist("<@141813190901137408>");
 
     expect(addPlayerToWhitelist.mock.calls).toEqual([
       [1197090, 2047008362, 2],

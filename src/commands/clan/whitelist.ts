@@ -6,7 +6,7 @@ import {
 
 import type { Context } from "../../context.ts";
 import { DUNGEON_CLANS } from "../../features/dungeonClans.ts";
-import { findPlayer } from "../../features/identifyPlayer.ts";
+import { findPlayer, parseMention } from "../../features/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("whitelist")
@@ -44,13 +44,15 @@ export async function execute(
 
   const input = interaction.options.getString("player", true);
 
-  if (!input.match(/^<@\d+>$/)) {
+  const discordId = parseMention(input);
+
+  if (!discordId) {
     return void (await interaction.editReply(
       `Can only whitelist via user mention, and I don't see a user mention in the string ${input}`,
     ));
   }
 
-  const player = await findPlayer(ctx, { discordId: input.slice(2, -1) });
+  const player = await findPlayer(ctx, { discordId });
 
   if (!player) {
     return void (await interaction.editReply(

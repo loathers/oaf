@@ -81,6 +81,17 @@ describe("identifyPlayer", () => {
     });
   });
 
+  test("resolves a nickname mention", async () => {
+    findPlayerWithRaffleWins.mockResolvedValue({ playerId: 1197090 });
+    resolve.mockResolvedValue(GAUSIE);
+
+    await identifyPlayer(ctx, `<@!${DISCORD_ID}>`);
+
+    expect(findPlayerWithRaffleWins).toHaveBeenCalledWith({
+      discordId: DISCORD_ID,
+    });
+  });
+
   test("only treats input that is nothing but a mention as one", async () => {
     resolve.mockResolvedValue(null);
 
