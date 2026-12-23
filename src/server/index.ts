@@ -53,6 +53,9 @@ const app = express();
 
 app.set("trust proxy", true);
 
+// Before the subdomain routing so the container health check works on any host
+app.get("/health", (_req, res) => void res.send("ok"));
+
 app.use((req, res, next) => {
   const subdomain = req.hostname.split(".")[0];
   switch (subdomain) {

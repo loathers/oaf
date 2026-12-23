@@ -1,8 +1,9 @@
 FROM node:26-slim
 
-# Install system Chromium and fonts for Puppeteer rendering
+# Chromium and fonts for Puppeteer rendering; curl for Coolify's health check
 RUN apt-get update && apt-get install -y --no-install-recommends \
     chromium \
+    curl \
     fonts-liberation \
     fonts-noto-color-emoji \
     && rm -rf /var/lib/apt/lists/*
