@@ -17,7 +17,7 @@ import type {
 
 import { createEmbed } from "../../clients/discord.ts";
 import type { Context } from "../../context.ts";
-import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
+import { DUNGEON_RUNNING_CLANS } from "../../kol/dungeonClans.ts";
 import { pluralize } from "../../utils/general.ts";
 
 export const data = new SlashCommandBuilder()

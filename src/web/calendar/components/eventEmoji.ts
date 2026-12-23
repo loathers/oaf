@@ -1,4 +1,4 @@
-import { TIME_TWITCHING_TOWER } from "../../../features/timeTwitchingTower.ts";
+import { TIME_TWITCHING_TOWER } from "../../../kol/timeTwitchingTower.ts";
 import type {
   MrStoreItemEvent,
   PvpSeasonInfo,

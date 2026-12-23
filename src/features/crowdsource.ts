@@ -14,7 +14,7 @@ import {
   CONSENSUS_THRESHOLD,
   DAILY_GLOBALS,
   updateGlobalsMessage,
-} from "./dailyGlobals.ts";
+} from "../lib/dailyGlobals.ts";
 
 function isInquorateUnanimous(summary: SubmissionSummary) {
   return summary.topCount === summary.totalCount;

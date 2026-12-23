@@ -4,7 +4,7 @@ import * as z from "zod";
 
 import type { Database } from "../../../../clients/database/client.ts";
 import type { Context } from "../../../../context.ts";
-import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.ts";
+import { DAILY_GLOBALS } from "../../../../lib/dailyGlobals.ts";
 import type { ApiError } from "../../../../utils/json.ts";
 
 export type IgnoreResponse = { ok: true };

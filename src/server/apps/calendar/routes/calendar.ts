@@ -6,11 +6,11 @@ import {
 } from "kol.js/domains/MayamCalendar";
 import * as z from "zod";
 import type { Context } from "../../../../context.ts";
-import { DAILY_GLOBALS, parseSocp } from "../../../../features/dailyGlobals.ts";
 import {
   getTowerOpenGamedays,
   TIME_TWITCHING_TOOLBELT,
-} from "../../../../features/timeTwitchingTower.ts";
+} from "../../../../kol/timeTwitchingTower.ts";
+import { DAILY_GLOBALS, parseSocp } from "../../../../lib/dailyGlobals.ts";
 import type {
   CalendarData,
   MrStoreItemEvent,

@@ -6,7 +6,7 @@ import {
 
 import { createEmbed } from "../../clients/discord.ts";
 import type { Context } from "../../context.ts";
-import { pizzaTree } from "../../features/pizza.ts";
+import { pizzaTree } from "../../kol/pizza.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("pizza")

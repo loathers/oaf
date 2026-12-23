@@ -6,8 +6,8 @@ import { JoinClanError } from "kol.js";
 import { RaidLogMissingError } from "kol.js/domains/ClanDungeon";
 import { DreadsylvaniaRaid } from "kol.js/domains/Dreadsylvania";
 import type { Context } from "../../context.ts";
-import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
-import { identifyPlayer } from "../../features/identifyPlayer.ts";
+import { DUNGEON_RUNNING_CLANS } from "../../kol/dungeonClans.ts";
+import { identifyPlayer } from "../../lib/identifyPlayer.ts";
 import { columnsByMaxLength, formatPlayer } from "../../utils/discord.ts";
 import { pluralize } from "../../utils/general.ts";
 

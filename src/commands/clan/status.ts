@@ -6,7 +6,7 @@ import {
 } from "discord.js";
 import { JoinClanError } from "kol.js";
 import type { Context } from "../../context.ts";
-import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
+import { DUNGEON_RUNNING_CLANS } from "../../kol/dungeonClans.ts";
 import { pluralize } from "../../utils/general.ts";
 
 async function constructDreadStatusMessage(ctx: Context): Promise<{

@@ -4,7 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import type { Context } from "../../context.ts";
-import { identifyPlayer } from "../../features/identifyPlayer.ts";
+import { identifyPlayer } from "../../lib/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("done")

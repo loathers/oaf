@@ -10,7 +10,7 @@ import {
   formatTopicEmbed,
   type LibramTopic,
   resolveReference,
-} from "../../features/libram.ts";
+} from "../../lib/libram.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("libram")

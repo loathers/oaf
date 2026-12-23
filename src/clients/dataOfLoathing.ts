@@ -8,7 +8,7 @@ import {
 } from "data-of-loathing";
 import type { EmbedBuilder } from "discord.js";
 import { cleanString, toWikiLink } from "kol.js";
-import { pizzaTree } from "../features/pizza.ts";
+import { pizzaTree } from "../kol/pizza.ts";
 import {
   Effect,
   Familiar,

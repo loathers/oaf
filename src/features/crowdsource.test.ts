@@ -37,7 +37,7 @@ const { updateGlobalsMessage } = vi.hoisted(() => ({
   updateGlobalsMessage: vi.fn(),
 }));
 
-vi.mock("./dailyGlobals.ts", () => ({
+vi.mock("../lib/dailyGlobals.ts", () => ({
   CONSENSUS_THRESHOLD: 5,
   DAILY_GLOBALS: [
     { key: "snootee", displayName: "Chez Snootée", crowdsourced: true },

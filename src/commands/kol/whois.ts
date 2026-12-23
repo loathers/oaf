@@ -11,7 +11,7 @@ import {
 import type { KoLElement } from "kol.js";
 import { createEmbed } from "../../clients/discord.ts";
 import type { Context } from "../../context.ts";
-import { findPlayer, identifyPlayer } from "../../features/identifyPlayer.ts";
+import { findPlayer, identifyPlayer } from "../../lib/identifyPlayer.ts";
 import { ELEMENT_EMOJI, formatPlayer } from "../../utils/discord.ts";
 import { toMuseumLink, toSamsaraLink } from "../../utils/general.ts";
 import { renderSvg } from "../../utils/svg.ts";

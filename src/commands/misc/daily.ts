@@ -13,13 +13,13 @@ import {
 import { LoathingDate, toWikiLink } from "kol.js";
 import { MrStoreUrgency } from "kol.js/domains/MrStore";
 import type { Context } from "../../context.ts";
-import { buildGlobals } from "../../features/dailyGlobals.ts";
-import { checkStore } from "../../features/mrStore.ts";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
   TIME_TWITCHING_TOWER,
-} from "../../features/timeTwitchingTower.ts";
+} from "../../kol/timeTwitchingTower.ts";
+import { buildGlobals } from "../../lib/dailyGlobals.ts";
+import { checkStore } from "../../lib/mrStore.ts";
 import { formatPlayer } from "../../utils/discord.ts";
 import { getRandom, lf, pluralize } from "../../utils/general.ts";
 import { renderSvg } from "../../utils/svg.ts";

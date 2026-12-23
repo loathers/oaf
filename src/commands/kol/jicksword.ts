@@ -7,7 +7,7 @@ import { SwordOfProceduralGeneration } from "kol.js/domains/SwordOfProceduralGen
 
 import { createEmbed } from "../../clients/discord.ts";
 import type { Context } from "../../context.ts";
-import { identifyPlayerOrSelf } from "../../features/identifyPlayer.ts";
+import { identifyPlayerOrSelf } from "../../lib/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("jicksword")

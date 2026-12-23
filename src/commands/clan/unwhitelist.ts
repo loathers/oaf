@@ -5,8 +5,8 @@ import {
 } from "discord.js";
 
 import type { Context } from "../../context.ts";
-import { DUNGEON_CLANS } from "../../features/dungeonClans.ts";
-import { identifyPlayer } from "../../features/identifyPlayer.ts";
+import { DUNGEON_CLANS } from "../../kol/dungeonClans.ts";
+import { identifyPlayer } from "../../lib/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("unwhitelist")

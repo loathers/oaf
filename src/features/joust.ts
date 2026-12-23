@@ -11,7 +11,7 @@ import type { Context } from "../context.ts";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
-} from "./timeTwitchingTower.ts";
+} from "../kol/timeTwitchingTower.ts";
 
 // Results older than this (e.g. history seen after downtime) are recorded but
 // not announced.
