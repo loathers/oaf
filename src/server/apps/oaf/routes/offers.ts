@@ -1,8 +1,5 @@
 import { type Response, Router } from "express";
-import { database } from "../../../../clients/database/client.ts";
-import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
-
-export const offersRouter = Router();
+import type { Context } from "../../../../context.ts";
 
 export type OffersResponse = {
   offers: {
@@ -13,18 +10,24 @@ export type OffersResponse = {
   }[];
 };
 
-offersRouter.get("/", async (_req, res: Response<OffersResponse>) => {
-  const offers = await database.offers.getAllOffersWithBuyers();
+export function offersRouter(ctx: Context) {
+  const router = Router();
 
-  res.json({
-    offers: offers.map((o) => ({
-      itemId: o.itemId,
-      price: Number(o.price),
-      itemName: dataOfLoathingClient.findItemById(o.itemId)?.name ?? "Unknown",
-      buyer: {
-        playerId: o.playerId,
-        playerName: o.playerName,
-      },
-    })),
+  router.get("/", async (_req, res: Response<OffersResponse>) => {
+    const offers = await ctx.db.offers.getAllOffersWithBuyers();
+
+    res.json({
+      offers: offers.map((o) => ({
+        itemId: o.itemId,
+        price: Number(o.price),
+        itemName: ctx.dol.findItemById(o.itemId)?.name ?? "Unknown",
+        buyer: {
+          playerId: o.playerId,
+          playerName: o.playerName,
+        },
+      })),
+    });
   });
-});
+
+  return router;
+}

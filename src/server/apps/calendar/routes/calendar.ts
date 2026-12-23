@@ -5,8 +5,7 @@ import {
   MayamCalendar,
 } from "kol.js/domains/MayamCalendar";
 import * as z from "zod";
-import { database } from "../../../../clients/database/client.ts";
-import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
+import type { Context } from "../../../../context.ts";
 import { DAILY_GLOBALS, parseSocp } from "../../../../features/dailyGlobals.ts";
 import {
   getTowerOpenGamedays,
@@ -22,10 +21,10 @@ import type {
 
 const numberFormat = new Intl.NumberFormat();
 
-function renderRestaurantItem(data: string): TextSegment[] {
-  const item = dataOfLoathingClient.findItemByName(data);
+function renderRestaurantItem(ctx: Context, data: string): TextSegment[] {
+  const item = ctx.dol.findItemByName(data);
   if (!item) return [{ text: data }];
-  const wikiLink = dataOfLoathingClient.getWikiLink(item);
+  const wikiLink = ctx.dol.getWikiLink(item);
   const price = item.autosell * 3;
   return [
     { text: data, href: wikiLink ?? undefined },
@@ -33,11 +32,11 @@ function renderRestaurantItem(data: string): TextSegment[] {
   ];
 }
 
-function renderSocp(data: string): TextSegment[] {
+function renderSocp(ctx: Context, data: string): TextSegment[] {
   const { itemId, price } = parseSocp(data);
-  const item = dataOfLoathingClient.findItemById(itemId);
+  const item = ctx.dol.findItemById(itemId);
   if (!item) return [{ text: data }];
-  const wikiLink = dataOfLoathingClient.getWikiLink(item);
+  const wikiLink = ctx.dol.getWikiLink(item);
   const itemName = new LoathingDate().isAprilFools()
     ? "Uncle Hobo's epic beard"
     : item.name;
@@ -47,14 +46,14 @@ function renderSocp(data: string): TextSegment[] {
   ];
 }
 
-function renderVoteMonster(data: string): TextSegment[] {
-  const monster = dataOfLoathingClient.findMonsterByName(data);
+function renderVoteMonster(ctx: Context, data: string): TextSegment[] {
+  const monster = ctx.dol.findMonsterByName(data);
   if (!monster) return [{ text: data }];
-  const wikiLink = dataOfLoathingClient.getWikiLink(monster);
+  const wikiLink = ctx.dol.getWikiLink(monster);
   return [{ text: data, href: wikiLink ?? undefined }];
 }
 
-function renderJickJar(data: string): TextSegment[] {
+function renderJickJar(_ctx: Context, data: string): TextSegment[] {
   return [
     { text: `players whose id % 23 = ${data} can make a ` },
     {
@@ -64,7 +63,7 @@ function renderJickJar(data: string): TextSegment[] {
   ];
 }
 
-function renderG9(data: string): TextSegment[] {
+function renderG9(_ctx: Context, data: string): TextSegment[] {
   return [
     {
       text: `+${data}% all stats`,
@@ -73,34 +72,38 @@ function renderG9(data: string): TextSegment[] {
   ];
 }
 
-const RENDERERS: Record<string, (data: string) => TextSegment[]> = {
-  snootee: renderRestaurantItem,
-  microbrewery: renderRestaurantItem,
-  socp: renderSocp,
-  votemonster: renderVoteMonster,
-  jickjar: renderJickJar,
-  g9: renderG9,
-};
+const RENDERERS: Record<string, (ctx: Context, data: string) => TextSegment[]> =
+  {
+    snootee: renderRestaurantItem,
+    microbrewery: renderRestaurantItem,
+    socp: renderSocp,
+    votemonster: renderVoteMonster,
+    jickjar: renderJickJar,
+    g9: renderG9,
+  };
 
-function renderDaily(key: string, value: string): TextSegment[] {
+function renderDaily(ctx: Context, key: string, value: string): TextSegment[] {
   const renderer = RENDERERS[key];
   if (!renderer) return [{ text: value }];
   try {
-    return renderer(value);
+    return renderer(ctx, value);
   } catch {
     return [{ text: value }];
   }
 }
 
-async function getYamBattery(gameday: number): Promise<YamBatteryEffect[]> {
+async function getYamBattery(
+  ctx: Context,
+  gameday: number,
+): Promise<YamBatteryEffect[]> {
   const rolls = await MayamCalendar.getYamBatteryEffects(gameday);
   return [...rolls].map(({ duration, effect: rolled }) => {
     // Re-look-up through our own client for the wiki link and modifiers
-    const effect = dataOfLoathingClient.findEffectById(rolled.id);
+    const effect = ctx.dol.findEffectById(rolled.id);
     return {
       duration,
       name: effect?.name ?? rolled.name,
-      wikiLink: effect ? dataOfLoathingClient.getWikiLink(effect) : null,
+      wikiLink: effect ? ctx.dol.getWikiLink(effect) : null,
       // Modifiers that vary by player are stored as an unevaluated expression
       modifiers: (effect?.modifiers ?? []).map(
         (m) => `${m.name}: ${m.value.replace(/\[.+?]/g, "??")}`,
@@ -114,153 +117,158 @@ const EPOCH_MS = LoathingDate.EPOCH.getTime();
 const dateToGameday = (d: Date) =>
   Math.floor((d.getTime() - EPOCH_MS) / DAY_MS);
 
-export const calendarRouter = Router();
-
 const querySchema = z
   .object({ from: z.coerce.number().int(), to: z.coerce.number().int() })
   .refine(({ from, to }) => from <= to, "from must not be after to")
   .refine(({ from, to }) => to - from <= 400, "Range too large (max 400 days)");
 
-calendarRouter.get("/", async (req, res: Response<CalendarData>) => {
-  const { from, to } = querySchema.parse(req.query);
+export function calendarRouter(ctx: Context) {
+  const router = Router();
 
-  const fromDate = new Date(EPOCH_MS + from * DAY_MS);
-  const toDate = new Date(EPOCH_MS + (to + 1) * DAY_MS);
+  router.get("/", async (req, res: Response<CalendarData>) => {
+    const { from, to } = querySchema.parse(req.query);
 
-  const [dailies, raffles, mrStoreItems, toolbeltSpans, pvpSeasonRows] =
-    await Promise.all([
-      database.dailies.getDailiesForGamedayRange(from, to),
-      database.raffles.getRafflesForGamedayRange(from, to),
-      database.mrStore.getMrStoreItemEventsForDateRange(fromDate, toDate),
-      database.mrStore.getMrStoreItemsForDateRange(
-        fromDate,
-        toDate,
-        TIME_TWITCHING_TOOLBELT,
+    const fromDate = new Date(EPOCH_MS + from * DAY_MS);
+    const toDate = new Date(EPOCH_MS + (to + 1) * DAY_MS);
+
+    const [dailies, raffles, mrStoreItems, toolbeltSpans, pvpSeasonRows] =
+      await Promise.all([
+        ctx.db.dailies.getDailiesForGamedayRange(from, to),
+        ctx.db.raffles.getRafflesForGamedayRange(from, to),
+        ctx.db.mrStore.getMrStoreItemEventsForDateRange(fromDate, toDate),
+        ctx.db.mrStore.getMrStoreItemsForDateRange(
+          fromDate,
+          toDate,
+          TIME_TWITCHING_TOOLBELT,
+        ),
+        ctx.db.pvp.getPvpSeasonsForDateRange(fromDate, toDate),
+      ]);
+
+    const dailyDisplayNames = new Map(
+      DAILY_GLOBALS.map((g) => [g.key, g.displayName]),
+    );
+
+    const dailiesByGameday = Map.groupBy(dailies, (d) => d.gameday);
+
+    const mrStoreItemEvents: Record<number, MrStoreItemEvent[]> = {};
+    const pushEvent = (gameday: number, event: MrStoreItemEvent) => {
+      mrStoreItemEvents[gameday] ??= [];
+      mrStoreItemEvents[gameday].push(event);
+    };
+
+    for (const item of mrStoreItems) {
+      // The toolbelt is represented as a "Time-Twitching Tower is open" span
+      // instead of added/removed point events
+      if (item.itemName === TIME_TWITCHING_TOOLBELT) continue;
+      if (item.addedToStore) {
+        pushEvent(dateToGameday(item.addedToStore), {
+          itemName: item.itemName,
+          itemImage: item.itemImage,
+          type: "added",
+          time: item.addedToStore.toISOString(),
+        });
+      }
+      if (item.removedFromStore) {
+        pushEvent(dateToGameday(item.removedFromStore), {
+          itemName: item.itemName,
+          itemImage: item.itemImage,
+          type: "removed",
+          time: item.removedFromStore.toISOString(),
+        });
+      }
+      if (item.distributedToSubscribers) {
+        pushEvent(dateToGameday(item.distributedToSubscribers), {
+          itemName: item.itemName,
+          itemImage: item.itemImage,
+          type: "distributed",
+          time: item.distributedToSubscribers.toISOString(),
+        });
+      }
+    }
+
+    const eventOrder = { distributed: 0, added: 1, removed: 2 };
+    for (const events of Object.values(mrStoreItemEvents)) {
+      events.sort((a, b) => eventOrder[a.type] - eventOrder[b.type]);
+    }
+
+    const towerOpenDays = getTowerOpenGamedays(
+      toolbeltSpans,
+      from,
+      to,
+      LoathingDate.gameDayFromRealDate(new Date()),
+    );
+
+    const pvpSeasons: Record<number, PvpSeasonInfo> = Object.fromEntries(
+      pvpSeasonRows.map((s) => [
+        dateToGameday(s.startDate),
+        { seasonNumber: s.seasonNumber, seasonName: s.seasonName },
+      ]),
+    );
+
+    const yamBatteryDays: number[] = [];
+    for (
+      let gameday = Math.max(from, MAYAM_CALENDAR_START_GAMEDAY);
+      gameday <= to;
+      gameday++
+    ) {
+      yamBatteryDays.push(gameday);
+    }
+    const yamBattery = Object.fromEntries(
+      await Promise.all(
+        yamBatteryDays.map(
+          async (gameday) =>
+            [gameday, await getYamBattery(ctx, gameday)] as const,
+        ),
       ),
-      database.pvp.getPvpSeasonsForDateRange(fromDate, toDate),
-    ]);
+    );
 
-  const dailyDisplayNames = new Map(
-    DAILY_GLOBALS.map((g) => [g.key, g.displayName]),
-  );
-
-  const dailiesByGameday = Map.groupBy(dailies, (d) => d.gameday);
-
-  const mrStoreItemEvents: Record<number, MrStoreItemEvent[]> = {};
-  const pushEvent = (gameday: number, event: MrStoreItemEvent) => {
-    mrStoreItemEvents[gameday] ??= [];
-    mrStoreItemEvents[gameday].push(event);
-  };
-
-  for (const item of mrStoreItems) {
-    // The toolbelt is represented as a "Time-Twitching Tower is open" span
-    // instead of added/removed point events
-    if (item.itemName === TIME_TWITCHING_TOOLBELT) continue;
-    if (item.addedToStore) {
-      pushEvent(dateToGameday(item.addedToStore), {
-        itemName: item.itemName,
-        itemImage: item.itemImage,
-        type: "added",
-        time: item.addedToStore.toISOString(),
-      });
-    }
-    if (item.removedFromStore) {
-      pushEvent(dateToGameday(item.removedFromStore), {
-        itemName: item.itemName,
-        itemImage: item.itemImage,
-        type: "removed",
-        time: item.removedFromStore.toISOString(),
-      });
-    }
-    if (item.distributedToSubscribers) {
-      pushEvent(dateToGameday(item.distributedToSubscribers), {
-        itemName: item.itemName,
-        itemImage: item.itemImage,
-        type: "distributed",
-        time: item.distributedToSubscribers.toISOString(),
-      });
-    }
-  }
-
-  const eventOrder = { distributed: 0, added: 1, removed: 2 };
-  for (const events of Object.values(mrStoreItemEvents)) {
-    events.sort((a, b) => eventOrder[a.type] - eventOrder[b.type]);
-  }
-
-  const towerOpenDays = getTowerOpenGamedays(
-    toolbeltSpans,
-    from,
-    to,
-    LoathingDate.gameDayFromRealDate(new Date()),
-  );
-
-  const pvpSeasons: Record<number, PvpSeasonInfo> = Object.fromEntries(
-    pvpSeasonRows.map((s) => [
-      dateToGameday(s.startDate),
-      { seasonNumber: s.seasonNumber, seasonName: s.seasonName },
-    ]),
-  );
-
-  const yamBatteryDays: number[] = [];
-  for (
-    let gameday = Math.max(from, MAYAM_CALENDAR_START_GAMEDAY);
-    gameday <= to;
-    gameday++
-  ) {
-    yamBatteryDays.push(gameday);
-  }
-  const yamBattery = Object.fromEntries(
-    await Promise.all(
-      yamBatteryDays.map(
-        async (gameday) => [gameday, await getYamBattery(gameday)] as const,
+    const result: CalendarData = {
+      dailies: Object.fromEntries(
+        [...dailiesByGameday.entries()].map(([gameday, entries]) => [
+          gameday,
+          entries.flatMap((e) => {
+            const displayName = dailyDisplayNames.get(e.key);
+            if (displayName === undefined) return [];
+            return [
+              {
+                key: e.key,
+                displayName,
+                value: e.value,
+                rendered: renderDaily(ctx, e.key, e.value),
+                thresholdReached: e.thresholdReached,
+              },
+            ];
+          }),
+        ]),
       ),
-    ),
-  );
-
-  const result: CalendarData = {
-    dailies: Object.fromEntries(
-      [...dailiesByGameday.entries()].map(([gameday, entries]) => [
-        gameday,
-        entries.flatMap((e) => {
-          const displayName = dailyDisplayNames.get(e.key);
-          if (displayName === undefined) return [];
+      raffles: Object.fromEntries(
+        raffles.map((r) => {
+          const firstItem = ctx.dol.findItemById(r.firstPrize);
+          const secondItem = ctx.dol.findItemById(r.secondPrize);
           return [
+            r.gameday,
             {
-              key: e.key,
-              displayName,
-              value: e.value,
-              rendered: renderDaily(e.key, e.value),
-              thresholdReached: e.thresholdReached,
+              firstPrize: {
+                id: r.firstPrize,
+                name: firstItem?.name ?? `Unknown item #${r.firstPrize}`,
+              },
+              secondPrize: {
+                id: r.secondPrize,
+                name: secondItem?.name ?? `Unknown item #${r.secondPrize}`,
+              },
+              winners: r.winners,
             },
           ];
         }),
-      ]),
-    ),
-    raffles: Object.fromEntries(
-      raffles.map((r) => {
-        const firstItem = dataOfLoathingClient.findItemById(r.firstPrize);
-        const secondItem = dataOfLoathingClient.findItemById(r.secondPrize);
-        return [
-          r.gameday,
-          {
-            firstPrize: {
-              id: r.firstPrize,
-              name: firstItem?.name ?? `Unknown item #${r.firstPrize}`,
-            },
-            secondPrize: {
-              id: r.secondPrize,
-              name: secondItem?.name ?? `Unknown item #${r.secondPrize}`,
-            },
-            winners: r.winners,
-          },
-        ];
-      }),
-    ),
-    mrStoreItemEvents,
-    towerOpenDays,
-    pvpSeasons,
-    yamBattery,
-  };
+      ),
+      mrStoreItemEvents,
+      towerOpenDays,
+      pvpSeasons,
+      yamBattery,
+    };
 
-  res.json(result);
-});
+    res.json(result);
+  });
+
+  return router;
+}

@@ -1,12 +1,17 @@
 import { Router } from "express";
-
-import { config } from "../../config.ts";
+import type { Context } from "../../context.ts";
 import { eggnetRouter } from "./eggnet.ts";
 import { requireToken } from "./requireToken.ts";
 import { samsaraRouter } from "./samsara.ts";
 import { subsRouter } from "./subs.ts";
 
-export const webhooksRouter = Router()
-  .use("/subsrolling", requireToken(config.SUBS_ROLLING_TOKEN), subsRouter)
-  .use("/samsara", requireToken(config.SAMSARA_TOKEN), samsaraRouter)
-  .use("/eggnet", requireToken(config.EGGNET_TOKEN), eggnetRouter);
+export function webhooksRouter(ctx: Context) {
+  return Router()
+    .use(
+      "/subsrolling",
+      requireToken(ctx.config.SUBS_ROLLING_TOKEN),
+      subsRouter(ctx),
+    )
+    .use("/samsara", requireToken(ctx.config.SAMSARA_TOKEN), samsaraRouter(ctx))
+    .use("/eggnet", requireToken(ctx.config.EGGNET_TOKEN), eggnetRouter(ctx));
+}

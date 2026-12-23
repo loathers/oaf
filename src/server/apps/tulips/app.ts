@@ -10,7 +10,7 @@ import { pricesRouter } from "./routes/prices.ts";
 
 export function createTulipsApp(
   viteDevServer: ViteDevServer | null,
-  _ctx: Context,
+  ctx: Context,
 ): Express {
   const app = express();
 
@@ -18,7 +18,7 @@ export function createTulipsApp(
     .use(cors())
     .use(viteDevServer ? viteDevServer.middlewares : serveBuiltAssets())
     .get("/favicon.ico", (_req, res) => void res.send())
-    .use("/api/prices", pricesRouter)
+    .use("/api/prices", pricesRouter(ctx))
     // SPA fallback
     .get("*path", spaFallback(viteDevServer, "tulips"))
     .use(errorHandler);

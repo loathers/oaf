@@ -3,16 +3,15 @@ import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 import * as z from "zod";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
-import { createEmbed, discordClient } from "../../clients/discord.ts";
-import { config } from "../../config.ts";
+import { createEmbed } from "../../clients/discord.ts";
+import type { Context } from "../../context.ts";
 import { fetchWithRetry } from "../../utils/general.ts";
 
 const bodySchema = z.object({
   monsterId: z.number(),
 });
 
-async function getNextMonster() {
+async function getNextMonster(ctx: Context) {
   const response = await fetchWithRetry(
     "https://eggnet.loathers.net/status",
     {},
@@ -20,58 +19,57 @@ async function getNextMonster() {
   const json = (await response.json()) as { eggs: Record<number, number> };
   const closest = Object.entries(json.eggs)
     .filter(([, count]) => count < 100)
-    .filter(
-      ([id]) =>
-        dataOfLoathingClient.findMonsterById(Number(id))?.copyable ?? true,
-    )
+    .filter(([id]) => ctx.dol.findMonsterById(Number(id))?.copyable ?? true)
     .reduce((acc, e) => (e[1] > acc[1] ? e : acc));
   return [Number(closest[0]), closest[1]] as const;
 }
 
-export const eggnetRouter = Router();
+export function eggnetRouter(ctx: Context) {
+  const router = Router();
 
-eggnetRouter.post("/", async (req, res) => {
-  const body = bodySchema.parse(req.body);
-  const { monsterId } = body;
-  const guild = await discordClient.guilds.fetch(config.GUILD_ID);
-  const iotmChannel = guild?.channels.cache.get(config.IOTM_CHANNEL_ID);
+  router.post("/", async (req, res) => {
+    const body = bodySchema.parse(req.body);
+    const { monsterId } = body;
+    const guild = await ctx.discord.guilds.fetch(ctx.config.GUILD_ID);
+    const iotmChannel = guild?.channels.cache.get(ctx.config.IOTM_CHANNEL_ID);
 
-  if (!iotmChannel?.isTextBased()) {
-    await discordClient.alert(
-      "Someone has tried to hit an Eggnet webhook but the guild or iotm channel are incorrectly configured",
-    );
-    throw new Error("Something is configured wrong");
-  }
+    if (!iotmChannel?.isTextBased()) {
+      await ctx.discord.alert(
+        "Someone has tried to hit an Eggnet webhook but the guild or iotm channel are incorrectly configured",
+      );
+      throw new Error("Something is configured wrong");
+    }
 
-  const monster = dataOfLoathingClient.findMonsterById(monsterId);
+    const monster = ctx.dol.findMonsterById(monsterId);
 
-  if (!monster) {
-    await discordClient.alert(
-      `Eggnet reported monster with id ${monsterId} was completed, but they're not in our database`,
-    );
-    throw new Error("Something is configured wrong");
-  }
+    if (!monster) {
+      await ctx.discord.alert(
+        `Eggnet reported monster with id ${monsterId} was completed, but they're not in our database`,
+      );
+      throw new Error("Something is configured wrong");
+    }
 
-  let content = `Huh? ${monster.name} came out of its egg 🥚! New monster available in the ${hyperlink("Mimic DNA Bank", "https://eggnet.loathers.net")}.`;
+    let content = `Huh? ${monster.name} came out of its egg 🥚! New monster available in the ${hyperlink("Mimic DNA Bank", "https://eggnet.loathers.net")}.`;
 
-  const [nextMonsterId, nextEggs] = await getNextMonster();
-  const nextMonster = dataOfLoathingClient.findMonsterById(nextMonsterId);
+    const [nextMonsterId, nextEggs] = await getNextMonster(ctx);
+    const nextMonster = ctx.dol.findMonsterById(nextMonsterId);
 
-  if (nextMonster) {
-    const r = 100 - nextEggs;
-    content += ` Time to go work on ${nextMonster.name}, who only needs ${r} more egg${r === 1 ? "" : "s"}!`;
-  }
+    if (nextMonster) {
+      const r = 100 - nextEggs;
+      content += ` Time to go work on ${nextMonster.name}, who only needs ${r} more egg${r === 1 ? "" : "s"}!`;
+    }
 
-  const embed = createEmbed();
-  embed
-    .setTitle(monster.name)
-    .setURL(dataOfLoathingClient.getWikiLink(monster));
-  await monster.addToEmbed(embed);
+    const embed = createEmbed();
+    embed.setTitle(monster.name).setURL(ctx.dol.getWikiLink(monster));
+    await monster.addToEmbed(embed);
 
-  await iotmChannel.send({
-    content,
-    embeds: [embed],
+    await iotmChannel.send({
+      content,
+      embeds: [embed],
+    });
+
+    return void res.status(StatusCodes.OK).json({ success: "true" });
   });
 
-  return void res.status(StatusCodes.OK).json({ success: "true" });
-});
+  return router;
+}

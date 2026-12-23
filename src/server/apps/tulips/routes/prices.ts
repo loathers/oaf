@@ -1,10 +1,8 @@
 import { startOfYear, sub } from "date-fns";
 import { type Response, Router } from "express";
 import * as z from "zod";
-import { database } from "../../../../clients/database/client.ts";
+import type { Context } from "../../../../context.ts";
 import { RANGES, type Range } from "../types.ts";
-
-export const pricesRouter = Router();
 
 const querySchema = z.object({
   range: z.enum(Object.keys(RANGES) as [Range, ...Range[]]).catch("1D"),
@@ -21,42 +19,48 @@ export type PricesResponse = {
   }[];
 };
 
-pricesRouter.get("/", async (req, res: Response<PricesResponse>) => {
-  const { range } = querySchema.parse(req.query);
-  const config = RANGES[range];
-  const since =
-    config.duration === "YTD"
-      ? startOfYear(new Date())
-      : sub(new Date(), config.duration);
+export function pricesRouter(ctx: Context) {
+  const router = Router();
 
-  const prices = config.bucket
-    ? (
-        await database.flowers.getFlowerPriceHistoryBucketed(
-          since,
-          config.bucket,
-        )
-      ).map((row) => ({
-        createdAt: row.createdAt,
-        red: {
-          open: row.redOpen,
-          high: row.redHigh,
-          low: row.redLow,
-          close: row.red,
-        },
-        white: {
-          open: row.whiteOpen,
-          high: row.whiteHigh,
-          low: row.whiteLow,
-          close: row.white,
-        },
-        blue: {
-          open: row.blueOpen,
-          high: row.blueHigh,
-          low: row.blueLow,
-          close: row.blue,
-        },
-      }))
-    : await database.flowers.getFlowerPriceHistory(since);
+  router.get("/", async (req, res: Response<PricesResponse>) => {
+    const { range } = querySchema.parse(req.query);
+    const config = RANGES[range];
+    const since =
+      config.duration === "YTD"
+        ? startOfYear(new Date())
+        : sub(new Date(), config.duration);
 
-  res.set("Cache-Control", "public, max-age=60").json({ prices });
-});
+    const prices = config.bucket
+      ? (
+          await ctx.db.flowers.getFlowerPriceHistoryBucketed(
+            since,
+            config.bucket,
+          )
+        ).map((row) => ({
+          createdAt: row.createdAt,
+          red: {
+            open: row.redOpen,
+            high: row.redHigh,
+            low: row.redLow,
+            close: row.red,
+          },
+          white: {
+            open: row.whiteOpen,
+            high: row.whiteHigh,
+            low: row.whiteLow,
+            close: row.white,
+          },
+          blue: {
+            open: row.blueOpen,
+            high: row.blueHigh,
+            low: row.blueLow,
+            close: row.blue,
+          },
+        }))
+      : await ctx.db.flowers.getFlowerPriceHistory(since);
+
+    res.set("Cache-Control", "public, max-age=60").json({ prices });
+  });
+
+  return router;
+}

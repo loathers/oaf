@@ -7,12 +7,8 @@ import {
 } from "discord.js";
 import { type Response, Router } from "express";
 import * as z from "zod";
-
-import { discordClient } from "../../../../clients/discord.ts";
-import { config } from "../../../../config.ts";
+import type { Context } from "../../../../context.ts";
 import type { ApiError } from "../../../../utils/json.ts";
-
-export const pilotRouter = Router();
 
 export function buildPilotMessage(
   content: string,
@@ -29,25 +25,25 @@ export function buildPilotMessage(
   };
 }
 
-async function fetchSendableChannel(channelId: string) {
-  const channel = await discordClient.channels.fetch(channelId);
+async function fetchSendableChannel(ctx: Context, channelId: string) {
+  const channel = await ctx.discord.channels.fetch(channelId);
   if (!channel?.isSendable()) throw new Error("Invalid channel");
   return channel;
 }
 
-async function fetchReplyTarget(link: string) {
+async function fetchReplyTarget(ctx: Context, link: string) {
   const { pathname } = new URL(link);
   const [, , guildId, channelId, messageId] = pathname.split("/");
-  if (guildId !== discordClient.guild?.id) throw new Error("Outside of guild");
-  const channel = await discordClient.channels.fetch(channelId);
+  if (guildId !== ctx.discord.guild?.id) throw new Error("Outside of guild");
+  const channel = await ctx.discord.channels.fetch(channelId);
   if (!channel?.isTextBased()) throw new Error("Invalid channel");
   return await channel.messages.fetch(messageId);
 }
 
-async function crosspostModeratorNotice(message: Message) {
-  const channelId = config.MODERATOR_NOTICES_CHANNEL_ID;
+async function crosspostModeratorNotice(ctx: Context, message: Message) {
+  const channelId = ctx.config.MODERATOR_NOTICES_CHANNEL_ID;
   if (!channelId) throw new Error("No notices channel configured");
-  await message.forward(await fetchSendableChannel(channelId));
+  await message.forward(await fetchSendableChannel(ctx, channelId));
 }
 
 export type PilotOptionsResponse = {
@@ -66,72 +62,78 @@ export type PilotRequest = z.input<typeof pilotRequestSchema>;
 
 export type PilotResponse = { success: boolean; warning?: string };
 
-pilotRouter.get("/", (_req, res: Response<PilotOptionsResponse>) => {
-  const guild = discordClient.guild;
+export function pilotRouter(ctx: Context) {
+  const router = Router();
 
-  const channels = guild
-    ? [...guild.channels.cache.values()]
-        .filter((c) => c.isTextBased())
-        .map((c) => ({ name: c.name, id: c.id }))
-    : [];
+  router.get("/", (_req, res: Response<PilotOptionsResponse>) => {
+    const guild = ctx.discord.guild;
 
-  const emoji = guild
-    ? [...guild.emojis.cache.values()].map((e) => ({
-        name: e.name,
-        id: e.id,
-        url: e.imageURL(),
-      }))
-    : [];
+    const channels = guild
+      ? [...guild.channels.cache.values()]
+          .filter((c) => c.isTextBased())
+          .map((c) => ({ name: c.name, id: c.id }))
+      : [];
 
-  res.json({ channels, emoji });
-});
+    const emoji = guild
+      ? [...guild.emojis.cache.values()].map((e) => ({
+          name: e.name,
+          id: e.id,
+          url: e.imageURL(),
+        }))
+      : [];
 
-pilotRouter.post("/", async (req, res: Response<PilotResponse | ApiError>) => {
-  const user = req.user;
-  if (!user) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+    res.json({ channels, emoji });
+  });
 
-  const { channelId, content, reply, moderatorNotice } =
-    pilotRequestSchema.parse(req.body);
-
-  const payload = buildPilotMessage(content, moderatorNotice);
-
-  try {
-    let message: Message;
-
-    if (reply) {
-      const replyee = await fetchReplyTarget(reply);
-      message = await replyee.reply(payload);
-    } else {
-      const channel = await fetchSendableChannel(channelId);
-      message = await channel.send(payload);
+  router.post("/", async (req, res: Response<PilotResponse | ApiError>) => {
+    const user = req.user;
+    if (!user) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
     }
 
-    await discordClient.alert(
-      `${user.name} made me say ${messageLink(message.channelId, message.id)}`,
-    );
+    const { channelId, content, reply, moderatorNotice } =
+      pilotRequestSchema.parse(req.body);
 
-    if (moderatorNotice) {
-      try {
-        await crosspostModeratorNotice(message);
-      } catch (error) {
-        await discordClient.alert(
-          "Failed to crosspost a moderator notice",
-          undefined,
-          error,
-        );
-        res.json({
-          success: true,
-          warning: "Sent, but could not crosspost to the notices channel",
-        });
-        return;
+    const payload = buildPilotMessage(content, moderatorNotice);
+
+    try {
+      let message: Message;
+
+      if (reply) {
+        const replyee = await fetchReplyTarget(ctx, reply);
+        message = await replyee.reply(payload);
+      } else {
+        const channel = await fetchSendableChannel(ctx, channelId);
+        message = await channel.send(payload);
       }
-    }
 
-    res.json({ success: true });
-  } catch {
-    res.json({ success: false });
-  }
-});
+      await ctx.discord.alert(
+        `${user.name} made me say ${messageLink(message.channelId, message.id)}`,
+      );
+
+      if (moderatorNotice) {
+        try {
+          await crosspostModeratorNotice(ctx, message);
+        } catch (error) {
+          await ctx.discord.alert(
+            "Failed to crosspost a moderator notice",
+            undefined,
+            error,
+          );
+          res.json({
+            success: true,
+            warning: "Sent, but could not crosspost to the notices channel",
+          });
+          return;
+        }
+      }
+
+      res.json({ success: true });
+    } catch {
+      res.json({ success: false });
+    }
+  });
+
+  return router;
+}

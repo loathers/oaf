@@ -25,6 +25,7 @@ export async function execute(
   }
 
   const token = await signToken(
+    ctx.config.SALT,
     {
       data: {
         id: interaction.member.user.id,

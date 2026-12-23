@@ -1,9 +1,6 @@
 import { type Response, Router } from "express";
 import * as z from "zod";
-
-import { discordClient } from "../../../../clients/discord.ts";
-
-export const messageRouter = Router();
+import type { Context } from "../../../../context.ts";
 
 const querySchema = z.object({
   guildId: z.string(),
@@ -20,29 +17,35 @@ export type MessageResponse = {
   } | null;
 };
 
-messageRouter.get("/", async (req, res: Response<MessageResponse>) => {
-  const { guildId, channelId, messageId } = querySchema.parse(req.query);
+export function messageRouter(ctx: Context) {
+  const router = Router();
 
-  try {
-    const guild = await discordClient.guilds.fetch(guildId);
-    const channel = await guild.channels.fetch(channelId);
+  router.get("/", async (req, res: Response<MessageResponse>) => {
+    const { guildId, channelId, messageId } = querySchema.parse(req.query);
 
-    if (!channel?.isTextBased()) {
+    try {
+      const guild = await ctx.discord.guilds.fetch(guildId);
+      const channel = await guild.channels.fetch(channelId);
+
+      if (!channel?.isTextBased()) {
+        res.json({ message: null });
+        return;
+      }
+
+      const message = await channel.messages.fetch(messageId);
+
+      res.json({
+        message: {
+          authorName: message.author.username,
+          authorAvatar: message.author.displayAvatarURL(),
+          content: message.content,
+          createdAt: message.createdAt,
+        },
+      });
+    } catch {
       res.json({ message: null });
-      return;
     }
+  });
 
-    const message = await channel.messages.fetch(messageId);
-
-    res.json({
-      message: {
-        authorName: message.author.username,
-        authorAvatar: message.author.displayAvatarURL(),
-        content: message.content,
-        createdAt: message.createdAt,
-      },
-    });
-  } catch {
-    res.json({ message: null });
-  }
-});
+  return router;
+}

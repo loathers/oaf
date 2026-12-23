@@ -10,7 +10,7 @@ import { calendarRouter } from "./routes/calendar.ts";
 
 export function createCalendarApp(
   viteDevServer: ViteDevServer | null,
-  _ctx: Context,
+  ctx: Context,
 ): Express {
   const app = express();
 
@@ -18,7 +18,7 @@ export function createCalendarApp(
     .use(cors())
     .use(viteDevServer ? viteDevServer.middlewares : serveBuiltAssets())
     .get("/favicon.ico", (_req, res) => void res.send())
-    .use("/api/calendar", calendarRouter)
+    .use("/api/calendar", calendarRouter(ctx))
     // SPA fallback
     .get("*path", spaFallback(viteDevServer, "calendar"))
     .use(errorHandler);

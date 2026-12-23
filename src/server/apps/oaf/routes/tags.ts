@@ -1,13 +1,18 @@
 import { type Response, Router } from "express";
-import { database } from "../../../../clients/database/client.ts";
-
-export const tagsRouter = Router();
+import type { Database } from "../../../../clients/database/client.ts";
+import type { Context } from "../../../../context.ts";
 
 export type TagsResponse = {
-  tags: Awaited<ReturnType<typeof database.tags.getAllTags>>;
+  tags: Awaited<ReturnType<Database["tags"]["getAllTags"]>>;
 };
 
-tagsRouter.get("/", async (_req, res: Response<TagsResponse>) => {
-  const tags = await database.tags.getAllTags();
-  res.json({ tags });
-});
+export function tagsRouter(ctx: Context) {
+  const router = Router();
+
+  router.get("/", async (_req, res: Response<TagsResponse>) => {
+    const tags = await ctx.db.tags.getAllTags();
+    res.json({ tags });
+  });
+
+  return router;
+}

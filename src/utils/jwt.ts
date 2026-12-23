@@ -1,14 +1,13 @@
 import { type JWTPayload, jwtVerify, SignJWT } from "jose";
 
-import { config } from "../config.ts";
-
 const ALGORITHM = "HS256";
 
-function secret() {
-  return new TextEncoder().encode(config.SALT);
+function encode(secret: string) {
+  return new TextEncoder().encode(secret);
 }
 
 export async function signToken(
+  secret: string,
   payload: JWTPayload,
   { expiresIn }: { expiresIn?: string } = {},
 ) {
@@ -16,13 +15,16 @@ export async function signToken(
     .setProtectedHeader({ alg: ALGORITHM })
     .setIssuedAt();
   if (expiresIn) jwt.setExpirationTime(expiresIn);
-  return await jwt.sign(secret());
+  return await jwt.sign(encode(secret));
 }
 
 /** Resolves to the token's payload, or null if it is invalid or expired */
-export async function verifyToken<T extends JWTPayload>(token: string) {
+export async function verifyToken<T extends JWTPayload>(
+  secret: string,
+  token: string,
+) {
   try {
-    const { payload } = await jwtVerify<T>(token, secret(), {
+    const { payload } = await jwtVerify<T>(token, encode(secret), {
       algorithms: [ALGORITHM],
     });
     return payload;
