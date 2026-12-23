@@ -9,7 +9,6 @@ import {
 } from "discord.js";
 import { LoathingDate, toWikiLink } from "kol.js";
 import { MrStoreUrgency } from "kol.js/domains/MrStore";
-import { postRaffleOnRollover } from "../commands/kol/raffle.ts";
 import type { Context } from "../context.ts";
 import {
   getTowerStatus,
@@ -18,6 +17,7 @@ import {
 } from "../kol/timeTwitchingTower.ts";
 import { buildGlobals } from "../lib/dailyGlobals.ts";
 import { checkStore } from "../lib/mrStore.ts";
+import { postRaffleOnRollover } from "../lib/raffle.ts";
 import { formatPlayer } from "../utils/discord.ts";
 import { getRandom, lf, pluralize } from "../utils/general.ts";
 import { renderSvg } from "../utils/svg.ts";
