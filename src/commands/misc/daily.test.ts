@@ -1,7 +1,14 @@
+import {
+  type APIComponentInContainer,
+  type APIContainerComponent,
+  ComponentType,
+  MessageFlags,
+} from "discord.js";
 import { LoathingDate } from "kol.js";
 import { MrStoreUrgency } from "kol.js/domains/MrStore";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { renderSvg } from "../../utils/svg.ts";
 import { fakeContext, fakeInteraction } from "../../utils/testing.ts";
 import { execute } from "./daily.ts";
 
@@ -63,12 +70,27 @@ async function daily(roles = ["extended"]) {
   return fake;
 }
 
-function sentContents() {
-  return send.mock.calls.map(([message]) => message.content as string);
+function sentMessage() {
+  expect(send).toHaveBeenCalledTimes(1);
+  return send.mock.calls[0][0];
+}
+
+function sentComponents(): APIComponentInContainer[] {
+  const [container] = sentMessage().components;
+  return (container.toJSON() as APIContainerComponent).components;
+}
+
+function sentTexts() {
+  return sentComponents().flatMap((c) => {
+    if (c.type === ComponentType.TextDisplay) return [c.content];
+    if (c.type === ComponentType.Section)
+      return c.components.map((t) => t.content);
+    return [];
+  });
 }
 
 function sentSection(heading: string) {
-  return sentContents().find((c) => c.startsWith(`## ${heading}`));
+  return sentTexts().find((c) => c.startsWith(`## ${heading}`));
 }
 
 beforeEach(() => {
@@ -109,34 +131,59 @@ describe("/daily", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  test("posts the title, raffle and globals, skipping empty sections", async () => {
+  test("posts everything as one crossposted message, skipping empty sections", async () => {
     const { editReply } = await daily();
 
-    const [title, raffle, globals] = sentContents();
-    expect(sentContents()).toHaveLength(3);
+    const message = sentMessage();
+    expect(message.flags).toBe(MessageFlags.IsComponentsV2);
+
+    const [title, raffle, globals] = sentTexts();
+    expect(sentTexts()).toHaveLength(3);
     expect(title).toContain("# The Daily Toot");
     expect(title).toContain(`Today is **${new LoathingDate().toString()}**`);
-    expect(raffle).toBe(
-      "## Raffle Results \u{1F3B0}\n\nhttps://discord.com/channels/guild/raffles/raffleMessage",
-    );
+    expect(raffle).toBe("## Raffle Results \u{1F3B0}");
     expect(globals).toContain("## Globals");
     expect(globals).toContain("**Chez Snootée**: _waiting for reports_");
+
     expect(setGlobalsMessage).toHaveBeenCalledWith(
-      "sent3",
+      "sent1",
       "newsletter",
       LoathingDate.gameDayFromRealDate(new Date()),
     );
-    // Everything but the title is crossposted
-    expect(crosspost).toHaveBeenCalledTimes(2);
+    expect(crosspost).toHaveBeenCalledTimes(1);
     expect(editReply).toHaveBeenCalledWith("Newsletter posted!");
+  });
+
+  test("links the raffle results with a button", async () => {
+    await daily();
+
+    const raffle = sentComponents().find(
+      (c) => c.type === ComponentType.Section,
+    );
+    expect(raffle?.accessory).toMatchObject({
+      type: ComponentType.Button,
+      url: "https://discord.com/channels/guild/raffles/raffleMessage",
+    });
+  });
+
+  test("shows the moons right after the date", async () => {
+    vi.mocked(renderSvg).mockResolvedValueOnce(Buffer.from("png"));
+
+    await daily();
+
+    const [title, moons] = sentComponents();
+    expect(title.type).toBe(ComponentType.TextDisplay);
+    expect(moons).toMatchObject({
+      type: ComponentType.MediaGallery,
+      items: [{ media: { url: "attachment://moons.png" } }],
+    });
+    expect(sentMessage().files[0].name).toBe("moons.png");
   });
 
   test("never pings anyone", async () => {
     await daily();
 
-    for (const [message] of send.mock.calls) {
-      expect(message.allowedMentions).toEqual({ users: [] });
-    }
+    expect(sentMessage().allowedMentions).toEqual({ users: [] });
   });
 
   test("lists birthdays grouped by account age", async () => {
@@ -185,7 +232,9 @@ describe("/daily", () => {
 
     await daily();
 
-    expect(sentContents()[0]).toMatch(/Time-Twitching Tower\]\(.*\) is open/);
+    expect(sentTexts()).toContainEqual(
+      expect.stringMatching(/Time-Twitching Tower\]\(.*\) is open/),
+    );
   });
 
   test("alerts about a failing section and still posts the rest", async () => {

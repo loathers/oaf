@@ -1,9 +1,12 @@
 import {
   AttachmentBuilder,
+  ButtonStyle,
   bold,
+  ContainerBuilder,
   heading,
   hyperlink,
   italic,
+  MessageFlags,
   messageLink,
   unorderedList,
 } from "discord.js";
@@ -15,14 +18,12 @@ import {
   TIME_TWITCHING_TOOLBELT,
   TIME_TWITCHING_TOWER,
 } from "../kol/timeTwitchingTower.ts";
-import { buildGlobals } from "../lib/dailyGlobals.ts";
+import { buildGlobals, GLOBALS_COMPONENT_ID } from "../lib/dailyGlobals.ts";
 import { checkStore } from "../lib/mrStore.ts";
 import { postRaffleOnRollover } from "../lib/raffle.ts";
 import { formatPlayer } from "../utils/discord.ts";
 import { getRandom, lf, pluralize } from "../utils/general.ts";
 import { renderSvg } from "../utils/svg.ts";
-
-type Message = { content: string; files?: AttachmentBuilder[] };
 
 const ADJECTIVES = [
   // Butt jokes
@@ -91,39 +92,42 @@ async function timeTwitchingTowerLine(ctx: Context): Promise<string | null> {
   }
 }
 
-async function buildTitleMessage(
-  ctx: Context,
-  adjective: string,
-): Promise<Message> {
+type Title = {
+  text: string;
+  moons: AttachmentBuilder | null;
+  tower: string | null;
+};
+
+async function buildTitle(ctx: Context, adjective: string): Promise<Title> {
   const date = new LoathingDate();
 
   const holidays = date.getHolidays();
   const dateStr = `Today is ${bold(date.toString())}${holidays.length > 0 ? `  (${lf.format(holidays.map((h) => hyperlink(h, toWikiLink(h))))})` : ""}`;
 
-  const lines = [
+  const text = [
     `# The Daily Toot \u{1F4EF}`,
     italic(`from your ${adjective} ASS`),
     "",
     dateStr,
     date.getMoonDescription(),
-  ];
+  ].join("\n");
 
+  let tower: string | null = null;
   try {
-    const towerLine = await timeTwitchingTowerLine(ctx);
-    if (towerLine) lines.push(towerLine);
+    tower = await timeTwitchingTowerLine(ctx);
   } catch {
     // The tower line is non-critical
   }
 
-  const files: AttachmentBuilder[] = [];
+  let moons: AttachmentBuilder | null = null;
   try {
     const png = await renderSvg(date.getMoonsAsSvg());
-    if (png) files.push(new AttachmentBuilder(png, { name: "moons.png" }));
+    if (png) moons = new AttachmentBuilder(png, { name: "moons.png" });
   } catch {
     // Moon rendering is non-critical
   }
 
-  return { content: lines.join("\n"), files };
+  return { text, moons, tower };
 }
 
 async function birthdaySection(ctx: Context): Promise<string | null> {
@@ -162,11 +166,11 @@ async function mrStoreSection(ctx: Context): Promise<string | null> {
   return `${heading("Mr. Store \u{1F642}", 2)}\n\n${unorderedList(lines)}`;
 }
 
-async function buildSection(
+async function buildSection<T>(
   ctx: Context,
   name: string,
-  fn: () => Promise<Message | null>,
-): Promise<Message | null> {
+  fn: () => Promise<T | null>,
+): Promise<T | null> {
   try {
     return await fn();
   } catch (error) {
@@ -175,6 +179,85 @@ async function buildSection(
     );
     return null;
   }
+}
+
+type RaffleMessage = { channelId: string; id: string };
+
+export async function buildNewsletter(
+  ctx: Context,
+  raffle: RaffleMessage | null,
+) {
+  const adjective = new LoathingDate().isAprilFools()
+    ? "foolish"
+    : getRandom(ADJECTIVES);
+  const title = await buildTitle(ctx, adjective);
+
+  const birthdays = await buildSection(ctx, "Birthdays", () =>
+    birthdaySection(ctx),
+  );
+  const mrStore = await buildSection(ctx, "Mr. Store", () =>
+    mrStoreSection(ctx),
+  );
+
+  const gameday = LoathingDate.gameDayFromRealDate(new Date());
+  const globals = await buildGlobals(ctx, gameday);
+
+  const container = new ContainerBuilder().addTextDisplayComponents((t) =>
+    t.setContent(title.text),
+  );
+  if (title.moons) {
+    container.addMediaGalleryComponents((g) =>
+      g.addItems((i) =>
+        i.setURL("attachment://moons.png").setDescription("Today's moons"),
+      ),
+    );
+  }
+  if (title.tower) {
+    const tower = title.tower;
+    container.addTextDisplayComponents((t) => t.setContent(tower));
+  }
+
+  for (const section of [birthdays, mrStore]) {
+    if (!section) continue;
+    container
+      .addSeparatorComponents((s) => s)
+      .addTextDisplayComponents((t) => t.setContent(section));
+  }
+
+  if (raffle) {
+    container
+      .addSeparatorComponents((s) => s)
+      .addSectionComponents((s) =>
+        s
+          .addTextDisplayComponents((t) =>
+            t.setContent(heading("Raffle Results \u{1F3B0}", 2)),
+          )
+          .setButtonAccessory((b) =>
+            b
+              .setStyle(ButtonStyle.Link)
+              .setLabel("See the winners")
+              .setURL(
+                messageLink(raffle.channelId, raffle.id, ctx.config.GUILD_ID),
+              ),
+          ),
+      );
+  }
+
+  container
+    .addSeparatorComponents((s) => s)
+    .addTextDisplayComponents((t) =>
+      t.setId(GLOBALS_COMPONENT_ID).setContent(globals),
+    );
+
+  return {
+    gameday,
+    message: {
+      components: [container],
+      files: title.moons ? [title.moons] : [],
+      flags: MessageFlags.IsComponentsV2,
+      allowedMentions: { users: [] },
+    } as const,
+  };
 }
 
 export async function postNewsletter(ctx: Context) {
@@ -186,52 +269,19 @@ export async function postNewsletter(ctx: Context) {
     return;
   }
 
-  const adjective = new LoathingDate().isAprilFools()
-    ? "foolish"
-    : getRandom(ADJECTIVES);
-  const titleMessage = await buildTitleMessage(ctx, adjective);
-  await channel.send({ ...titleMessage, allowedMentions: { users: [] } });
-
-  const messages = [
-    await buildSection(ctx, "Birthdays", async () => {
-      const content = await birthdaySection(ctx);
-      return content ? { content } : null;
-    }),
-    await buildSection(ctx, "Mr. Store", async () => {
-      const content = await mrStoreSection(ctx);
-      return content ? { content } : null;
-    }),
-    await buildSection(ctx, "Raffle", async () => {
-      const raffleMessage = await postRaffleOnRollover(ctx);
-      if (!raffleMessage) return null;
-      return {
-        content: `${heading("Raffle Results \u{1F3B0}", 2)}\n\n${messageLink(raffleMessage.channelId, raffleMessage.id, ctx.config.GUILD_ID)}`,
-      };
-    }),
-  ];
-
-  for (const message of messages) {
-    if (!message) continue;
-    const sentMessage = await channel.send({
-      ...message,
-      allowedMentions: { users: [] },
-    });
-    await sentMessage.crosspost();
-  }
-
-  // Build and send the Globals message (editable in-place as consensus forms)
-  const gameday = LoathingDate.gameDayFromRealDate(new Date());
-  const globalsContent = await buildGlobals(ctx, gameday);
-  const globalsMsg = await channel.send({
-    content: globalsContent,
-    allowedMentions: { users: [] },
-  });
-  await ctx.db.settings.setGlobalsMessage(
-    globalsMsg.id,
-    globalsMsg.channelId,
-    gameday,
+  const raffle = await buildSection(ctx, "Raffle", () =>
+    postRaffleOnRollover(ctx),
   );
-  await globalsMsg.crosspost();
+  const newsletter = await buildNewsletter(ctx, raffle);
+  const message = await channel.send(newsletter.message);
+
+  // Globals are edited into this message as reports come in
+  await ctx.db.settings.setGlobalsMessage(
+    message.id,
+    message.channelId,
+    newsletter.gameday,
+  );
+  await message.crosspost();
 }
 
 export function init(ctx: Context) {

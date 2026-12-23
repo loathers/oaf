@@ -1,4 +1,12 @@
-import { bold, heading, hideLinkEmbed, hyperlink, italic } from "discord.js";
+import {
+  type APIMessageTopLevelComponent,
+  bold,
+  ComponentType,
+  heading,
+  hideLinkEmbed,
+  hyperlink,
+  italic,
+} from "discord.js";
 import { LoathingDate } from "kol.js";
 import * as z from "zod";
 import type { Context } from "../context.ts";
@@ -163,6 +171,27 @@ export async function buildGlobalsContent(
   return lines.join("\n");
 }
 
+/** Marks the globals text in the newsletter, so it can be edited in place as reports arrive. */
+export const GLOBALS_COMPONENT_ID = 1000;
+
+function withGlobals(
+  components: APIMessageTopLevelComponent[],
+  content: string,
+): APIMessageTopLevelComponent[] {
+  return components.map((component) => {
+    if (component.type !== ComponentType.Container) return component;
+    return {
+      ...component,
+      components: component.components.map((inner) =>
+        inner.type === ComponentType.TextDisplay &&
+        inner.id === GLOBALS_COMPONENT_ID
+          ? { ...inner, content }
+          : inner,
+      ),
+    };
+  });
+}
+
 export async function updateGlobalsMessage(ctx: Context) {
   try {
     const gameday = LoathingDate.gameDayFromRealDate(new Date());
@@ -175,7 +204,13 @@ export async function updateGlobalsMessage(ctx: Context) {
 
     const message = await channel.messages.fetch(stored.messageId);
     const content = await buildGlobalsContent(ctx, gameday);
-    await message.edit({ content, allowedMentions: { users: [] } });
+    await message.edit({
+      components: withGlobals(
+        message.components.map((c) => c.toJSON()),
+        content,
+      ),
+      allowedMentions: { users: [] },
+    });
   } catch {
     // Message may have been deleted - silently ignore
   }
