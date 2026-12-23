@@ -13,7 +13,7 @@ import {
 import { getPvpSeasonsForDateRange } from "../../../../clients/database/pvp.js";
 import { getRafflesForGamedayRange } from "../../../../clients/database/raffles.js";
 import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
-import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.js";
+import { DAILY_GLOBALS, parseSocp } from "../../../../features/dailyGlobals.js";
 import {
   getTowerOpenGamedays,
   TIME_TWITCHING_TOOLBELT,
@@ -40,10 +40,7 @@ function renderRestaurantItem(data: string): TextSegment[] {
 }
 
 function renderSocp(data: string): TextSegment[] {
-  const { itemId, price } = JSON.parse(data) as {
-    itemId: number;
-    price: number;
-  };
+  const { itemId, price } = parseSocp(data);
   const item = dataOfLoathingClient.findItemById(itemId);
   if (!item) return [{ text: data }];
   const wikiLink = dataOfLoathingClient.getWikiLink(item);

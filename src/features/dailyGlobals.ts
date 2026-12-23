@@ -1,6 +1,7 @@
 import { bold, heading, hideLinkEmbed, hyperlink, italic } from "discord.js";
 import { LoathingDate } from "kol.js";
 import { SkeletonOfCrimboPast } from "kol.js/domains/SkeletonOfCrimboPast";
+import * as z from "zod";
 import {
   getDailiesForGameday,
   upsertDaily,
@@ -15,11 +16,15 @@ import { config } from "../config.js";
 
 const numberFormat = new Intl.NumberFormat();
 
+const socpSchema = z.object({ itemId: z.number().int(), price: z.number() });
+
+/** The Skeleton of Crimbo Past daily is stored as JSON in the value column */
+export function parseSocp(data: string) {
+  return socpSchema.parse(JSON.parse(data));
+}
+
 async function renderSocp(data: string): Promise<string> {
-  const { itemId, price } = JSON.parse(data) as {
-    itemId: number;
-    price: number;
-  };
+  const { itemId, price } = parseSocp(data);
 
   const item = dataOfLoathingClient.findItemById(itemId);
   if (!item) return data;
@@ -125,7 +130,10 @@ async function fetchSocpData(): Promise<string> {
   const item = dataOfLoathingClient.findItemByDescId(descId);
   if (!item) throw new Error(`Unknown item with descid ${descId}`);
 
-  return JSON.stringify({ itemId: item.id, price });
+  return JSON.stringify({
+    itemId: item.id,
+    price,
+  } satisfies z.input<typeof socpSchema>);
 }
 
 // ── Globals message ──
