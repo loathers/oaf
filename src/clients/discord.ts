@@ -12,7 +12,6 @@ import {
   type Interaction,
   type JSONEncodable,
   type MessageCreateOptions,
-  Partials,
   REST,
   type RESTPostAPIApplicationCommandsJSONBody,
   Routes,
@@ -59,15 +58,12 @@ export class DiscordClient extends Client {
     debug: boolean;
   }) {
     super({
-      partials: [Partials.Message, Partials.Reaction, Partials.User],
       intents: [
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.GuildMessageReactions,
         GatewayIntentBits.GuildPresences,
-        GatewayIntentBits.DirectMessages,
       ],
     });
 
