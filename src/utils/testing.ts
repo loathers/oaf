@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { vi } from "vitest";
 
+import type { Context } from "../context.ts";
 import type { ThingKol } from "../things/Thing.ts";
 
 export async function loadFixture(dirname: string, name: string) {
@@ -34,4 +35,18 @@ export function fakeKol(overrides: Partial<ThingKol> = {}): ThingKol {
     isRollover: () => false,
     ...overrides,
   };
+}
+
+type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends (...args: never[]) => unknown
+    ? T[K]
+    : DeepPartial<T[K]>;
+};
+
+/**
+ * A Context holding only the given fakes. Anything a test doesn't supply is
+ * missing, so code under test that reaches for it fails loudly.
+ */
+export function fakeContext(overrides: DeepPartial<Context> = {}): Context {
+  return overrides as Context;
 }

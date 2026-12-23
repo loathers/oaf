@@ -1,7 +1,7 @@
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
-import { config } from "../config.ts";
+import type { Context } from "../context.ts";
 import { createCalendarApp } from "./apps/calendar/app.ts";
 import { createOafApp } from "./apps/oaf/app.ts";
 import { createTulipsApp } from "./apps/tulips/app.ts";
@@ -27,13 +27,16 @@ function getViteDevServer() {
   return viteDevServer;
 }
 
-function lazyApp(factory: (vite: ViteDevServer | null) => Express): Express {
-  if (!isDev) return factory(null);
+function lazyApp(
+  factory: (vite: ViteDevServer | null, ctx: Context) => Express,
+  ctx: Context,
+): Express {
+  if (!isDev) return factory(null, ctx);
 
   let inner: Promise<Express> | null = null;
   const wrapper = express();
   wrapper.use(async (req, res, next) => {
-    inner ??= getViteDevServer().then(factory);
+    inner ??= getViteDevServer().then((vite) => factory(vite, ctx));
     try {
       // Calling the express app returns void, so only the app itself is awaited
       (await inner)(req, res, next);
@@ -45,30 +48,31 @@ function lazyApp(factory: (vite: ViteDevServer | null) => Express): Express {
   return wrapper;
 }
 
-const oafApp = lazyApp(createOafApp);
-const calendarApp = lazyApp(createCalendarApp);
-const tulipsApp = lazyApp(createTulipsApp);
+export function startApiServer(ctx: Context) {
+  const oafApp = lazyApp(createOafApp, ctx);
+  const calendarApp = lazyApp(createCalendarApp, ctx);
+  const tulipsApp = lazyApp(createTulipsApp, ctx);
 
-const app = express();
+  const app = express();
 
-app.set("trust proxy", true);
+  app.set("trust proxy", true);
 
-// Before the subdomain routing so the container health check works on any host
-app.get("/health", (_req, res) => void res.send("ok"));
+  // Before the subdomain routing so the container health check works on any host
+  app.get("/health", (_req, res) => void res.send("ok"));
 
-app.use((req, res, next) => {
-  const subdomain = req.hostname.split(".")[0];
-  switch (subdomain) {
-    case "tulips":
-      return tulipsApp(req, res, next);
-    case "calendar":
-      return calendarApp(req, res, next);
-    default:
-      return oafApp(req, res, next);
-  }
-});
+  app.use((req, res, next) => {
+    const subdomain = req.hostname.split(".")[0];
+    switch (subdomain) {
+      case "tulips":
+        return tulipsApp(req, res, next);
+      case "calendar":
+        return calendarApp(req, res, next);
+      default:
+        return oafApp(req, res, next);
+    }
+  });
 
-export const startApiServer = () =>
-  app.listen(config.PORT, () =>
-    console.log(`Server listening on ${config.PORT}`),
+  return app.listen(ctx.config.PORT, () =>
+    console.log(`Server listening on ${ctx.config.PORT}`),
   );
+}

@@ -8,7 +8,6 @@ const { alert, execute, ignoreButton } = vi.hoisted(() => ({
   ignoreButton: vi.fn(),
 }));
 
-vi.mock("../clients/discord.ts", () => ({ discordClient: { alert } }));
 vi.mock("../features/crowdsource.ts", () => ({
   IGNORE_BUTTON_PREFIX: "ignore:",
   handleIgnoreButton: ignoreButton,
@@ -18,6 +17,9 @@ vi.mock("./index.ts", () => ({
 }));
 
 const { handleInteraction } = await import("./dispatch.ts");
+const { fakeContext } = await import("../utils/testing.ts");
+
+const ctx = fakeContext({ discord: { alert } });
 
 function slashInteraction(commandName: string) {
   return {
@@ -46,14 +48,14 @@ function buttonInteraction(customId: string) {
 describe("handleInteraction", () => {
   test("Runs the named command", async () => {
     const interaction = slashInteraction("roll");
-    await handleInteraction(interaction as unknown as Interaction);
-    expect(execute).toHaveBeenCalledWith(interaction);
+    await handleInteraction(interaction as unknown as Interaction, ctx);
+    expect(execute).toHaveBeenCalledWith(interaction, ctx);
     expect(alert).not.toHaveBeenCalled();
   });
 
   test("Alerts about an unknown command", async () => {
     const interaction = slashInteraction("nope");
-    await handleInteraction(interaction as unknown as Interaction);
+    await handleInteraction(interaction as unknown as Interaction, ctx);
     expect(alert).toHaveBeenCalled();
     expect(interaction.reply).toHaveBeenCalled();
   });
@@ -61,7 +63,7 @@ describe("handleInteraction", () => {
   test("Explains rollover without alerting", async () => {
     execute.mockRejectedValueOnce(new RolloverError());
     const interaction = slashInteraction("roll");
-    await handleInteraction(interaction as unknown as Interaction);
+    await handleInteraction(interaction as unknown as Interaction, ctx);
     expect(alert).not.toHaveBeenCalled();
     expect(interaction.reply).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -72,13 +74,13 @@ describe("handleInteraction", () => {
 
   test("Routes a button by its custom ID prefix", async () => {
     const interaction = buttonInteraction("ignore:123");
-    await handleInteraction(interaction as unknown as Interaction);
-    expect(ignoreButton).toHaveBeenCalledWith(interaction);
+    await handleInteraction(interaction as unknown as Interaction, ctx);
+    expect(ignoreButton).toHaveBeenCalledWith(interaction, ctx);
   });
 
   test("Ignores buttons it has no handler for", async () => {
     const interaction = buttonInteraction("other:123");
-    await handleInteraction(interaction as unknown as Interaction);
+    await handleInteraction(interaction as unknown as Interaction, ctx);
     expect(ignoreButton).not.toHaveBeenCalled();
     expect(interaction.reply).not.toHaveBeenCalled();
   });
@@ -86,7 +88,7 @@ describe("handleInteraction", () => {
   test("Replies when a button handler fails", async () => {
     ignoreButton.mockRejectedValueOnce(new Error("boom"));
     const interaction = buttonInteraction("ignore:123");
-    await handleInteraction(interaction as unknown as Interaction);
+    await handleInteraction(interaction as unknown as Interaction, ctx);
     expect(alert).toHaveBeenCalled();
     expect(interaction.reply).toHaveBeenCalled();
   });

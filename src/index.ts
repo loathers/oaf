@@ -1,44 +1,44 @@
 import { inspect } from "node:util";
 import { codeBlock, inlineCode } from "discord.js";
 
-import { dataOfLoathingClient } from "./clients/dataOfLoathing.ts";
-import { discordClient } from "./clients/discord.ts";
-import { kolClient } from "./clients/kol.ts";
 import { initCommands } from "./commands/dispatch.ts";
+import { createContext } from "./context.ts";
 import { initFeatures } from "./features/index.ts";
-import { scheduler } from "./scheduler.ts";
 import { startApiServer } from "./server/index.ts";
 import { waitForPendingRetries } from "./utils/general.ts";
 
 async function main() {
+  const ctx = createContext();
+  const { discord, dol, kol, scheduler } = ctx;
+
   console.log("Starting API server");
-  startApiServer();
+  startApiServer(ctx);
 
   console.log("Downloading data of loathing");
-  await dataOfLoathingClient.load();
-  if (dataOfLoathingClient.loaded) {
+  await dol.load();
+  if (dol.loaded) {
     console.log("All data of loathing downloaded.");
   } else {
     console.warn("data-of-loathing unavailable, starting in degraded mode.");
-    await discordClient.alert(
+    await discord.alert(
       "Started in degraded mode: data-of-loathing unavailable. Item/monster lookups will not work until the next successful reload.",
     );
   }
 
   console.log("Starting bot.");
-  const { user } = await discordClient.start();
+  const { user } = await discord.start();
   console.log(`Logged in as ${user.tag}!`);
 
   console.log("Loading commands and syncing relevant data");
-  await initCommands();
-  initFeatures();
+  await initCommands(ctx);
+  initFeatures(ctx);
 
-  await kolClient.startChatBot();
+  await kol.startChatBot();
 
   const shutdown = async (signal: string) => {
     await scheduler.stop();
     await waitForPendingRetries();
-    await discordClient.alert(`${inlineCode("oaf")} shutting down (${signal})`);
+    await discord.alert(`${inlineCode("oaf")} shutting down (${signal})`);
     process.exit(0);
   };
 
@@ -46,7 +46,7 @@ async function main() {
   process.on("SIGINT", () => void shutdown("SIGINT"));
 
   process.on("uncaughtException", (err) => {
-    void discordClient
+    void discord
       .alert(
         `${inlineCode("oaf")} crashed: ${describeError(err)}`,
         undefined,
@@ -61,7 +61,7 @@ async function main() {
       return;
     }
 
-    void discordClient
+    void discord
       .alert(
         `${inlineCode("oaf")} crashed (unhandled rejection): ${describeError(reason)}`,
         undefined,

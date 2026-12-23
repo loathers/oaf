@@ -2,12 +2,15 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
+import type { Context } from "../../../context.ts";
+
 import { errorHandler } from "../../errorHandler.ts";
 import { serveBuiltAssets, spaFallback } from "../../spaFallback.ts";
 import { calendarRouter } from "./routes/calendar.ts";
 
 export function createCalendarApp(
   viteDevServer: ViteDevServer | null,
+  _ctx: Context,
 ): Express {
   const app = express();
 

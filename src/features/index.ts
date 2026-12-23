@@ -1,3 +1,4 @@
+import type { Context } from "../context.ts";
 import * as announcements from "./announcements.ts";
 import * as aprilFools from "./aprilFools.ts";
 import * as banMe from "./banMe.ts";
@@ -9,7 +10,9 @@ import * as listenerRole from "./listenerRole.ts";
 import * as parkaPrank from "./parkaPrank.ts";
 import * as pvp from "./pvp.ts";
 
-const FEATURES = {
+type Feature = { init: (ctx: Context) => void };
+
+const FEATURES: Record<string, Feature> = {
   announcements,
   aprilFools,
   banMe,
@@ -20,12 +23,12 @@ const FEATURES = {
   listenerRole,
   parkaPrank,
   pvp,
-} satisfies Record<string, { init: () => void }>;
+};
 
-export function initFeatures() {
+export function initFeatures(ctx: Context) {
   for (const [name, feature] of Object.entries(FEATURES)) {
     try {
-      feature.init();
+      feature.init(ctx);
     } catch (error) {
       console.error(`Init failed for ${name}:`, error);
     }

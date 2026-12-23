@@ -14,7 +14,7 @@ import {
 } from "discord.js";
 import { AuthError, RolloverError } from "kol.js";
 
-import { discordClient } from "../clients/discord.ts";
+import type { Context } from "../context.ts";
 import {
   handleIgnoreButton,
   IGNORE_BUTTON_PREFIX,
@@ -23,15 +23,24 @@ import { COMMANDS } from "./index.ts";
 
 type SlashCommand = {
   data: Pick<SlashCommandBuilder, "name" | "toJSON">;
-  execute: (interaction: ChatInputCommandInteraction) => Promise<unknown>;
-  autocomplete?: (interaction: AutocompleteInteraction) => Promise<unknown>;
-  init?: () => unknown;
+  execute: (
+    interaction: ChatInputCommandInteraction,
+    ctx: Context,
+  ) => Promise<unknown>;
+  autocomplete?: (
+    interaction: AutocompleteInteraction,
+    ctx: Context,
+  ) => Promise<unknown>;
+  init?: (ctx: Context) => unknown;
 };
 
 type ContextMenuCommand = {
   data: ContextMenuCommandBuilder;
-  execute: (interaction: ContextMenuCommandInteraction) => Promise<unknown>;
-  init?: () => unknown;
+  execute: (
+    interaction: ContextMenuCommandInteraction,
+    ctx: Context,
+  ) => Promise<unknown>;
+  init?: (ctx: Context) => unknown;
 };
 
 export type CommandHandler = SlashCommand | ContextMenuCommand;
@@ -42,11 +51,17 @@ function isContextMenuCommand(
   return command.data instanceof ContextMenuCommandBuilder;
 }
 
-function executeCommand(command: CommandHandler, interaction: Interaction) {
+function executeCommand(
+  command: CommandHandler,
+  interaction: Interaction,
+  ctx: Context,
+) {
   if (isContextMenuCommand(command)) {
-    if (interaction.isContextMenuCommand()) return command.execute(interaction);
+    if (interaction.isContextMenuCommand()) {
+      return command.execute(interaction, ctx);
+    }
   } else if (interaction.isChatInputCommand()) {
-    return command.execute(interaction);
+    return command.execute(interaction, ctx);
   }
   throw new Error(`/${command.data.name} cannot handle this interaction`);
 }
@@ -87,10 +102,11 @@ const COMMANDS_BY_NAME = new Map(COMMANDS.map((c) => [c.data.name, c]));
 async function replyWithError(
   interaction: RepliableInteraction,
   error: unknown,
+  ctx: Context,
 ) {
   const message = describeCommandError(error);
   if (message.alert) {
-    await discordClient.alert("Recovered from a crash", interaction, error);
+    await ctx.discord.alert("Recovered from a crash", interaction, error);
   }
   if (interaction.deferred) {
     await interaction.editReply(message.reply);
@@ -106,19 +122,22 @@ async function replyWithError(
 
 const BUTTONS: [
   prefix: string,
-  handler: (interaction: ButtonInteraction) => Promise<void>,
+  handler: (interaction: ButtonInteraction, ctx: Context) => Promise<void>,
 ][] = [[IGNORE_BUTTON_PREFIX, handleIgnoreButton]];
 
-export async function handleInteraction(interaction: Interaction) {
+export async function handleInteraction(
+  interaction: Interaction,
+  ctx: Context,
+) {
   if (interaction.isButton()) {
     const handler = BUTTONS.find(([prefix]) =>
       interaction.customId.startsWith(prefix),
     )?.[1];
     if (!handler) return;
     try {
-      await handler(interaction);
+      await handler(interaction, ctx);
     } catch (error) {
-      await replyWithError(interaction, error);
+      await replyWithError(interaction, error, ctx);
     }
     return;
   }
@@ -127,7 +146,7 @@ export async function handleInteraction(interaction: Interaction) {
     const command = COMMANDS_BY_NAME.get(interaction.commandName);
 
     if (!command) {
-      await discordClient.alert(
+      await ctx.discord.alert(
         `No command matching ${interaction.commandName} found`,
         interaction,
       );
@@ -144,9 +163,9 @@ export async function handleInteraction(interaction: Interaction) {
       interaction.isContextMenuCommand()
     ) {
       try {
-        await executeCommand(command, interaction);
+        await executeCommand(command, interaction, ctx);
       } catch (error) {
-        await replyWithError(interaction, error);
+        await replyWithError(interaction, error, ctx);
       }
       return;
     }
@@ -154,7 +173,7 @@ export async function handleInteraction(interaction: Interaction) {
     if (interaction.isAutocomplete()) {
       try {
         if (!isContextMenuCommand(command)) {
-          await command.autocomplete?.(interaction);
+          await command.autocomplete?.(interaction, ctx);
         }
       } catch (error) {
         // "Unknown interaction" errors are expected during autocomplete when
@@ -165,7 +184,7 @@ export async function handleInteraction(interaction: Interaction) {
         ) {
           return;
         }
-        await discordClient.alert(
+        await ctx.discord.alert(
           "Encountered error during autocomplete",
           interaction,
           error,
@@ -178,20 +197,20 @@ export async function handleInteraction(interaction: Interaction) {
   }
 }
 
-export async function initCommands() {
-  discordClient.on(Events.InteractionCreate, (interaction) => {
-    void handleInteraction(interaction);
+export async function initCommands(ctx: Context) {
+  ctx.discord.on(Events.InteractionCreate, (interaction) => {
+    void handleInteraction(interaction, ctx);
   });
 
   for (const command of COMMANDS) {
     try {
-      await command.init?.();
+      await command.init?.(ctx);
     } catch (error) {
       console.error(`Init failed for /${command.data.name}:`, error);
     }
   }
 
-  await discordClient.registerApplicationCommands(
+  await ctx.discord.registerApplicationCommands(
     COMMANDS.map((c) => c.data.toJSON()),
   );
   console.log(`Loaded ${COMMANDS.length} commands`);
