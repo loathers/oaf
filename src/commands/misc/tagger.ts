@@ -134,8 +134,6 @@ async function handleModal(
     .toLowerCase();
   const reason = interaction.fields.getTextInputValue("messageTaggerReason");
 
-  const tagNameInUse = await ctx.db.tags.findTagByName(tag);
-
   const existing = await getExistingTagForMessage(ctx, targetMessage);
 
   // A special tag name can be used to delete existing tags
@@ -154,8 +152,9 @@ async function handleModal(
     return;
   }
 
-  // Tag names are unique, error out if in use
-  if (tagNameInUse) {
+  // Tag names are unique, error out if in use by another message
+  const retagging = existing?.tag !== tag;
+  if (retagging && (await ctx.db.tags.findTagByName(tag))) {
     const reasonQuote = reason
       ? ` To save you having to retype, your reason was\n${blockQuote(reason)}`
       : "";
@@ -179,7 +178,8 @@ async function handleModal(
   // Update cache
   await init(ctx);
 
-  const verb = existing ? `retagged from ${bold(existing.tag)} to` : `tagged`;
+  const verb =
+    existing && retagging ? `retagged from ${bold(existing.tag)} to` : "tagged";
 
   await interaction.editReply(
     `A ${hyperlink("message", targetMessage.url)} has been ${verb} ${bold(

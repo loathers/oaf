@@ -183,6 +183,21 @@ describe("Tag message", () => {
     );
   });
 
+  test("updates the context of a message's existing tag", async () => {
+    findTagByMessage.mockResolvedValue({ tag: "same", reason: "old" });
+    findTagByName.mockResolvedValue({ tag: "same" });
+
+    const { submit } = await tag({ tag: "same", reason: "new" });
+
+    expect(replaceTag).toHaveBeenCalledWith(
+      "same",
+      expect.objectContaining({ tag: "same", reason: "new" }),
+    );
+    expect(submit.editReply).toHaveBeenCalledWith(
+      expect.stringContaining("has been tagged **same**"),
+    );
+  });
+
   test("deletes the existing tag with !delete", async () => {
     findTagByMessage.mockResolvedValue({ tag: "old", reason: "" });
 
