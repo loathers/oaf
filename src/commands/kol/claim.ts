@@ -121,9 +121,10 @@ export async function execute(
 
   const result = await processClaim(ctx, token, interaction.user.id, member);
 
-  if (result) {
-    await interaction.editReply(result);
-  }
+  await interaction.editReply(
+    result ??
+      "I couldn't find the player that code belongs to. Please try again later.",
+  );
 }
 
 async function synchroniseRoles(ctx: Context, client: Client) {

@@ -290,9 +290,12 @@ describe("/claim", () => {
     fetchPlayer.mockResolvedValue(null);
     const token = await generatePlayer(SALT, 1197090);
 
-    await claim(token);
+    const { editReply } = await claim(token);
 
     expect(clearDiscordId).not.toHaveBeenCalled();
     expect(claimPlayer).not.toHaveBeenCalled();
+    expect(editReply).toHaveBeenCalledWith(
+      "I couldn't find the player that code belongs to. Please try again later.",
+    );
   });
 });
