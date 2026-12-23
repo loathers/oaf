@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { codeBlock, Events, inlineCode } from "discord.js";
+import { codeBlock, inlineCode } from "discord.js";
 
 import { dataOfLoathingClient } from "./clients/dataOfLoathing.ts";
 import { discordClient } from "./clients/discord.ts";
@@ -33,17 +33,6 @@ async function main() {
   initFeatures();
 
   await kolClient.startChatBot();
-
-  // Register message logger
-  discordClient.on(Events.MessageCreate, (message) => {
-    if (message.content.length === 0) return;
-    console.log(
-      `[${new Date(message.createdTimestamp).toLocaleTimeString()}]`,
-      message.inGuild() ? `#${message.channel.name}` : "DM",
-      `${message.author.username}:`,
-      `"${message.content}"`,
-    );
-  });
 
   const shutdown = async (signal: string) => {
     await waitForPendingRetries();
