@@ -1,38 +1,44 @@
-import { db } from "./client.ts";
+import type { Kysely } from "kysely";
 
-export async function createReminder(data: {
-  guildId: string | null;
-  channelId: string;
-  userId: string;
-  messageContents: string;
-  reminderDate: Date;
-  interactionReplyId: string | null;
-}) {
-  await db.insertInto("Reminder").values(data).execute();
-}
+import type { DB } from "./types.ts";
 
-export async function deleteOldSentReminders(before: Date) {
-  const result = await db
-    .deleteFrom("Reminder")
-    .where("reminderSent", "=", true)
-    .where("reminderDate", "<", before)
-    .executeTakeFirst();
-  return Number(result.numDeletedRows);
-}
+export function createRemindersTable(db: Kysely<DB>) {
+  return {
+    async createReminder(data: {
+      guildId: string | null;
+      channelId: string;
+      userId: string;
+      messageContents: string;
+      reminderDate: Date;
+      interactionReplyId: string | null;
+    }) {
+      await db.insertInto("Reminder").values(data).execute();
+    },
 
-export async function getDueReminders() {
-  return await db
-    .selectFrom("Reminder")
-    .selectAll()
-    .where("reminderDate", "<=", new Date())
-    .where("reminderSent", "=", false)
-    .execute();
-}
+    async deleteOldSentReminders(before: Date) {
+      const result = await db
+        .deleteFrom("Reminder")
+        .where("reminderSent", "=", true)
+        .where("reminderDate", "<", before)
+        .executeTakeFirst();
+      return Number(result.numDeletedRows);
+    },
 
-export async function markReminderSent(id: number) {
-  await db
-    .updateTable("Reminder")
-    .set({ reminderSent: true })
-    .where("id", "=", id)
-    .execute();
+    async getDueReminders() {
+      return await db
+        .selectFrom("Reminder")
+        .selectAll()
+        .where("reminderDate", "<=", new Date())
+        .where("reminderSent", "=", false)
+        .execute();
+    },
+
+    async markReminderSent(id: number) {
+      await db
+        .updateTable("Reminder")
+        .set({ reminderSent: true })
+        .where("id", "=", id)
+        .execute();
+    },
+  };
 }

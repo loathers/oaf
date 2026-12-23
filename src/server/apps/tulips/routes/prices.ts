@@ -1,11 +1,7 @@
 import { startOfYear, sub } from "date-fns";
 import { type Response, Router } from "express";
 import * as z from "zod";
-
-import {
-  getFlowerPriceHistory,
-  getFlowerPriceHistoryBucketed,
-} from "../../../../clients/database/flowers.ts";
+import { database } from "../../../../clients/database/client.ts";
 import { RANGES, type Range } from "../types.ts";
 
 export const pricesRouter = Router();
@@ -34,30 +30,33 @@ pricesRouter.get("/", async (req, res: Response<PricesResponse>) => {
       : sub(new Date(), config.duration);
 
   const prices = config.bucket
-    ? (await getFlowerPriceHistoryBucketed(since, config.bucket)).map(
-        (row) => ({
-          createdAt: row.createdAt,
-          red: {
-            open: row.redOpen,
-            high: row.redHigh,
-            low: row.redLow,
-            close: row.red,
-          },
-          white: {
-            open: row.whiteOpen,
-            high: row.whiteHigh,
-            low: row.whiteLow,
-            close: row.white,
-          },
-          blue: {
-            open: row.blueOpen,
-            high: row.blueHigh,
-            low: row.blueLow,
-            close: row.blue,
-          },
-        }),
-      )
-    : await getFlowerPriceHistory(since);
+    ? (
+        await database.flowers.getFlowerPriceHistoryBucketed(
+          since,
+          config.bucket,
+        )
+      ).map((row) => ({
+        createdAt: row.createdAt,
+        red: {
+          open: row.redOpen,
+          high: row.redHigh,
+          low: row.redLow,
+          close: row.red,
+        },
+        white: {
+          open: row.whiteOpen,
+          high: row.whiteHigh,
+          low: row.whiteLow,
+          close: row.white,
+        },
+        blue: {
+          open: row.blueOpen,
+          high: row.blueHigh,
+          low: row.blueLow,
+          close: row.blue,
+        },
+      }))
+    : await database.flowers.getFlowerPriceHistory(since);
 
   res.set("Cache-Control", "public, max-age=60").json({ prices });
 });

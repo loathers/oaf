@@ -2,12 +2,7 @@ import { type Response, Router } from "express";
 import { LoathingDate } from "kol.js";
 import * as z from "zod";
 
-import {
-  getDailiesForGameday,
-  getDailySubmissionsForKey,
-  getSubmissionCountsForGameday,
-  setCrowdsourcingIgnored,
-} from "../../../../clients/database/dailies.ts";
+import { database } from "../../../../clients/database/client.ts";
 import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.ts";
 import type { ApiError } from "../../../../utils/json.ts";
 
@@ -21,7 +16,7 @@ dailiesRouter.post(
   "/ignore/:playerId",
   async (req, res: Response<IgnoreResponse>) => {
     const { playerId } = ignoreParams.parse(req.params);
-    await setCrowdsourcingIgnored(playerId, true);
+    await database.dailies.setCrowdsourcingIgnored(playerId, true);
     res.json({ ok: true });
   },
 );
@@ -30,7 +25,7 @@ dailiesRouter.delete(
   "/ignore/:playerId",
   async (req, res: Response<IgnoreResponse>) => {
     const { playerId } = ignoreParams.parse(req.params);
-    await setCrowdsourcingIgnored(playerId, false);
+    await database.dailies.setCrowdsourcingIgnored(playerId, false);
     res.json({ ok: true });
   },
 );
@@ -48,14 +43,16 @@ export type DailiesResponse = {
 
 export type DailySubmissionsResponse = {
   key: string;
-  submissions: Awaited<ReturnType<typeof getDailySubmissionsForKey>>;
+  submissions: Awaited<
+    ReturnType<typeof database.dailies.getDailySubmissionsForKey>
+  >;
 };
 
 dailiesRouter.get("/", async (_req, res: Response<DailiesResponse>) => {
   const gameday = LoathingDate.gameDayFromRealDate(new Date());
   const [dailies, submissionCounts] = await Promise.all([
-    getDailiesForGameday(gameday),
-    getSubmissionCountsForGameday(gameday),
+    database.dailies.getDailiesForGameday(gameday),
+    database.dailies.getSubmissionCountsForGameday(gameday),
   ]);
   const dailyByKey = new Map(dailies.map((d) => [d.key, d]));
 
@@ -85,7 +82,10 @@ dailiesRouter.get(
     }
 
     const gameday = LoathingDate.gameDayFromRealDate(new Date());
-    const submissions = await getDailySubmissionsForKey(key, gameday);
+    const submissions = await database.dailies.getDailySubmissionsForKey(
+      key,
+      gameday,
+    );
     res.json({ key, submissions });
   },
 );

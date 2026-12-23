@@ -1,5 +1,5 @@
 import { type Response, Router } from "express";
-import { getAllOffersWithBuyers } from "../../../../clients/database/offers.ts";
+import { database } from "../../../../clients/database/client.ts";
 import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
 
 export const offersRouter = Router();
@@ -14,7 +14,7 @@ export type OffersResponse = {
 };
 
 offersRouter.get("/", async (_req, res: Response<OffersResponse>) => {
-  const offers = await getAllOffersWithBuyers();
+  const offers = await database.offers.getAllOffersWithBuyers();
 
   res.json({
     offers: offers.map((o) => ({

@@ -9,8 +9,7 @@ import {
   time,
 } from "discord.js";
 import type { KoLElement } from "kol.js";
-
-import { upsertPlayerInfo } from "../../clients/database/players.ts";
+import { database } from "../../clients/database/client.ts";
 import { createEmbed, discordClient } from "../../clients/discord.ts";
 import { greenboxClient } from "../../clients/greenbox.ts";
 import { snapshotClient } from "../../clients/snapshot.ts";
@@ -168,7 +167,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   // Use this opportunity to either
   // a) learn about a new player for our database, or
   // b) update player names either from name changes or capitalization changes
-  await upsertPlayerInfo(player.id, player.name, player.createdDate);
+  await database.players.upsertPlayerInfo(
+    player.id,
+    player.name,
+    player.createdDate,
+  );
 
   if (knownPlayer?.discordId) {
     fields.push({

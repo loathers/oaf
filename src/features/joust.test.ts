@@ -32,10 +32,11 @@ const { config } = vi.hoisted(() => {
   return { config };
 });
 
-vi.mock("../clients/database/mrStore.ts", () => ({ getMrStoreItemByName }));
-vi.mock("../clients/database/settings.ts", () => ({
-  getJoustState,
-  setJoustState,
+vi.mock("../clients/database/client.ts", () => ({
+  database: {
+    mrStore: { getMrStoreItemByName },
+    settings: { getJoustState, setJoustState },
+  },
 }));
 
 vi.mock("../clients/discord.ts", () => ({

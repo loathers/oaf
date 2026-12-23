@@ -8,12 +8,7 @@ import {
   DreadsylvaniaDungeon,
   DreadsylvaniaRaid,
 } from "kol.js/domains/Dreadsylvania";
-
-import { getPlayersWithRaidParticipation } from "../../clients/database/players.ts";
-import {
-  createRaidsWithParticipation,
-  getParsedRaidIds,
-} from "../../clients/database/raids.ts";
+import { database } from "../../clients/database/client.ts";
 import { discordClient } from "../../clients/discord.ts";
 import { kolClient } from "../../clients/kol.ts";
 import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
@@ -45,9 +40,9 @@ async function getParticipationFromCurrentRaid() {
 }
 
 async function parseLogs() {
-  const parsedRaids = await getParsedRaidIds();
+  const parsedRaids = await database.raids.getParsedRaidIds();
 
-  const { players } = await getPlayersWithRaidParticipation();
+  const { players } = await database.players.getPlayersWithRaidParticipation();
   const knownPlayerIds = players.map((p) => p.playerId);
 
   // Determine all the raid ids that are yet to be passed
@@ -103,7 +98,7 @@ async function parseLogs() {
     }
   }
 
-  await createRaidsWithParticipation(raidUpdates);
+  await database.raids.createRaidsWithParticipation(raidUpdates);
 }
 
 export async function execute(interaction: ChatInputCommandInteraction) {
@@ -117,7 +112,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     await parseLogs();
 
     const { players, participation: dbParticipation } =
-      await getPlayersWithRaidParticipation();
+      await database.players.getPlayersWithRaidParticipation();
 
     const participation = DreadsylvaniaRaid.mergeParticipation(
       ...dbParticipation.map((r) => ({

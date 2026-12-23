@@ -6,20 +6,18 @@ import {
   describe,
   expect,
   test,
-  vi,
 } from "vitest";
+
+import { createDatabase } from "./client.ts";
 
 // This is a real-database integration test for upsertMrStoreItemByName. It only
 // runs when TEST_DATABASE_URL points at a throwaway Postgres, as CI provides.
-vi.mock("../../config.ts", async (importOriginal) => {
-  const { config } = await importOriginal<typeof import("../../config.ts")>();
-  const DATABASE_URL = process.env.TEST_DATABASE_URL ?? config.DATABASE_URL;
-  return { config: { ...config, DATABASE_URL } };
-});
-
-const { db } = await import("./client.ts");
+const database = createDatabase(
+  process.env.TEST_DATABASE_URL ?? "postgres://placeholder/oaf",
+);
+const db = database.kysely;
 const { upsertMrStoreItemByName, setMrStoreItemRemovedFromStore } =
-  await import("./mrStore.ts");
+  database.mrStore;
 
 const NAME = "__test_mrstoreitem_upsert__";
 const MONTH = new Date("2099-01-01");

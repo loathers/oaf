@@ -4,11 +4,7 @@ import {
   SlashCommandBuilder,
   underline,
 } from "discord.js";
-
-import {
-  batchUpdatePlayerNames,
-  getPlayersEligibleForBrains,
-} from "../../clients/database/players.ts";
+import { database } from "../../clients/database/client.ts";
 import type { Player } from "../../clients/database/types.ts";
 import { kolClient } from "../../clients/kol.ts";
 import { formatPlayer } from "../../utils/discord.ts";
@@ -57,7 +53,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     BASE_CLASSES.map((c) => [c, [] as Player[]]),
   );
 
-  const players = await getPlayersEligibleForBrains();
+  const players = await database.players.getPlayersEligibleForBrains();
 
   const nameUpdates = [];
 
@@ -96,5 +92,5 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     ],
   });
 
-  await batchUpdatePlayerNames(nameUpdates);
+  await database.players.batchUpdatePlayerNames(nameUpdates);
 }

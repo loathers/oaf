@@ -8,12 +8,7 @@ import {
 } from "discord.js";
 import type { Player as KoLPlayer } from "kol.js";
 import { Raffle, type RaffleResult } from "kol.js/domains/Raffle";
-import { getPlayersByIdsWithDiscord } from "../../clients/database/players.ts";
-import {
-  createRaffle,
-  createRaffleWin,
-  findRaffle,
-} from "../../clients/database/raffles.ts";
+import { database } from "../../clients/database/client.ts";
 import type { Player } from "../../clients/database/types.ts";
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed, discordClient } from "../../clients/discord.ts";
@@ -34,7 +29,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   const { daynumber } = await kolClient.fetchStatus();
-  const raffle = await findRaffle(Number(daynumber));
+  const raffle = await database.raffles.findRaffle(Number(daynumber));
 
   if (!raffle) {
     // If the rollover post didn't work for whatever reason, just run it now
@@ -59,7 +54,7 @@ async function trackRaffle(raffle: RaffleResult, messageId: string) {
   }
 
   // Add today to the database
-  await createRaffle({
+  await database.raffles.createRaffle({
     gameday: raffle.gameday,
     firstPrize: first,
     secondPrize: second,
@@ -68,7 +63,7 @@ async function trackRaffle(raffle: RaffleResult, messageId: string) {
 
   // Update yesterday's winners
   for (const winner of raffle.yesterday) {
-    await createRaffleWin({
+    await database.raffles.createRaffleWin({
       gameday: raffle.gameday - 1,
       firstPrize: raffle.yesterday.find((w) => w.place === 1)?.item ?? 0,
       secondPrize: raffle.yesterday.find((w) => w.place === 2)?.item ?? 0,
@@ -109,7 +104,7 @@ async function buildRaffleEmbeds(raffle: RaffleResult) {
 }
 
 async function getWinners(raffle: RaffleResult) {
-  return await getPlayersByIdsWithDiscord(
+  return await database.players.getPlayersByIdsWithDiscord(
     raffle.yesterday.map((prize) => prize.player.id),
   );
 }
@@ -168,7 +163,7 @@ export async function postRaffleOnRollover(): Promise<{
   id: string;
 } | null> {
   const { daynumber } = await kolClient.fetchStatus();
-  const existing = await findRaffle(Number(daynumber));
+  const existing = await database.raffles.findRaffle(Number(daynumber));
 
   if (existing) {
     return { channelId: config.RAFFLE_CHANNEL_ID, id: existing.messageId };

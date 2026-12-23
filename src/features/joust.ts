@@ -6,8 +6,7 @@ import {
   RenaissanceTimes,
 } from "kol.js/domains/RenaissanceTimes";
 
-import { getMrStoreItemByName } from "../clients/database/mrStore.ts";
-import { getJoustState, setJoustState } from "../clients/database/settings.ts";
+import { database } from "../clients/database/client.ts";
 import { createEmbed, discordClient } from "../clients/discord.ts";
 import { kolClient } from "../clients/kol.ts";
 import { config } from "../config.ts";
@@ -80,18 +79,20 @@ export async function checkJoust(): Promise<CheckResult> {
   if (!config.JOUST_CHANNEL_ID) return "skip";
   if (kolClient.isRollover()) return "skip";
 
-  const toolbelt = await getMrStoreItemByName(TIME_TWITCHING_TOOLBELT);
+  const toolbelt = await database.mrStore.getMrStoreItemByName(
+    TIME_TWITCHING_TOOLBELT,
+  );
   const status = getTowerStatus(toolbelt, LoathingDate.getRollover());
   if (status !== "open" && status !== "opened") return "skip";
 
   const now = new Date();
 
   let counter: Awaited<ReturnType<typeof renaissanceTimes.getBettingCounter>>;
-  let state: Awaited<ReturnType<typeof getJoustState>>;
+  let state: Awaited<ReturnType<typeof database.settings.getJoustState>>;
   try {
     [counter, state] = await Promise.all([
       renaissanceTimes.getBettingCounter(now),
-      getJoustState(),
+      database.settings.getJoustState(),
     ]);
   } catch (error) {
     await discordClient.alert(
@@ -106,7 +107,7 @@ export async function checkJoust(): Promise<CheckResult> {
   const newestJoust = counter.history[0]?.time.toISOString() ?? null;
 
   if (!state) {
-    await setJoustState({
+    await database.settings.setJoustState({
       lastSeenJoustTime: newestJoust,
       oddsAnnouncedFor: counter.odds ? newestJoust : null,
     });
@@ -135,7 +136,7 @@ export async function checkJoust(): Promise<CheckResult> {
   }
 
   if (news) {
-    await setJoustState({
+    await database.settings.setJoustState({
       lastSeenJoustTime: newestJoust ?? state.lastSeenJoustTime,
       oddsAnnouncedFor,
     });

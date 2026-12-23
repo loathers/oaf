@@ -2,11 +2,7 @@ import { bold, heading, hideLinkEmbed, hyperlink, italic } from "discord.js";
 import { LoathingDate } from "kol.js";
 import { SkeletonOfCrimboPast } from "kol.js/domains/SkeletonOfCrimboPast";
 import * as z from "zod";
-import {
-  getDailiesForGameday,
-  upsertDaily,
-} from "../clients/database/dailies.ts";
-import { getGlobalsMessage } from "../clients/database/settings.ts";
+import { database } from "../clients/database/client.ts";
 import { dataOfLoathingClient } from "../clients/dataOfLoathing.ts";
 import { discordClient } from "../clients/discord.ts";
 import { kolClient } from "../clients/kol.ts";
@@ -151,7 +147,7 @@ async function renderDailyValue(
 }
 
 export async function buildGlobalsContent(gameday: number): Promise<string> {
-  const dailies = await getDailiesForGameday(gameday);
+  const dailies = await database.dailies.getDailiesForGameday(gameday);
   const dailyByKey = new Map(dailies.map((d) => [d.key, d]));
 
   const lines = [`${heading("Globals \u{1F30D}", 2)}`];
@@ -176,7 +172,7 @@ export async function buildGlobalsContent(gameday: number): Promise<string> {
 export async function updateGlobalsMessage() {
   try {
     const gameday = LoathingDate.gameDayFromRealDate(new Date());
-    const stored = await getGlobalsMessage(gameday);
+    const stored = await database.settings.getGlobalsMessage(gameday);
     if (!stored) return;
 
     const guild = await discordClient.guilds.fetch(config.GUILD_ID);
@@ -194,7 +190,7 @@ export async function updateGlobalsMessage() {
 export async function buildGlobals(gameday: number): Promise<string> {
   try {
     const socpData = await fetchSocpData();
-    await upsertDaily("socp", gameday, socpData, true);
+    await database.dailies.upsertDaily("socp", gameday, socpData, true);
   } catch {
     // SOCP fetch failed - placeholder will show
   }

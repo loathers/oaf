@@ -7,7 +7,11 @@ const { findPlayerWithRaffleWins } = vi.hoisted(() => ({
 
 const { resolve } = vi.hoisted(() => ({ resolve: vi.fn() }));
 
-vi.mock("../clients/database/players.ts", () => ({ findPlayerWithRaffleWins }));
+vi.mock("../clients/database/client.ts", () => ({
+  database: {
+    players: { findPlayerWithRaffleWins },
+  },
+}));
 
 vi.mock("../clients/kol.ts", () => ({
   kolClient: { players: { resolve } },

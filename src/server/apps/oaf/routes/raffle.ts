@@ -1,5 +1,5 @@
 import { type Response, Router } from "express";
-import { getRafflesWithWinners } from "../../../../clients/database/raffles.ts";
+import { database } from "../../../../clients/database/client.ts";
 import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
 
 function arrayToCsv<T extends object>(data: T[], headers: (keyof T)[]): string {
@@ -13,18 +13,18 @@ function arrayToCsv<T extends object>(data: T[], headers: (keyof T)[]): string {
 export const raffleRouter = Router();
 
 export type RaffleResponse = {
-  raffles: Awaited<ReturnType<typeof getRafflesWithWinners>>;
+  raffles: Awaited<ReturnType<typeof database.raffles.getRafflesWithWinners>>;
 };
 
 raffleRouter.get("/", async (_req, res: Response<RaffleResponse>) => {
-  const raffles = await getRafflesWithWinners();
+  const raffles = await database.raffles.getRafflesWithWinners();
   res.json({ raffles });
 });
 
 export const raffleCsvRouter = Router();
 
 raffleCsvRouter.get("/", async (_req, res) => {
-  const raffles = (await getRafflesWithWinners("asc")).map(
+  const raffles = (await database.raffles.getRafflesWithWinners("asc")).map(
     ({ winners, ...r }) => {
       const firstPrize = dataOfLoathingClient.findItemById(r.firstPrize);
       const secondPrize = dataOfLoathingClient.findItemById(r.secondPrize);

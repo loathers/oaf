@@ -16,13 +16,7 @@ import {
   TextInputStyle,
 } from "discord.js";
 import { ApplicationCommandType } from "discord-api-types/v10";
-
-import {
-  deleteTag,
-  findTagByMessage,
-  findTagByName,
-  replaceTag,
-} from "../../clients/database/tags.ts";
+import { database } from "../../clients/database/client.ts";
 import { config } from "../../config.ts";
 import { init } from "./tag.ts";
 
@@ -32,8 +26,11 @@ export const data = new ContextMenuCommandBuilder()
 
 async function getExistingTagForMessage(message: Message<true>) {
   return (
-    (await findTagByMessage(message.guildId, message.channelId, message.id)) ??
-    null
+    (await database.tags.findTagByMessage(
+      message.guildId,
+      message.channelId,
+      message.id,
+    )) ?? null
   );
 }
 
@@ -131,7 +128,7 @@ async function handleModal(
     .toLowerCase();
   const reason = interaction.fields.getTextInputValue("messageTaggerReason");
 
-  const tagNameInUse = await findTagByName(tag);
+  const tagNameInUse = await database.tags.findTagByName(tag);
 
   const existing = await getExistingTagForMessage(targetMessage);
 
@@ -142,7 +139,7 @@ async function handleModal(
       return;
     }
 
-    await deleteTag(existing.tag);
+    await database.tags.deleteTag(existing.tag);
     await interaction.editReply(
       `Tag removed from the message that was previously tagged with ${bold(
         existing.tag,
@@ -164,7 +161,7 @@ async function handleModal(
     return;
   }
 
-  await replaceTag(existing?.tag ?? null, {
+  await database.tags.replaceTag(existing?.tag ?? null, {
     tag,
     reason,
     messageId: targetMessage.id,

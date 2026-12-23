@@ -12,10 +12,7 @@ import {
 } from "discord.js";
 import { LoathingDate, toWikiLink } from "kol.js";
 import { MrStore, MrStoreUrgency } from "kol.js/domains/MrStore";
-
-import { getMrStoreItemByName } from "../../clients/database/mrStore.ts";
-import { getBirthdays } from "../../clients/database/players.ts";
-import { setGlobalsMessage } from "../../clients/database/settings.ts";
+import { database } from "../../clients/database/client.ts";
 import { discordClient } from "../../clients/discord.ts";
 import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
@@ -78,7 +75,9 @@ const ADJECTIVES = [
 
 // Relies on checkStore having just synced the MrStoreItem table
 async function timeTwitchingTowerLine(): Promise<string | null> {
-  const toolbelt = await getMrStoreItemByName(TIME_TWITCHING_TOOLBELT);
+  const toolbelt = await database.mrStore.getMrStoreItemByName(
+    TIME_TWITCHING_TOOLBELT,
+  );
   const status = getTowerStatus(toolbelt, LoathingDate.getRollover());
   if (!status) return null;
 
@@ -129,7 +128,7 @@ async function buildTitleMessage(adjective: string): Promise<Message> {
 }
 
 async function birthdaySection(): Promise<string | null> {
-  const birthdays = await getBirthdays();
+  const birthdays = await database.players.getBirthdays();
 
   if (birthdays.length === 0) return null;
 
@@ -231,7 +230,11 @@ async function onRollover() {
     content: globalsContent,
     allowedMentions: { users: [] },
   });
-  await setGlobalsMessage(globalsMsg.id, globalsMsg.channelId, gameday);
+  await database.settings.setGlobalsMessage(
+    globalsMsg.id,
+    globalsMsg.channelId,
+    gameday,
+  );
   await globalsMsg.crosspost();
 }
 

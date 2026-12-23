@@ -36,17 +36,21 @@ const { playersResolve } = vi.hoisted(() => ({
   playersResolve: vi.fn(),
 }));
 
-vi.mock("../clients/database/dailies.ts", () => ({
-  upsertDailySubmission,
-  clearDailySubmissions,
-  getSubmissionSummaryForKey,
-  getDaily,
-  upsertDaily,
-  deleteDaily,
-  getDissentersForKey,
-  isPlayerIgnoredForCrowdsourcing,
+vi.mock("../clients/database/client.ts", () => ({
+  database: {
+    dailies: {
+      upsertDailySubmission,
+      clearDailySubmissions,
+      getSubmissionSummaryForKey,
+      getDaily,
+      upsertDaily,
+      deleteDaily,
+      getDissentersForKey,
+      isPlayerIgnoredForCrowdsourcing,
+    },
+    players: { upsertPlayerInfo },
+  },
 }));
-vi.mock("../clients/database/players.ts", () => ({ upsertPlayerInfo }));
 
 vi.mock("../clients/discord.ts", () => ({
   discordClient: { alert, on: vi.fn() },

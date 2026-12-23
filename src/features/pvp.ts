@@ -1,9 +1,6 @@
 import { Pvp } from "kol.js/domains/Pvp";
 
-import {
-  getLatestPvpSeason,
-  upsertPvpSeason,
-} from "../clients/database/pvp.ts";
+import { database } from "../clients/database/client.ts";
 import { discordClient } from "../clients/discord.ts";
 import { kolClient } from "../clients/kol.ts";
 
@@ -28,10 +25,10 @@ export function init() {
         const { seasonNumber, seasonName, endsAt } =
           await pvp.getCurrentSeason();
 
-        const latestSeason = await getLatestPvpSeason();
+        const latestSeason = await database.pvp.getLatestPvpSeason();
         if (latestSeason?.seasonNumber === seasonNumber) return;
 
-        await upsertPvpSeason({
+        await database.pvp.upsertPvpSeason({
           seasonNumber,
           seasonName,
           startDate: seasonStart(endsAt),

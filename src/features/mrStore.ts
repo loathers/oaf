@@ -1,12 +1,7 @@
 import { LoathingDate } from "kol.js";
 import { MrStore, MrStoreUrgency } from "kol.js/domains/MrStore";
 
-import {
-  clearMrStoreItemRemovedFromStore,
-  getMrStoreItemsInStore,
-  setMrStoreItemRemovedFromStore,
-  upsertMrStoreItemByName,
-} from "../clients/database/mrStore.ts";
+import { database } from "../clients/database/client.ts";
 import { discordClient } from "../clients/discord.ts";
 import { kolClient } from "../clients/kol.ts";
 import { determineIotmMonth } from "../server/webhooks/subs.ts";
@@ -69,7 +64,7 @@ export async function checkStore() {
         // ("other") items have no meaningful month.
         const month = getMonthForCategory(category);
 
-        await upsertMrStoreItemByName({
+        await database.mrStore.upsertMrStoreItemByName({
           itemName: item.name,
           itemDescid: item.descid,
           itemImage: item.image,
@@ -82,12 +77,12 @@ export async function checkStore() {
         });
 
         // Always clear first so stale predictions are removed, then re-predict if still leaving today
-        await clearMrStoreItemRemovedFromStore(item.name);
+        await database.mrStore.clearMrStoreItemRemovedFromStore(item.name);
         if (item.urgency === MrStoreUrgency.Today) {
           void discordClient.alert(
             `checkStore: predicting removal of "${item.name}" at next rollover`,
           );
-          await setMrStoreItemRemovedFromStore(
+          await database.mrStore.setMrStoreItemRemovedFromStore(
             item.name,
             LoathingDate.getNextRollover(),
           );
@@ -102,13 +97,16 @@ export async function checkStore() {
     }
 
     // Mark any previously-tracked items no longer in the store as removed
-    const inStore = await getMrStoreItemsInStore();
+    const inStore = await database.mrStore.getMrStoreItemsInStore();
     for (const storeItem of inStore) {
       if (storeItem.itemName && !currentNames.has(storeItem.itemName)) {
         void discordClient.alert(
           `checkStore: marking "${storeItem.itemName}" as removed from store`,
         );
-        await setMrStoreItemRemovedFromStore(storeItem.itemName, now);
+        await database.mrStore.setMrStoreItemRemovedFromStore(
+          storeItem.itemName,
+          now,
+        );
       }
     }
   } catch (error) {

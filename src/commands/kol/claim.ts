@@ -15,14 +15,7 @@ import {
   RESTJSONErrorCodes,
   SlashCommandBuilder,
 } from "discord.js";
-
-import {
-  claimPlayer,
-  clearDiscordId,
-  findPlayerByDiscordId,
-  getVerifiedPlayers,
-  setPlayerDiscordId,
-} from "../../clients/database/players.ts";
+import { database } from "../../clients/database/client.ts";
 import { discordClient } from "../../clients/discord.ts";
 import { kolClient } from "../../clients/kol.ts";
 import { config } from "../../config.ts";
@@ -84,8 +77,14 @@ async function processClaim(
 
   if (!player) return null;
 
-  const previouslyClaimedCount = await clearDiscordId(discordId);
-  await claimPlayer(playerId, player.name, discordId, player.createdDate);
+  const previouslyClaimedCount =
+    await database.players.clearDiscordId(discordId);
+  await database.players.claimPlayer(
+    playerId,
+    player.name,
+    discordId,
+    player.createdDate,
+  );
 
   const role = await member.guild.roles.fetch(config.VERIFIED_ROLE_ID);
 
@@ -141,7 +140,7 @@ async function synchroniseRoles(client: Client) {
     return;
   }
 
-  const playersWithDiscordId = await getVerifiedPlayers();
+  const playersWithDiscordId = await database.players.getVerifiedPlayers();
   for (const member of role.members.values()) {
     const index = playersWithDiscordId.findIndex(
       (p) => p.discordId === member.user.id,
@@ -163,7 +162,7 @@ async function synchroniseRoles(client: Client) {
         error.code === RESTJSONErrorCodes.UnknownMember
       ) {
         // User has left the guild, remove their verification
-        await setPlayerDiscordId(missing.playerId, null);
+        await database.players.setPlayerDiscordId(missing.playerId, null);
         await discordClient.alert(
           `Whomever was verified to player account ${missing.playerName} (#${missing.playerId}) left the server at some point, removing their verification`,
         );
@@ -210,11 +209,11 @@ async function onMessage(message: Message) {
 }
 
 async function removeVerification(member: GuildMember | PartialGuildMember) {
-  const player = await findPlayerByDiscordId(member.id);
+  const player = await database.players.findPlayerByDiscordId(member.id);
 
   if (!player) return;
 
-  await setPlayerDiscordId(player.playerId, null);
+  await database.players.setPlayerDiscordId(player.playerId, null);
 
   await discordClient.alert(
     `${member.user.username} has just left the server, so we removed their verification to player account ${player.playerName} (#${player.playerId})`,

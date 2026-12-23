@@ -17,11 +17,15 @@ const { alert } = vi.hoisted(() => ({ alert: vi.fn() }));
 
 const { getCurrentItems } = vi.hoisted(() => ({ getCurrentItems: vi.fn() }));
 
-vi.mock("../clients/database/mrStore.ts", () => ({
-  upsertMrStoreItemByName,
-  clearMrStoreItemRemovedFromStore,
-  setMrStoreItemRemovedFromStore,
-  getMrStoreItemsInStore,
+vi.mock("../clients/database/client.ts", () => ({
+  database: {
+    mrStore: {
+      upsertMrStoreItemByName,
+      clearMrStoreItemRemovedFromStore,
+      setMrStoreItemRemovedFromStore,
+      getMrStoreItemsInStore,
+    },
+  },
 }));
 
 vi.mock("../clients/discord.ts", () => ({

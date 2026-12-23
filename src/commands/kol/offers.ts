@@ -5,13 +5,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { resolveKoLImage } from "kol.js";
-import {
-  countBetterOffers,
-  deleteOffer,
-  getTopOffersForItem,
-  upsertOffer,
-} from "../../clients/database/offers.ts";
-import { findPlayerByDiscordId } from "../../clients/database/players.ts";
+import { database } from "../../clients/database/client.ts";
 import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 import { createEmbed } from "../../clients/discord.ts";
 import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
@@ -80,7 +74,7 @@ async function viewStandingOffers(interaction: ChatInputCommandInteraction) {
     ));
   }
 
-  const offers = (await getTopOffersForItem(item.id, 10)).map(
+  const offers = (await database.offers.getTopOffersForItem(item.id, 10)).map(
     (offer) =>
       `${formatPlayer(offer)} buys at ${numberFormat.format(offer.price)} Meat.`,
   );
@@ -107,7 +101,9 @@ async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
   const itemId = interaction.options.getInteger("item", true);
   const price = interaction.options.getInteger("price", true);
 
-  const buyer = await findPlayerByDiscordId(interaction.user.id);
+  const buyer = await database.players.findPlayerByDiscordId(
+    interaction.user.id,
+  );
 
   if (!buyer) {
     return void (await interaction.editReply(
@@ -128,7 +124,7 @@ async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
   }
 
   if (price === 0) {
-    const deleted = await deleteOffer(buyer.playerId, itemId);
+    const deleted = await database.offers.deleteOffer(buyer.playerId, itemId);
     if (deleted) {
       await interaction.editReply("Offer removed.");
     } else {
@@ -140,9 +136,9 @@ async function manageStandingOffers(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  await upsertOffer(buyer.playerId, itemId, price);
+  await database.offers.upsertOffer(buyer.playerId, itemId, price);
 
-  const betterOffers = await countBetterOffers(itemId, price);
+  const betterOffers = await database.offers.countBetterOffers(itemId, price);
 
   await interaction.editReply(
     `Offer posted successfully (currently beaten by ${betterOffers.toLocaleString()} offer(s))`,

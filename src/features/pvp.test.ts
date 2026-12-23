@@ -19,9 +19,10 @@ const { getCurrentSeason } = vi.hoisted(() => ({ getCurrentSeason: vi.fn() }));
 
 const { on } = vi.hoisted(() => ({ on: vi.fn() }));
 
-vi.mock("../clients/database/pvp.ts", () => ({
-  getLatestPvpSeason,
-  upsertPvpSeason,
+vi.mock("../clients/database/client.ts", () => ({
+  database: {
+    pvp: { getLatestPvpSeason, upsertPvpSeason },
+  },
 }));
 
 vi.mock("../clients/discord.ts", () => ({

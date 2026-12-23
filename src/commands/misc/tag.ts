@@ -6,8 +6,7 @@ import {
   messageLink,
   SlashCommandBuilder,
 } from "discord.js";
-
-import { findTagByName, getAllTagNames } from "../../clients/database/tags.ts";
+import { database } from "../../clients/database/client.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("tag")
@@ -27,7 +26,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   await interaction.deferReply();
 
-  const tag = await findTagByName(tagName);
+  const tag = await database.tags.findTagByName(tagName);
 
   if (!tag) {
     await interaction.editReply(`No tag was found matching ${bold(tagName)}`);
@@ -45,7 +44,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 let TAG_CACHE: string[] = [];
 
 export async function init() {
-  TAG_CACHE = await getAllTagNames();
+  TAG_CACHE = await database.tags.getAllTagNames();
 }
 
 export async function autocomplete(interaction: AutocompleteInteraction) {

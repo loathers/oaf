@@ -5,13 +5,7 @@ import {
   MayamCalendar,
 } from "kol.js/domains/MayamCalendar";
 import * as z from "zod";
-import { getDailiesForGamedayRange } from "../../../../clients/database/dailies.ts";
-import {
-  getMrStoreItemEventsForDateRange,
-  getMrStoreItemsForDateRange,
-} from "../../../../clients/database/mrStore.ts";
-import { getPvpSeasonsForDateRange } from "../../../../clients/database/pvp.ts";
-import { getRafflesForGamedayRange } from "../../../../clients/database/raffles.ts";
+import { database } from "../../../../clients/database/client.ts";
 import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
 import { DAILY_GLOBALS, parseSocp } from "../../../../features/dailyGlobals.ts";
 import {
@@ -135,11 +129,15 @@ calendarRouter.get("/", async (req, res: Response<CalendarData>) => {
 
   const [dailies, raffles, mrStoreItems, toolbeltSpans, pvpSeasonRows] =
     await Promise.all([
-      getDailiesForGamedayRange(from, to),
-      getRafflesForGamedayRange(from, to),
-      getMrStoreItemEventsForDateRange(fromDate, toDate),
-      getMrStoreItemsForDateRange(fromDate, toDate, TIME_TWITCHING_TOOLBELT),
-      getPvpSeasonsForDateRange(fromDate, toDate),
+      database.dailies.getDailiesForGamedayRange(from, to),
+      database.raffles.getRafflesForGamedayRange(from, to),
+      database.mrStore.getMrStoreItemEventsForDateRange(fromDate, toDate),
+      database.mrStore.getMrStoreItemsForDateRange(
+        fromDate,
+        toDate,
+        TIME_TWITCHING_TOOLBELT,
+      ),
+      database.pvp.getPvpSeasonsForDateRange(fromDate, toDate),
     ]);
 
   const dailyDisplayNames = new Map(

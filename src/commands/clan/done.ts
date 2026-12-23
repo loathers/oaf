@@ -3,8 +3,7 @@ import {
   italic,
   SlashCommandBuilder,
 } from "discord.js";
-
-import { setPlayerDoneWithSkills } from "../../clients/database/players.ts";
+import { database } from "../../clients/database/client.ts";
 import { identifyPlayer } from "../../features/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
@@ -38,7 +37,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   const [player] = identification;
 
-  await setPlayerDoneWithSkills(player.id, player.name, doneWithSkills);
+  await database.players.setPlayerDoneWithSkills(
+    player.id,
+    player.name,
+    doneWithSkills,
+  );
 
   await interaction.editReply(
     `${doneWithSkills ? "Added" : "Removed"} user ${italic(player.name)} ${

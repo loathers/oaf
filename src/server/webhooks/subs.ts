@@ -3,7 +3,7 @@ import { roleMention, ThreadAutoArchiveDuration } from "discord.js";
 import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 
-import { upsertSubsRoll } from "../../clients/database/mrStore.ts";
+import { database } from "../../clients/database/client.ts";
 import { discordClient } from "../../clients/discord.ts";
 import { config } from "../../config.ts";
 
@@ -63,7 +63,7 @@ Feel free to discuss spading and speed strats here in the main channel; speculat
     reason: `to discuss & speculate about farming strategy for the ${monthLabel} IotM`,
   });
 
-  await upsertSubsRoll(month, new Date());
+  await database.mrStore.upsertSubsRoll(month, new Date());
 
   return void res.status(StatusCodes.OK).json({ status: "Thanks Chris!" });
 });

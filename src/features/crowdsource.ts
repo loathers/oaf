@@ -8,19 +8,8 @@ import {
 } from "discord.js";
 import { LoathingDate } from "kol.js";
 
-import {
-  clearDailySubmissions,
-  deleteDaily,
-  getDaily,
-  getDissentersForKey,
-  getSubmissionSummaryForKey,
-  isPlayerIgnoredForCrowdsourcing,
-  type SubmissionSummary,
-  setCrowdsourcingIgnored,
-  upsertDaily,
-  upsertDailySubmission,
-} from "../clients/database/dailies.ts";
-import { upsertPlayerInfo } from "../clients/database/players.ts";
+import { database } from "../clients/database/client.ts";
+import type { SubmissionSummary } from "../clients/database/dailies.ts";
 import { discordClient } from "../clients/discord.ts";
 import { kolClient } from "../clients/kol.ts";
 import { config } from "../config.ts";
@@ -121,7 +110,7 @@ export async function handleIgnoreButton(interaction: ButtonInteraction) {
     interaction.customId.slice(IGNORE_BUTTON_PREFIX.length),
     10,
   );
-  await setCrowdsourcingIgnored(playerId, true);
+  await database.dailies.setCrowdsourcingIgnored(playerId, true);
   await interaction.update({ components: [] });
   await interaction.followUp({
     flags: [MessageFlags.Ephemeral],
@@ -142,18 +131,21 @@ export async function handleSubmission(
 
   const gameday = LoathingDate.gameDayFromRealDate(time);
 
-  await upsertPlayerInfo(playerId, playerName);
-  await upsertDailySubmission(key, value, playerId, gameday);
+  await database.players.upsertPlayerInfo(playerId, playerName);
+  await database.dailies.upsertDailySubmission(key, value, playerId, gameday);
 
   // Reactively clear old submissions from previous days
-  await clearDailySubmissions(gameday);
+  await database.dailies.clearDailySubmissions(gameday);
 
-  const summary = await getSubmissionSummaryForKey(key, gameday);
+  const summary = await database.dailies.getSubmissionSummaryForKey(
+    key,
+    gameday,
+  );
   if (!summary) return;
 
   if (isQuorateConsensus(summary)) {
-    const existing = await getDaily(key, gameday);
-    await upsertDaily(key, gameday, summary.value, true);
+    const existing = await database.dailies.getDaily(key, gameday);
+    await database.dailies.upsertDaily(key, gameday, summary.value, true);
 
     // True if this is a new quorate consensus, a changed value, or an
     // inquorate preliminary value that just crossed the threshold
@@ -163,7 +155,11 @@ export async function handleSubmission(
       !existing.thresholdReached;
 
     if (justFormed) {
-      const dissenters = await getDissentersForKey(key, gameday, summary.value);
+      const dissenters = await database.dailies.getDissentersForKey(
+        key,
+        gameday,
+        summary.value,
+      );
       const activeDissenters = dissenters.filter(
         (d) => !d.crowdsourcingIgnored,
       );
@@ -175,7 +171,8 @@ export async function handleSubmission(
       }
       await updateGlobalsMessage();
     } else if (value !== summary.value) {
-      if (await isPlayerIgnoredForCrowdsourcing(playerId)) return;
+      if (await database.dailies.isPlayerIgnoredForCrowdsourcing(playerId))
+        return;
       const player = await kolClient.players.resolve(playerId);
       const playerDisplay = player?.name ?? playerName;
       await discordClient.alert({
@@ -185,14 +182,14 @@ export async function handleSubmission(
     }
   } else if (isInquorateUnanimous(summary)) {
     // Inquorate but unanimous: store as preliminary value
-    const existing = await getDaily(key, gameday);
-    await upsertDaily(key, gameday, summary.value, false);
+    const existing = await database.dailies.getDaily(key, gameday);
+    await database.dailies.upsertDaily(key, gameday, summary.value, false);
     if (!existing || existing.value !== summary.value) {
       await updateGlobalsMessage();
     }
   } else {
     // Inquorate with dissent: remove any preliminary value
-    await deleteDaily(key, gameday);
+    await database.dailies.deleteDaily(key, gameday);
     await updateGlobalsMessage();
   }
 }
@@ -209,6 +206,6 @@ export function init() {
 
   kolClient.on("rollover", (time) => {
     const gameday = LoathingDate.gameDayFromRealDate(time);
-    void clearDailySubmissions(gameday);
+    void database.dailies.clearDailySubmissions(gameday);
   });
 }

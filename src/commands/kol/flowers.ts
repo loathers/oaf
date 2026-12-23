@@ -8,15 +8,7 @@ import {
   FloralMercantileExchange,
   type FlowerPrices,
 } from "kol.js/domains/FloralMercantileExchange";
-
-import {
-  createFlowerPrices,
-  deleteFlowerAlert,
-  getLatestFlowerPrices,
-  getTriggeredAlerts,
-  upsertFlowerAlert,
-} from "../../clients/database/flowers.ts";
-import { findPlayerByDiscordId } from "../../clients/database/players.ts";
+import { database } from "../../clients/database/client.ts";
 import { createEmbed, discordClient } from "../../clients/discord.ts";
 import { kolClient } from "../../clients/kol.ts";
 import { scheduler } from "../../scheduler.ts";
@@ -106,7 +98,9 @@ async function manageAlerts(interaction: ChatInputCommandInteraction) {
 
   const price = interaction.options.getInteger("price", true);
 
-  const player = await findPlayerByDiscordId(interaction.user.id);
+  const player = await database.players.findPlayerByDiscordId(
+    interaction.user.id,
+  );
 
   if (!player) {
     return void (await interaction.editReply(
@@ -115,11 +109,11 @@ async function manageAlerts(interaction: ChatInputCommandInteraction) {
   }
 
   if (price === 0) {
-    await deleteFlowerAlert(player.playerId);
+    await database.flowers.deleteFlowerAlert(player.playerId);
     return void (await interaction.editReply("Removed your price alert."));
   }
 
-  await upsertFlowerAlert(player.playerId, price);
+  await database.flowers.upsertFlowerAlert(player.playerId, price);
 
   return await interaction.editReply(
     `You will be alerted when the price of a tulip is at or above ${numberFormat.format(price)} Meat.`,
@@ -134,7 +128,7 @@ async function checkPrices() {
     return null;
   }
 
-  const lastPrices = await getLatestFlowerPrices();
+  const lastPrices = await database.flowers.getLatestFlowerPrices();
 
   // Return if we already have these prices
   if (
@@ -145,9 +139,9 @@ async function checkPrices() {
   )
     return prices;
 
-  await createFlowerPrices(prices);
+  await database.flowers.createFlowerPrices(prices);
 
-  const alertees = await getTriggeredAlerts(prices);
+  const alertees = await database.flowers.getTriggeredAlerts(prices);
 
   for (const { price, discordId } of alertees) {
     if (!discordId) continue;

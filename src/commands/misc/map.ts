@@ -9,11 +9,7 @@ import {
 } from "discord.js";
 import proj4 from "proj4";
 import { dedent } from "ts-dedent";
-
-import {
-  getMapPositions,
-  updatePlayersByDiscordId,
-} from "../../clients/database/players.ts";
+import { database } from "../../clients/database/client.ts";
 import { bufferToDataUri } from "../../utils/general.ts";
 import { renderSvg } from "../../utils/svg.ts";
 
@@ -63,7 +59,7 @@ const MAP = bufferToDataUri(
 async function renderMap(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply();
 
-  const positions = await getMapPositions();
+  const positions = await database.players.getMapPositions();
 
   const coords = positions.map(({ longitude, latitude }) =>
     longLatToRobinson(longitude, latitude),
@@ -90,7 +86,7 @@ async function renderMap(interaction: ChatInputCommandInteraction) {
 async function removeLocation(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
-  await updatePlayersByDiscordId(interaction.user.id, {
+  await database.players.updatePlayersByDiscordId(interaction.user.id, {
     latitude: null,
     longitude: null,
   });
@@ -133,10 +129,13 @@ async function addLocation(
 
   const { lat, lon, display_name: displayName } = results[0];
 
-  const count = await updatePlayersByDiscordId(interaction.user.id, {
-    latitude: parseFloat(lat),
-    longitude: parseFloat(lon),
-  });
+  const count = await database.players.updatePlayersByDiscordId(
+    interaction.user.id,
+    {
+      latitude: parseFloat(lat),
+      longitude: parseFloat(lon),
+    },
+  );
 
   if (count === 0) {
     return void interaction.editReply(

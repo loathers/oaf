@@ -5,7 +5,7 @@ import {
 } from "discord.js";
 import type { Player } from "kol.js";
 
-import { findPlayerWithRaffleWins } from "../clients/database/players.ts";
+import { database } from "../clients/database/client.ts";
 import { kolClient } from "../clients/kol.ts";
 
 export function validPlayerIdentifier(identifier: string) {
@@ -18,7 +18,7 @@ export async function findPlayer(where: {
   playerId?: number;
   discordId?: string;
 }) {
-  return await findPlayerWithRaffleWins(where);
+  return await database.players.findPlayerWithRaffleWins(where);
 }
 
 type FoundPlayer = Awaited<ReturnType<typeof findPlayer>>;

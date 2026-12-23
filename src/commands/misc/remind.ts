@@ -16,13 +16,7 @@ import {
 } from "discord.js";
 import { LoathingDate } from "kol.js";
 import { dedent } from "ts-dedent";
-
-import {
-  createReminder,
-  deleteOldSentReminders,
-  getDueReminders,
-  markReminderSent,
-} from "../../clients/database/reminders.ts";
+import { database } from "../../clients/database/client.ts";
 import { discordClient } from "../../clients/discord.ts";
 import { scheduler } from "../../scheduler.ts";
 
@@ -110,7 +104,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     withResponse: true,
   });
 
-  await createReminder({
+  await database.reminders.createReminder({
     guildId: interaction.guildId,
     channelId: interaction.channelId,
     userId: interaction.user.id,
@@ -121,16 +115,18 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 }
 
 async function clearOldReminders() {
-  const count = await deleteOldSentReminders(sub(new Date(), { days: 30 }));
+  const count = await database.reminders.deleteOldSentReminders(
+    sub(new Date(), { days: 30 }),
+  );
   if (count > 0) {
     await discordClient.alert(`Cleared ${count} old sent reminder(s)`);
   }
 }
 
 async function checkReminders() {
-  let reminders: Awaited<ReturnType<typeof getDueReminders>>;
+  let reminders: Awaited<ReturnType<typeof database.reminders.getDueReminders>>;
   try {
-    reminders = await getDueReminders();
+    reminders = await database.reminders.getDueReminders();
   } catch {
     // Database temporarily unavailable, will retry on next interval
     return;
@@ -177,7 +173,7 @@ async function checkReminders() {
       );
     }
 
-    await markReminderSent(reminder.id);
+    await database.reminders.markReminderSent(reminder.id);
   }
 }
 
