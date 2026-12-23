@@ -1,5 +1,6 @@
 import {
   type APIModalInteractionResponseCallbackData,
+  ComponentType,
   type ContextMenuCommandInteraction,
   DiscordjsError,
   DiscordjsErrorCodes,
@@ -109,10 +110,15 @@ function modalFrom(showModal: ReturnType<typeof vi.fn>) {
   return modal.toJSON() as APIModalInteractionResponseCallbackData;
 }
 
-function modalValues(showModal: ReturnType<typeof vi.fn>) {
-  return modalFrom(showModal).components.flatMap((row) =>
-    "components" in row
-      ? row.components.map((c) => ("value" in c ? c.value : undefined))
+function modalInputs(showModal: ReturnType<typeof vi.fn>) {
+  return modalFrom(showModal).components.flatMap((c) =>
+    c.type === ComponentType.Label
+      ? [
+          {
+            label: c.label,
+            value: "value" in c.component ? c.component.value : undefined,
+          },
+        ]
       : [],
   );
 }
@@ -162,7 +168,10 @@ describe("Tag message", () => {
 
     const { submit, showModal } = await tag({ tag: "new" });
 
-    expect(modalValues(showModal)).toEqual(["old", "because"]);
+    expect(modalInputs(showModal)).toEqual([
+      { label: "Pick a short tag for this message", value: "old" },
+      { label: "Context", value: "because" },
+    ]);
     expect(replaceTag).toHaveBeenCalledWith(
       "old",
       expect.objectContaining({ tag: "new" }),

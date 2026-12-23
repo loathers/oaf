@@ -1,5 +1,4 @@
 import {
-  ActionRowBuilder,
   blockQuote,
   bold,
   ContextMenuCommandBuilder,
@@ -9,6 +8,7 @@ import {
   hyperlink,
   InteractionContextType,
   inlineCode,
+  LabelBuilder,
   type Message,
   MessageFlags,
   ModalBuilder,
@@ -82,26 +82,25 @@ export async function execute(
     .setCustomId(customId)
     .setTitle("Tag message");
 
-  const tagName = new ActionRowBuilder<TextInputBuilder>().addComponents(
-    new TextInputBuilder()
-      .setCustomId("messageTaggerTag")
+  modal.addLabelComponents(
+    new LabelBuilder()
       .setLabel("Pick a short tag for this message")
-      .setStyle(TextInputStyle.Short)
-      .setRequired(true)
-      .setValue(existing?.tag ?? ""),
+      .setTextInputComponent(
+        new TextInputBuilder()
+          .setCustomId("messageTaggerTag")
+          .setStyle(TextInputStyle.Short)
+          .setRequired(true)
+          .setValue(existing?.tag ?? ""),
+      ),
+    new LabelBuilder().setLabel("Context").setTextInputComponent(
+      new TextInputBuilder()
+        .setCustomId("messageTaggerReason")
+        .setPlaceholder("In case it isn't obvious many years from now")
+        .setStyle(TextInputStyle.Paragraph)
+        .setRequired(false)
+        .setValue(existing?.reason ?? ""),
+    ),
   );
-
-  const reason = new ActionRowBuilder<TextInputBuilder>().addComponents(
-    new TextInputBuilder()
-      .setCustomId("messageTaggerReason")
-      .setLabel("Context")
-      .setPlaceholder("In case it isn't obvious many years from now")
-      .setStyle(TextInputStyle.Paragraph)
-      .setRequired(false)
-      .setValue(existing?.reason ?? ""),
-  );
-
-  modal.addComponents(tagName, reason);
 
   await interaction.showModal(modal);
 
