@@ -6,12 +6,12 @@ import {
 import { bold, hyperlink } from "discord.js";
 import { toWikiLink } from "kol.js";
 
-import { getMallPrice, kolClient } from "../clients/kol.js";
-import { cached } from "../utils/cached.js";
-import { pluralize, titleCase } from "../utils/general.js";
-import type { Familiar } from "./Familiar.js";
+import { getMallPrice, kolClient } from "../clients/kol.ts";
+import { cached } from "../utils/cached.ts";
+import { pluralize, titleCase } from "../utils/general.ts";
+import type { Familiar } from "./Familiar.ts";
 import packages from "./iotmPackages.json" with { type: "json" };
-import { Thing } from "./Thing.js";
+import { Thing } from "./Thing.ts";
 
 const reversedPackages = new Map([
   ["grinning ghostling", "box o' ghosts"],

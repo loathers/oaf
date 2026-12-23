@@ -1,7 +1,7 @@
 import { type Response, Router } from "express";
 import * as z from "zod";
 
-import { discordClient } from "../../../../clients/discord.js";
+import { discordClient } from "../../../../clients/discord.ts";
 
 export const userRouter = Router();
 

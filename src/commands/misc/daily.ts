@@ -13,23 +13,23 @@ import {
 import { LoathingDate, toWikiLink } from "kol.js";
 import { MrStore, MrStoreUrgency } from "kol.js/domains/MrStore";
 
-import { getMrStoreItemByName } from "../../clients/database/mrStore.js";
-import { getBirthdays } from "../../clients/database/players.js";
-import { setGlobalsMessage } from "../../clients/database/settings.js";
-import { discordClient } from "../../clients/discord.js";
-import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import { config } from "../../config.js";
-import { buildGlobals } from "../../features/dailyGlobals.js";
-import { checkStore } from "../../features/mrStore.js";
+import { getMrStoreItemByName } from "../../clients/database/mrStore.ts";
+import { getBirthdays } from "../../clients/database/players.ts";
+import { setGlobalsMessage } from "../../clients/database/settings.ts";
+import { discordClient } from "../../clients/discord.ts";
+import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { config } from "../../config.ts";
+import { buildGlobals } from "../../features/dailyGlobals.ts";
+import { checkStore } from "../../features/mrStore.ts";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
   TIME_TWITCHING_TOWER,
-} from "../../features/timeTwitchingTower.js";
-import { formatPlayer } from "../../utils/discord.js";
-import { getRandom, lf, pluralize } from "../../utils/general.js";
-import { renderSvg } from "../../utils/svg.js";
-import { postRaffleOnRollover } from "../kol/raffle.js";
+} from "../../features/timeTwitchingTower.ts";
+import { formatPlayer } from "../../utils/discord.ts";
+import { getRandom, lf, pluralize } from "../../utils/general.ts";
+import { renderSvg } from "../../utils/svg.ts";
+import { postRaffleOnRollover } from "../kol/raffle.ts";
 
 const ADJECTIVES = [
   // Butt jokes

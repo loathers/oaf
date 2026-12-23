@@ -2,9 +2,9 @@ import { blockQuote, ThreadAutoArchiveDuration } from "discord.js";
 import type { ChatMessage } from "kol.js/domains/ChatMailbox";
 import { dedent } from "ts-dedent";
 
-import { discordClient } from "../clients/discord.js";
-import { kolClient } from "../clients/kol.js";
-import { config } from "../config.js";
+import { discordClient } from "../clients/discord.ts";
+import { kolClient } from "../clients/kol.ts";
+import { config } from "../config.ts";
 
 function isAnnouncement(message: ChatMessage) {
   return !/^(The system will go down for nightly maintenance in \d+ minutes?|Rollover is over).$/.test(

@@ -1,4 +1,4 @@
-import type { Effect } from "../things/index.js";
+import type { Effect } from "../things/index.ts";
 
 export class PizzaNode {
   children: Map<string, PizzaNode> = new Map();

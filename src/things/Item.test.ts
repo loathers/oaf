@@ -1,8 +1,8 @@
 import { Item as DolItem } from "data-of-loathing";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
-import { testDb } from "../__fixtures__/testDb.js";
-import { Item } from "./Item.js";
+import { testDb } from "../__fixtures__/testDb.ts";
+import { Item } from "./Item.ts";
 
 const { mallPrice, blueText } = vi.hoisted(() => ({
   blueText: vi.fn().mockResolvedValue({ blueText: "" }),

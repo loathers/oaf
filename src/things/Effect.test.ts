@@ -1,9 +1,9 @@
 import { Effect as DolEffect, Monster as DolMonster } from "data-of-loathing";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
-import { testDb } from "../__fixtures__/testDb.js";
-import { Effect } from "./Effect.js";
-import { Monster } from "./Monster.js";
+import { testDb } from "../__fixtures__/testDb.ts";
+import { Effect } from "./Effect.ts";
+import { Monster } from "./Monster.ts";
 
 const blueText = vi.hoisted(() => vi.fn().mockResolvedValue({ blueText: "" }));
 

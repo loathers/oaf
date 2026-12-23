@@ -5,8 +5,8 @@ import {
 } from "discord.js";
 import type { Player } from "kol.js";
 
-import { findPlayerWithRaffleWins } from "../clients/database/players.js";
-import { kolClient } from "../clients/kol.js";
+import { findPlayerWithRaffleWins } from "../clients/database/players.ts";
+import { kolClient } from "../clients/kol.ts";
 
 export function validPlayerIdentifier(identifier: string) {
   // If a player id: a number!

@@ -5,12 +5,12 @@ import * as z from "zod";
 import {
   getDailiesForGameday,
   upsertDaily,
-} from "../clients/database/dailies.js";
-import { getGlobalsMessage } from "../clients/database/settings.js";
-import { dataOfLoathingClient } from "../clients/dataOfLoathing.js";
-import { discordClient } from "../clients/discord.js";
-import { getMallPrice, kolClient } from "../clients/kol.js";
-import { config } from "../config.js";
+} from "../clients/database/dailies.ts";
+import { getGlobalsMessage } from "../clients/database/settings.ts";
+import { dataOfLoathingClient } from "../clients/dataOfLoathing.ts";
+import { discordClient } from "../clients/discord.ts";
+import { getMallPrice, kolClient } from "../clients/kol.ts";
+import { config } from "../config.ts";
 
 // ── Daily key definitions ──
 

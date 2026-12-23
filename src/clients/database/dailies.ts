@@ -1,7 +1,7 @@
 import { LoathingDate } from "kol.js";
 import { sql } from "kysely";
 
-import { db } from "./client.js";
+import { db } from "./client.ts";
 
 export async function upsertDailySubmission(
   key: string,

@@ -4,9 +4,9 @@ import {
 } from "data-of-loathing";
 import { bold, hyperlink } from "discord.js";
 import { type KoLElement, toWikiLink } from "kol.js";
-import { cached } from "../utils/cached.js";
-import { ELEMENT_EMOJI, inlineExpression } from "../utils/discord.js";
-import { Thing } from "./Thing.js";
+import { cached } from "../utils/cached.ts";
+import { ELEMENT_EMOJI, inlineExpression } from "../utils/discord.ts";
+import { Thing } from "./Thing.ts";
 
 export class Monster extends Thing<DolMonster> {
   static is(thing?: Thing | null): thing is Monster {

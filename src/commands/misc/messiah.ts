@@ -5,7 +5,7 @@ import {
 } from "discord.js";
 import { dedent } from "ts-dedent";
 
-import { renderSvg } from "../../utils/svg.js";
+import { renderSvg } from "../../utils/svg.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("messiah")

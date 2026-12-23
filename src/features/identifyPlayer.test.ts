@@ -7,14 +7,14 @@ const { findPlayerWithRaffleWins } = vi.hoisted(() => ({
 
 const { resolve } = vi.hoisted(() => ({ resolve: vi.fn() }));
 
-vi.mock("../clients/database/players.js", () => ({ findPlayerWithRaffleWins }));
+vi.mock("../clients/database/players.ts", () => ({ findPlayerWithRaffleWins }));
 
-vi.mock("../clients/kol.js", () => ({
+vi.mock("../clients/kol.ts", () => ({
   kolClient: { players: { resolve } },
 }));
 
 const { identifyPlayer, identifyPlayerOrSelf, validPlayerIdentifier } =
-  await import("./identifyPlayer.js");
+  await import("./identifyPlayer.ts");
 
 const GAUSIE = { id: 1197090, name: "gausie" };
 

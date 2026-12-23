@@ -3,9 +3,9 @@ import { roleMention, ThreadAutoArchiveDuration } from "discord.js";
 import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 
-import { upsertSubsRoll } from "../../clients/database/mrStore.js";
-import { discordClient } from "../../clients/discord.js";
-import { config } from "../../config.js";
+import { upsertSubsRoll } from "../../clients/database/mrStore.ts";
+import { discordClient } from "../../clients/discord.ts";
+import { config } from "../../config.ts";
 
 export function determineIotmMonth(): Date {
   const today = new Date();

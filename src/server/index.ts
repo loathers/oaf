@@ -1,10 +1,10 @@
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
-import { config } from "../config.js";
-import { createCalendarApp } from "./apps/calendar/app.js";
-import { createOafApp } from "./apps/oaf/app.js";
-import { createTulipsApp } from "./apps/tulips/app.js";
+import { config } from "../config.ts";
+import { createCalendarApp } from "./apps/calendar/app.ts";
+import { createOafApp } from "./apps/oaf/app.ts";
+import { createTulipsApp } from "./apps/tulips/app.ts";
 
 const isDev = process.env.NODE_ENV !== "production";
 

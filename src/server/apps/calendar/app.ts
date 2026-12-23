@@ -2,9 +2,9 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
-import { errorHandler } from "../../errorHandler.js";
-import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
-import { calendarRouter } from "./routes/calendar.js";
+import { errorHandler } from "../../errorHandler.ts";
+import { serveBuiltAssets, spaFallback } from "../../spaFallback.ts";
+import { calendarRouter } from "./routes/calendar.ts";
 
 export function createCalendarApp(
   viteDevServer: ViteDevServer | null,

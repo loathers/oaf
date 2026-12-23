@@ -1,10 +1,10 @@
 import { LoathingDate } from "kol.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { CalendarData } from "../../../server/apps/calendar/types.js";
-import { fetchJson } from "../../api.js";
-import DayDetail from "../components/DayDetail.js";
-import GregorianCalendar from "../components/GregorianCalendar.js";
-import KolCalendar from "../components/KolCalendar.js";
+import type { CalendarData } from "../../../server/apps/calendar/types.ts";
+import { fetchJson } from "../../api.ts";
+import DayDetail from "../components/DayDetail.tsx";
+import GregorianCalendar from "../components/GregorianCalendar.tsx";
+import KolCalendar from "../components/KolCalendar.tsx";
 
 type View = "gregorian" | "kol";
 

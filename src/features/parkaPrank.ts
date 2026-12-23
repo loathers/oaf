@@ -2,8 +2,8 @@ import { type Duration, differenceInMinutes, milliseconds } from "date-fns";
 import { blockQuote, ThreadAutoArchiveDuration } from "discord.js";
 import { dedent } from "ts-dedent";
 
-import { discordClient } from "../clients/discord.js";
-import { config } from "../config.js";
+import { discordClient } from "../clients/discord.ts";
+import { config } from "../config.ts";
 
 const CHECK_DURATION: Duration = { seconds: 10 };
 

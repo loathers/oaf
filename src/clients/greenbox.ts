@@ -1,7 +1,7 @@
 import type { Player } from "kol.js";
 
-import { config } from "../config.js";
-import { fetchWithRetry } from "../utils/general.js";
+import { config } from "../config.ts";
+import { fetchWithRetry } from "../utils/general.ts";
 
 type GreenboxResponse = {
   playerId: number;

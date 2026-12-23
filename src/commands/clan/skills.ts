@@ -9,17 +9,17 @@ import {
   DreadsylvaniaRaid,
 } from "kol.js/domains/Dreadsylvania";
 
-import { getPlayersWithRaidParticipation } from "../../clients/database/players.js";
+import { getPlayersWithRaidParticipation } from "../../clients/database/players.ts";
 import {
   createRaidsWithParticipation,
   getParsedRaidIds,
-} from "../../clients/database/raids.js";
-import { discordClient } from "../../clients/discord.js";
-import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.js";
-import { identifyPlayer } from "../../features/identifyPlayer.js";
-import { columnsByMaxLength, formatPlayer } from "../../utils/discord.js";
-import { pluralize } from "../../utils/general.js";
+} from "../../clients/database/raids.ts";
+import { discordClient } from "../../clients/discord.ts";
+import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
+import { identifyPlayer } from "../../features/identifyPlayer.ts";
+import { columnsByMaxLength, formatPlayer } from "../../utils/discord.ts";
+import { pluralize } from "../../utils/general.ts";
 
 const dungeon = new DreadsylvaniaDungeon(kolClient);
 

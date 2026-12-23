@@ -1,5 +1,5 @@
-import { cached } from "../utils/cached.js";
-import { resolveWikiLink } from "../utils/general.js";
+import { cached } from "../utils/cached.ts";
+import { resolveWikiLink } from "../utils/general.ts";
 
 type FoundName = {
   name: string;

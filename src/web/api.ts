@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
-import type { Jsonify } from "../utils/json.js";
+import type { Jsonify } from "../utils/json.ts";
 
 export class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 

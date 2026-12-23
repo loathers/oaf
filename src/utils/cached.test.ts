@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { cached } from "./cached.js";
+import { cached } from "./cached.ts";
 
 describe("cached", () => {
   afterEach(() => {

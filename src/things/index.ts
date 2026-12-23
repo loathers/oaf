@@ -1,6 +1,6 @@
-export { Effect } from "./Effect.js";
-export { Familiar } from "./Familiar.js";
-export { Item } from "./Item.js";
-export { Monster } from "./Monster.js";
-export { Skill } from "./Skill.js";
-export { Thing } from "./Thing.js";
+export { Effect } from "./Effect.ts";
+export { Familiar } from "./Familiar.ts";
+export { Item } from "./Item.ts";
+export { Monster } from "./Monster.ts";
+export { Skill } from "./Skill.ts";
+export { Thing } from "./Thing.ts";

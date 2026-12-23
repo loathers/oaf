@@ -5,8 +5,8 @@ import * as z from "zod";
 import {
   getFlowerPriceHistory,
   getFlowerPriceHistoryBucketed,
-} from "../../../../clients/database/flowers.js";
-import { RANGES, type Range } from "../types.js";
+} from "../../../../clients/database/flowers.ts";
+import { RANGES, type Range } from "../types.ts";
 
 export const pricesRouter = Router();
 

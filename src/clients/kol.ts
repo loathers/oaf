@@ -4,7 +4,7 @@ import { Closet } from "kol.js/domains/Closet";
 import { DisplayCase } from "kol.js/domains/DisplayCase";
 import { Storage } from "kol.js/domains/Storage";
 
-import { config } from "../config.js";
+import { config } from "../config.ts";
 
 export const kolClient = new Client(config.KOL_USER, config.KOL_PASS);
 export const clan = new Clan(kolClient);

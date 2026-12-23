@@ -6,9 +6,9 @@ import {
 } from "discord.js";
 import { StatusCodes } from "http-status-codes";
 
-import { blankEmbed, discordClient } from "../../clients/discord.js";
-import { googleSearch } from "../../clients/googleSearch.js";
-import { config } from "../../config.js";
+import { blankEmbed, discordClient } from "../../clients/discord.ts";
+import { googleSearch } from "../../clients/googleSearch.ts";
+import { config } from "../../config.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("mafia")

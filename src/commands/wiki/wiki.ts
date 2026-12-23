@@ -11,11 +11,11 @@ import {
   userMention,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
-import { blankEmbed, discordClient } from "../../clients/discord.js";
-import { getPissLevel } from "../../clients/iss.js";
-import { WikiSearchError, wikiClient } from "../../clients/wiki.js";
-import { lf } from "../../utils/general.js";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
+import { blankEmbed, discordClient } from "../../clients/discord.ts";
+import { getPissLevel } from "../../clients/iss.ts";
+import { WikiSearchError, wikiClient } from "../../clients/wiki.ts";
+import { lf } from "../../utils/general.ts";
 
 const ITEMMATCHER = /\[\[([^[\]]*)\]\]/g;
 

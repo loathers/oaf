@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("../../config.js", async (importOriginal) => {
-  const { config } = await importOriginal<typeof import("../../config.js")>();
+vi.mock("../../config.ts", async (importOriginal) => {
+  const { config } = await importOriginal<typeof import("../../config.ts")>();
   return {
     config: {
       ...config,
@@ -14,7 +14,7 @@ vi.mock("../../config.js", async (importOriginal) => {
 });
 
 const { checkPlayer, generatePlayer, intDiv, playerSecret } = await import(
-  "./claim.js"
+  "./claim.ts"
 );
 
 beforeEach(() => {

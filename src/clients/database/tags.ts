@@ -1,4 +1,4 @@
-import { db } from "./client.js";
+import { db } from "./client.ts";
 
 export async function findTagByName(tag: string) {
   return await db

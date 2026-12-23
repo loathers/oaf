@@ -7,11 +7,11 @@ import {
 import { JoinClanError } from "kol.js";
 import { DreadsylvaniaDungeon } from "kol.js/domains/Dreadsylvania";
 
-import { discordClient } from "../../clients/discord.js";
-import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import { config } from "../../config.js";
-import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.js";
-import { pluralize } from "../../utils/general.js";
+import { discordClient } from "../../clients/discord.ts";
+import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { config } from "../../config.ts";
+import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
+import { pluralize } from "../../utils/general.ts";
 
 const dungeon = new DreadsylvaniaDungeon(kolClient);
 

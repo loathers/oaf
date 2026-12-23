@@ -9,9 +9,9 @@ import {
   BookmobileParseError,
 } from "kol.js/domains/Bookmobile";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
-import { createEmbed } from "../../clients/discord.js";
-import { kolClient } from "../../clients/kol.js";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
+import { createEmbed } from "../../clients/discord.ts";
+import { kolClient } from "../../clients/kol.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("bookmobile")

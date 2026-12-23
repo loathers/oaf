@@ -1,8 +1,8 @@
 import { Familiar as DolFamiliar } from "data-of-loathing";
 import { beforeAll, expect, test, vi } from "vitest";
 
-import { testDb } from "../__fixtures__/testDb.js";
-import { Familiar } from "./Familiar.js";
+import { testDb } from "../__fixtures__/testDb.ts";
+import { Familiar } from "./Familiar.ts";
 
 const blueText = vi.hoisted(() => vi.fn().mockResolvedValue({ blueText: "" }));
 

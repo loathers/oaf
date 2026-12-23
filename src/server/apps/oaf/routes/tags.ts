@@ -1,6 +1,6 @@
 import { type Response, Router } from "express";
 
-import { getAllTags } from "../../../../clients/database/tags.js";
+import { getAllTags } from "../../../../clients/database/tags.ts";
 
 export const tagsRouter = Router();
 

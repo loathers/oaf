@@ -5,26 +5,26 @@ import {
   MayamCalendar,
 } from "kol.js/domains/MayamCalendar";
 import * as z from "zod";
-import { getDailiesForGamedayRange } from "../../../../clients/database/dailies.js";
+import { getDailiesForGamedayRange } from "../../../../clients/database/dailies.ts";
 import {
   getMrStoreItemEventsForDateRange,
   getMrStoreItemsForDateRange,
-} from "../../../../clients/database/mrStore.js";
-import { getPvpSeasonsForDateRange } from "../../../../clients/database/pvp.js";
-import { getRafflesForGamedayRange } from "../../../../clients/database/raffles.js";
-import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
-import { DAILY_GLOBALS, parseSocp } from "../../../../features/dailyGlobals.js";
+} from "../../../../clients/database/mrStore.ts";
+import { getPvpSeasonsForDateRange } from "../../../../clients/database/pvp.ts";
+import { getRafflesForGamedayRange } from "../../../../clients/database/raffles.ts";
+import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
+import { DAILY_GLOBALS, parseSocp } from "../../../../features/dailyGlobals.ts";
 import {
   getTowerOpenGamedays,
   TIME_TWITCHING_TOOLBELT,
-} from "../../../../features/timeTwitchingTower.js";
+} from "../../../../features/timeTwitchingTower.ts";
 import type {
   CalendarData,
   MrStoreItemEvent,
   PvpSeasonInfo,
   TextSegment,
   YamBatteryEffect,
-} from "../types.js";
+} from "../types.ts";
 
 const numberFormat = new Intl.NumberFormat();
 

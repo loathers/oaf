@@ -2,9 +2,9 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
-import { errorHandler } from "../../errorHandler.js";
-import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
-import { pricesRouter } from "./routes/prices.js";
+import { errorHandler } from "../../errorHandler.ts";
+import { serveBuiltAssets, spaFallback } from "../../spaFallback.ts";
+import { pricesRouter } from "./routes/prices.ts";
 
 export function createTulipsApp(viteDevServer: ViteDevServer | null): Express {
   const app = express();

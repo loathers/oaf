@@ -8,9 +8,9 @@ import {
 import { type Response, Router } from "express";
 import * as z from "zod";
 
-import { discordClient } from "../../../../clients/discord.js";
-import { config } from "../../../../config.js";
-import type { ApiError } from "../../../../utils/json.js";
+import { discordClient } from "../../../../clients/discord.ts";
+import { config } from "../../../../config.ts";
+import type { ApiError } from "../../../../utils/json.ts";
 
 export const pilotRouter = Router();
 

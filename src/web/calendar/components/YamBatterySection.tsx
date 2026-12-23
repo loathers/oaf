@@ -1,6 +1,6 @@
 import { toWikiLink } from "kol.js";
 
-import type { YamBatteryEffect } from "../../../server/apps/calendar/types.js";
+import type { YamBatteryEffect } from "../../../server/apps/calendar/types.ts";
 
 type Props = {
   effects: YamBatteryEffect[] | undefined;

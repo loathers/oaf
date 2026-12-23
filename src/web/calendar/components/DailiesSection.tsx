@@ -1,4 +1,4 @@
-import type { DailyInfo } from "../../../server/apps/calendar/types.js";
+import type { DailyInfo } from "../../../server/apps/calendar/types.ts";
 
 const DAILIES_START_GAMEDAY = 8432; // Started collecting dailies on March 13, 2026
 

@@ -4,10 +4,10 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
-import { createEmbed } from "../../clients/discord.js";
-import { wikiClient } from "../../clients/wiki.js";
-import { pizzaTree } from "../../features/pizza.js";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
+import { createEmbed } from "../../clients/discord.ts";
+import { wikiClient } from "../../clients/wiki.ts";
+import { pizzaTree } from "../../features/pizza.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("pizza")

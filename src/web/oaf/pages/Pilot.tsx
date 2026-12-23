@@ -12,9 +12,9 @@ import type {
   PilotOptionsResponse,
   PilotRequest,
   PilotResponse,
-} from "../../../server/apps/oaf/routes/pilot.js";
-import type { Jsonify } from "../../../utils/json.js";
-import { fetchJson } from "../../api.js";
+} from "../../../server/apps/oaf/routes/pilot.ts";
+import type { Jsonify } from "../../../utils/json.ts";
+import { fetchJson } from "../../api.ts";
 
 type Emoji = Jsonify<PilotOptionsResponse>["emoji"][number];
 type Result = Jsonify<PilotResponse>;

@@ -19,16 +19,16 @@ import {
   setCrowdsourcingIgnored,
   upsertDaily,
   upsertDailySubmission,
-} from "../clients/database/dailies.js";
-import { upsertPlayerInfo } from "../clients/database/players.js";
-import { discordClient } from "../clients/discord.js";
-import { kolClient } from "../clients/kol.js";
-import { config } from "../config.js";
+} from "../clients/database/dailies.ts";
+import { upsertPlayerInfo } from "../clients/database/players.ts";
+import { discordClient } from "../clients/discord.ts";
+import { kolClient } from "../clients/kol.ts";
+import { config } from "../config.ts";
 import {
   CONSENSUS_THRESHOLD,
   DAILY_GLOBALS,
   updateGlobalsMessage,
-} from "./dailyGlobals.js";
+} from "./dailyGlobals.ts";
 
 function isInquorateUnanimous(summary: SubmissionSummary) {
   return summary.topCount === summary.totalCount;

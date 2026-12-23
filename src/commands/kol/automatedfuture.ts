@@ -5,8 +5,8 @@ import {
 } from "discord.js";
 import { AutomatedFuture } from "kol.js/domains/AutomatedFuture";
 
-import { createEmbed } from "../../clients/discord.js";
-import { kolClient } from "../../clients/kol.js";
+import { createEmbed } from "../../clients/discord.ts";
+import { kolClient } from "../../clients/kol.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("automatedfuture")

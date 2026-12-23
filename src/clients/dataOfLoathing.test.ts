@@ -1,12 +1,12 @@
 import { createClient, Monster as DolMonster } from "data-of-loathing";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
-import { testDb } from "../__fixtures__/testDb.js";
-import { Monster } from "../things/Monster.js";
+import { testDb } from "../__fixtures__/testDb.ts";
+import { Monster } from "../things/Monster.ts";
 import {
   DataOfLoathingClient,
   dataOfLoathingClient,
-} from "./dataOfLoathing.js";
+} from "./dataOfLoathing.ts";
 
 vi.mock("data-of-loathing", async (importOriginal) => {
   const actual = await importOriginal<typeof import("data-of-loathing")>();

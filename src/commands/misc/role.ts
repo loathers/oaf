@@ -4,7 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { config } from "../../config.js";
+import { config } from "../../config.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("role")

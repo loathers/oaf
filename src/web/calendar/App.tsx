@@ -1,4 +1,4 @@
-import CalendarPage from "./pages/CalendarPage.js";
+import CalendarPage from "./pages/CalendarPage.tsx";
 
 export default function App() {
   return (

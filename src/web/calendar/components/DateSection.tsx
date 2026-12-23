@@ -1,6 +1,6 @@
 import { LoathingDate } from "kol.js";
 
-import { localTimeFormat } from "./localTimeFormat.js";
+import { localTimeFormat } from "./localTimeFormat.ts";
 
 type Props = {
   gameday: number;

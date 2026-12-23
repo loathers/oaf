@@ -1,7 +1,7 @@
 import { Colors } from "discord.js";
 import { describe, expect, test } from "vitest";
 
-import { buildPilotMessage } from "./pilot.js";
+import { buildPilotMessage } from "./pilot.ts";
 
 describe("buildPilotMessage", () => {
   test("Sends plain content as-is", () => {

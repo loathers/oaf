@@ -1,4 +1,4 @@
-import { db } from "./client.js";
+import { db } from "./client.ts";
 
 export async function createReminder(data: {
   guildId: string | null;

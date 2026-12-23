@@ -1,6 +1,6 @@
 import { type Response, Router } from "express";
-import { getRafflesWithWinners } from "../../../../clients/database/raffles.js";
-import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
+import { getRafflesWithWinners } from "../../../../clients/database/raffles.ts";
+import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
 
 function arrayToCsv<T extends object>(data: T[], headers: (keyof T)[]): string {
   const headerRow = headers.join(",");

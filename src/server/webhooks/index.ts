@@ -1,10 +1,10 @@
 import { Router } from "express";
 
-import { config } from "../../config.js";
-import { eggnetRouter } from "./eggnet.js";
-import { requireToken } from "./requireToken.js";
-import { samsaraRouter } from "./samsara.js";
-import { subsRouter } from "./subs.js";
+import { config } from "../../config.ts";
+import { eggnetRouter } from "./eggnet.ts";
+import { requireToken } from "./requireToken.ts";
+import { samsaraRouter } from "./samsara.ts";
+import { subsRouter } from "./subs.ts";
 
 export const webhooksRouter = Router()
   .use("/subsrolling", requireToken(config.SUBS_ROLLING_TOKEN), subsRouter)

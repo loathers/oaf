@@ -4,8 +4,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { setPlayerBrainiac } from "../../clients/database/players.js";
-import { identifyPlayer } from "../../features/identifyPlayer.js";
+import { setPlayerBrainiac } from "../../clients/database/players.ts";
+import { identifyPlayer } from "../../features/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("brainiac")

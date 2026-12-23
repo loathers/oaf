@@ -8,10 +8,10 @@ import {
 import {
   batchUpdatePlayerNames,
   getPlayersEligibleForBrains,
-} from "../../clients/database/players.js";
-import type { Player } from "../../clients/database/types.js";
-import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import { formatPlayer } from "../../utils/discord.js";
+} from "../../clients/database/players.ts";
+import type { Player } from "../../clients/database/types.ts";
+import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { formatPlayer } from "../../utils/discord.ts";
 
 const BASE_CLASSES = [
   "Seal Clubber",

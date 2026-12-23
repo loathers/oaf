@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { formatRecord } from "./samsara.js";
+import { formatRecord } from "./samsara.ts";
 
 const BLUE = { value: "blue", label: "Blue Team" };
 const URL = "https://samsara.loathers.net/path/blue-vs-red?board=blue";

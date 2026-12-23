@@ -3,23 +3,23 @@ import cors from "cors";
 import express, { type Express } from "express";
 import type { ViteDevServer } from "vite";
 
-import { errorHandler } from "../../errorHandler.js";
-import { serveBuiltAssets, spaFallback } from "../../spaFallback.js";
-import { webhooksRouter } from "../../webhooks/index.js";
+import { errorHandler } from "../../errorHandler.ts";
+import { serveBuiltAssets, spaFallback } from "../../spaFallback.ts";
+import { webhooksRouter } from "../../webhooks/index.ts";
 import {
   authRouter,
   loginHandler,
   logoutHandler,
   requireAuth,
-} from "./routes/auth.js";
-import { dailiesRouter } from "./routes/dailies.js";
-import { messageRouter } from "./routes/message.js";
-import { offersRouter } from "./routes/offers.js";
-import { pilotRouter } from "./routes/pilot.js";
-import { raffleCsvRouter, raffleRouter } from "./routes/raffle.js";
-import { tagsRouter } from "./routes/tags.js";
-import { userRouter } from "./routes/user.js";
-import { verifiedJsonRouter, verifiedRouter } from "./routes/verified.js";
+} from "./routes/auth.ts";
+import { dailiesRouter } from "./routes/dailies.ts";
+import { messageRouter } from "./routes/message.ts";
+import { offersRouter } from "./routes/offers.ts";
+import { pilotRouter } from "./routes/pilot.ts";
+import { raffleCsvRouter, raffleRouter } from "./routes/raffle.ts";
+import { tagsRouter } from "./routes/tags.ts";
+import { userRouter } from "./routes/user.ts";
+import { verifiedJsonRouter, verifiedRouter } from "./routes/verified.ts";
 
 export function createOafApp(viteDevServer: ViteDevServer | null): Express {
   const app = express();

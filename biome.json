@@ -37,6 +37,12 @@
         "noFloatingPromises": "error",
         "noMisusedPromises": "error",
         "useAwaitThenable": "error"
+      },
+      "correctness": {
+        "useImportExtensions": "error"
+      },
+      "style": {
+        "useImportType": "error"
       }
     }
   },

@@ -4,10 +4,10 @@ import React from "react";
 import type {
   MrStoreItemEvent,
   PvpSeasonInfo,
-} from "../../../server/apps/calendar/types.js";
-import { BouncingEmoji } from "./BouncingEmoji.js";
-import CalendarNav from "./CalendarNav.js";
-import { getDayEvents } from "./eventEmoji.js";
+} from "../../../server/apps/calendar/types.ts";
+import { BouncingEmoji } from "./BouncingEmoji.tsx";
+import CalendarNav from "./CalendarNav.tsx";
+import { getDayEvents } from "./eventEmoji.ts";
 
 const KOL_MONTH_DAYS = [1, 2, 3, 4, 5, 6, 7, 8];
 

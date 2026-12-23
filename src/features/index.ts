@@ -1,13 +1,13 @@
-import * as announcements from "./announcements.js";
-import * as aprilFools from "./aprilFools.js";
-import * as banMe from "./banMe.js";
-import * as crowdsource from "./crowdsource.js";
-import * as itom from "./itom.js";
-import * as joust from "./joust.js";
-import * as kmail from "./kmail.js";
-import * as listenerRole from "./listenerRole.js";
-import * as parkaPrank from "./parkaPrank.js";
-import * as pvp from "./pvp.js";
+import * as announcements from "./announcements.ts";
+import * as aprilFools from "./aprilFools.ts";
+import * as banMe from "./banMe.ts";
+import * as crowdsource from "./crowdsource.ts";
+import * as itom from "./itom.ts";
+import * as joust from "./joust.ts";
+import * as kmail from "./kmail.ts";
+import * as listenerRole from "./listenerRole.ts";
+import * as parkaPrank from "./parkaPrank.ts";
+import * as pvp from "./pvp.ts";
 
 const FEATURES = {
   announcements,

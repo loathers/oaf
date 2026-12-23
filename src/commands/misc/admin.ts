@@ -3,8 +3,8 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
-import { config } from "../../config.js";
-import { signToken } from "../../utils/jwt.js";
+import { config } from "../../config.ts";
+import { signToken } from "../../utils/jwt.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("admin")

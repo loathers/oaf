@@ -8,16 +8,16 @@ const { alert, execute, ignoreButton } = vi.hoisted(() => ({
   ignoreButton: vi.fn(),
 }));
 
-vi.mock("../clients/discord.js", () => ({ discordClient: { alert } }));
-vi.mock("../features/crowdsource.js", () => ({
+vi.mock("../clients/discord.ts", () => ({ discordClient: { alert } }));
+vi.mock("../features/crowdsource.ts", () => ({
   IGNORE_BUTTON_PREFIX: "ignore:",
   handleIgnoreButton: ignoreButton,
 }));
-vi.mock("./index.js", () => ({
+vi.mock("./index.ts", () => ({
   COMMANDS: [{ data: { name: "roll" }, execute }],
 }));
 
-const { handleInteraction } = await import("./dispatch.js");
+const { handleInteraction } = await import("./dispatch.ts");
 
 function slashInteraction(commandName: string) {
   return {

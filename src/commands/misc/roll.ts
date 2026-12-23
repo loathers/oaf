@@ -3,7 +3,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { lf } from "../../utils/general.js";
+import { lf } from "../../utils/general.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("roll")

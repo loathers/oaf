@@ -5,9 +5,9 @@ import {
 } from "data-of-loathing";
 import { bold } from "discord.js";
 
-import { kolClient } from "../clients/kol.js";
-import { cached } from "../utils/cached.js";
-import { Thing } from "./Thing.js";
+import { kolClient } from "../clients/kol.ts";
+import { cached } from "../utils/cached.ts";
+import { Thing } from "./Thing.ts";
 
 export type PizzaData = {
   letters: string;

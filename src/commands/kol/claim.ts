@@ -22,10 +22,10 @@ import {
   findPlayerByDiscordId,
   getVerifiedPlayers,
   setPlayerDiscordId,
-} from "../../clients/database/players.js";
-import { discordClient } from "../../clients/discord.js";
-import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import { config } from "../../config.js";
+} from "../../clients/database/players.ts";
+import { discordClient } from "../../clients/discord.ts";
+import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { config } from "../../config.ts";
 
 const OAF_USER = config.KOL_USER.replaceAll(" ", "_");
 

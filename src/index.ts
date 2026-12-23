@@ -1,13 +1,13 @@
 import { inspect } from "node:util";
 import { codeBlock, Events, inlineCode } from "discord.js";
 
-import { dataOfLoathingClient } from "./clients/dataOfLoathing.js";
-import { discordClient } from "./clients/discord.js";
-import { kolClient } from "./clients/kol.js";
-import { initCommands } from "./commands/dispatch.js";
-import { initFeatures } from "./features/index.js";
-import { startApiServer } from "./server/index.js";
-import { waitForPendingRetries } from "./utils/general.js";
+import { dataOfLoathingClient } from "./clients/dataOfLoathing.ts";
+import { discordClient } from "./clients/discord.ts";
+import { kolClient } from "./clients/kol.ts";
+import { initCommands } from "./commands/dispatch.ts";
+import { initFeatures } from "./features/index.ts";
+import { startApiServer } from "./server/index.ts";
+import { waitForPendingRetries } from "./utils/general.ts";
 
 async function main() {
   console.log("Starting API server");

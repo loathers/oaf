@@ -1,8 +1,8 @@
 import { type NotNull, sql } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 
-import { db } from "./client.js";
-import type { Player } from "./types.js";
+import { db } from "./client.ts";
+import type { Player } from "./types.ts";
 
 export async function getVerifiedPlayers() {
   return await db

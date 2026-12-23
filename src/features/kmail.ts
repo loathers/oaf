@@ -1,9 +1,9 @@
 import { blockQuote, inlineCode } from "discord.js";
 import type { KmailMessage } from "kol.js/domains/KmailMailbox";
 
-import { discordClient } from "../clients/discord.js";
-import { displayCase, kolClient } from "../clients/kol.js";
-import { handleGreenboxKmail } from "./greenboxKmail.js";
+import { discordClient } from "../clients/discord.ts";
+import { displayCase, kolClient } from "../clients/kol.ts";
+import { handleGreenboxKmail } from "./greenboxKmail.ts";
 
 async function depositGorf(message: KmailMessage) {
   const gorfEntry = [...message.items.entries()].find(

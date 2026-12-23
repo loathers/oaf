@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest";
 
-import { parseDuration } from "./remind.js";
+import { parseDuration } from "./remind.ts";
 
 describe("Parsing", () => {
   beforeEach(() => {

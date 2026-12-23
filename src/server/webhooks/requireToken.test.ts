@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { describe, expect, test, vi } from "vitest";
 
-import { requireToken } from "./requireToken.js";
+import { requireToken } from "./requireToken.ts";
 
 function run(secret: string, token: unknown) {
   const res = { status: vi.fn(), json: vi.fn() };

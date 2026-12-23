@@ -22,9 +22,9 @@ import {
   findTagByMessage,
   findTagByName,
   replaceTag,
-} from "../../clients/database/tags.js";
-import { config } from "../../config.js";
-import { init } from "./tag.js";
+} from "../../clients/database/tags.ts";
+import { config } from "../../config.ts";
+import { init } from "./tag.ts";
 
 export const data = new ContextMenuCommandBuilder()
   .setName("Tag message")

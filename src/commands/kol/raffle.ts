@@ -8,19 +8,19 @@ import {
 } from "discord.js";
 import type { Player as KoLPlayer } from "kol.js";
 import { Raffle, type RaffleResult } from "kol.js/domains/Raffle";
-import { getPlayersByIdsWithDiscord } from "../../clients/database/players.js";
+import { getPlayersByIdsWithDiscord } from "../../clients/database/players.ts";
 import {
   createRaffle,
   createRaffleWin,
   findRaffle,
-} from "../../clients/database/raffles.js";
-import type { Player } from "../../clients/database/types.js";
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
-import { createEmbed, discordClient } from "../../clients/discord.js";
-import { assertNotRollover, kolClient } from "../../clients/kol.js";
-import { config } from "../../config.js";
-import { formatPlayer } from "../../utils/discord.js";
-import { embedForItem } from "../wiki/item.js";
+} from "../../clients/database/raffles.ts";
+import type { Player } from "../../clients/database/types.ts";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
+import { createEmbed, discordClient } from "../../clients/discord.ts";
+import { assertNotRollover, kolClient } from "../../clients/kol.ts";
+import { config } from "../../config.ts";
+import { formatPlayer } from "../../utils/discord.ts";
+import { embedForItem } from "../wiki/item.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("raffle")

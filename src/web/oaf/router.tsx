@@ -1,19 +1,19 @@
 import { createBrowserRouter, Navigate } from "react-router";
 
-import RouteError from "./components/RouteError.js";
-import AdminLayout, { loader as adminLoader } from "./pages/AdminLayout.js";
+import RouteError from "./components/RouteError.tsx";
+import AdminLayout, { loader as adminLoader } from "./pages/AdminLayout.tsx";
 import Dailies, {
   action as dailiesAction,
   loader as dailiesLoader,
-} from "./pages/Dailies.js";
-import Offers, { loader as offersLoader } from "./pages/Offers.js";
+} from "./pages/Dailies.tsx";
+import Offers, { loader as offersLoader } from "./pages/Offers.tsx";
 import Pilot, {
   action as pilotAction,
   loader as pilotLoader,
-} from "./pages/Pilot.js";
-import Raffle, { loader as raffleLoader } from "./pages/Raffle.js";
-import Tags, { loader as tagsLoader } from "./pages/Tags.js";
-import Verified, { loader as verifiedLoader } from "./pages/Verified.js";
+} from "./pages/Pilot.tsx";
+import Raffle, { loader as raffleLoader } from "./pages/Raffle.tsx";
+import Tags, { loader as tagsLoader } from "./pages/Tags.tsx";
+import Verified, { loader as verifiedLoader } from "./pages/Verified.tsx";
 
 export const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/admin" replace /> },

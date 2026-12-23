@@ -5,11 +5,11 @@ import {
 import { bold, hyperlink } from "discord.js";
 import { cleanString, toWikiLink } from "kol.js";
 
-import { kolClient } from "../clients/kol.js";
-import { cached } from "../utils/cached.js";
-import { indent } from "../utils/general.js";
-import { Item } from "./Item.js";
-import { Thing } from "./Thing.js";
+import { kolClient } from "../clients/kol.ts";
+import { cached } from "../utils/cached.ts";
+import { indent } from "../utils/general.ts";
+import { Item } from "./Item.ts";
+import { Thing } from "./Thing.ts";
 
 type FamiliarClassification = {
   combination: FamiliarCategory[];

@@ -2,6 +2,9 @@
   "compilerOptions": {
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "declaration": false,
     "forceConsistentCasingInFileNames": true,
     "lib": ["ES2024", "DOM"],

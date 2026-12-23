@@ -3,10 +3,10 @@ import { LoathingDate } from "kol.js";
 import type {
   MrStoreItemEvent,
   PvpSeasonInfo,
-} from "../../../server/apps/calendar/types.js";
-import { BouncingEmoji } from "./BouncingEmoji.js";
-import CalendarNav from "./CalendarNav.js";
-import { getDayEvents } from "./eventEmoji.js";
+} from "../../../server/apps/calendar/types.ts";
+import { BouncingEmoji } from "./BouncingEmoji.tsx";
+import CalendarNav from "./CalendarNav.tsx";
+import { getDayEvents } from "./eventEmoji.ts";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

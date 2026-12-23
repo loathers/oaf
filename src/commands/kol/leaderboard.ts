@@ -12,8 +12,8 @@ import {
   type SubboardInfo,
 } from "kol.js/domains/Leaderboard";
 
-import { createEmbed } from "../../clients/discord.js";
-import { kolClient } from "../../clients/kol.js";
+import { createEmbed } from "../../clients/discord.ts";
+import { kolClient } from "../../clients/kol.ts";
 
 const leaderboard = new Leaderboard(kolClient);
 

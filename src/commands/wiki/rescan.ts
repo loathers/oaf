@@ -3,7 +3,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("rescan")

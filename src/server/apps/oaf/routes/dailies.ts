@@ -7,9 +7,9 @@ import {
   getDailySubmissionsForKey,
   getSubmissionCountsForGameday,
   setCrowdsourcingIgnored,
-} from "../../../../clients/database/dailies.js";
-import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.js";
-import type { ApiError } from "../../../../utils/json.js";
+} from "../../../../clients/database/dailies.ts";
+import { DAILY_GLOBALS } from "../../../../features/dailyGlobals.ts";
+import type { ApiError } from "../../../../utils/json.ts";
 
 export const dailiesRouter = Router();
 

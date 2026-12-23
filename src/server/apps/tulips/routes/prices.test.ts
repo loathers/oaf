@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { RANGES, type Range } from "../types.js";
+import { RANGES, type Range } from "../types.ts";
 
 describe("RANGES config", () => {
   beforeEach(() => {

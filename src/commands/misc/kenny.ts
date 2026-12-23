@@ -4,9 +4,9 @@ import {
   TimestampStyles,
   time,
 } from "discord.js";
-import { discordClient } from "../../clients/discord.js";
-import { LibreLinkUpClient } from "../../clients/libreLinkup.js";
-import { config } from "../../config.js";
+import { discordClient } from "../../clients/discord.ts";
+import { LibreLinkUpClient } from "../../clients/libreLinkup.ts";
+import { config } from "../../config.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("kenny")

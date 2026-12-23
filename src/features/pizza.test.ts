@@ -1,9 +1,9 @@
 import { Effect as DolEffect } from "data-of-loathing";
 import { beforeAll, describe, expect, test } from "vitest";
 
-import { testDb } from "../__fixtures__/testDb.js";
-import { Effect } from "../things/Effect.js";
-import { PizzaTree } from "./pizza.js";
+import { testDb } from "../__fixtures__/testDb.ts";
+import { Effect } from "../things/Effect.ts";
+import { PizzaTree } from "./pizza.ts";
 
 let hookahEffect: Effect;
 let avatarEffect: Effect;

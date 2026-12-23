@@ -6,7 +6,7 @@ import {
 } from "discord.js";
 import ms from "pretty-ms";
 
-import { createEmbed, discordClient } from "../../clients/discord.js";
+import { createEmbed, discordClient } from "../../clients/discord.ts";
 
 let START_TIME = 0;
 

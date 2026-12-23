@@ -5,8 +5,8 @@ import {
 } from "discord.js";
 import { SwordOfProceduralGeneration } from "kol.js/domains/SwordOfProceduralGeneration";
 
-import { createEmbed } from "../../clients/discord.js";
-import { identifyPlayerOrSelf } from "../../features/identifyPlayer.js";
+import { createEmbed } from "../../clients/discord.ts";
+import { identifyPlayerOrSelf } from "../../features/identifyPlayer.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("jicksword")

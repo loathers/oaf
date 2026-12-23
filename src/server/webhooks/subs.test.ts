@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { determineIotmMonth, formatIotmMonth } from "./subs.js";
+import { determineIotmMonth, formatIotmMonth } from "./subs.ts";
 
 describe("determineIotmMonth", () => {
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { db } from "./client.js";
+import { db } from "./client.ts";
 
 export async function getParsedRaidIds() {
   return (await db.selectFrom("Raid").select("id").execute()).map((r) => r.id);

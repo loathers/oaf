@@ -6,10 +6,10 @@ import {
   getMrStoreItemsInStore,
   setMrStoreItemRemovedFromStore,
   upsertMrStoreItemByName,
-} from "../clients/database/mrStore.js";
-import { discordClient } from "../clients/discord.js";
-import { kolClient } from "../clients/kol.js";
-import { determineIotmMonth } from "../server/webhooks/subs.js";
+} from "../clients/database/mrStore.ts";
+import { discordClient } from "../clients/discord.ts";
+import { kolClient } from "../clients/kol.ts";
+import { determineIotmMonth } from "../server/webhooks/subs.ts";
 
 const IOTM_CATEGORY_PATTERN = /^.+'s Item-of-the-Month$/;
 const IOTY_CATEGORY_PATTERN = /^.+'s Item-of-the-Year$/;

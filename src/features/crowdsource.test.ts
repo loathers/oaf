@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
-import type { SubmissionSummary } from "../clients/database/dailies.js";
+import type { SubmissionSummary } from "../clients/database/dailies.ts";
 
 const {
   upsertPlayerInfo,
@@ -36,7 +36,7 @@ const { playersResolve } = vi.hoisted(() => ({
   playersResolve: vi.fn(),
 }));
 
-vi.mock("../clients/database/dailies.js", () => ({
+vi.mock("../clients/database/dailies.ts", () => ({
   upsertDailySubmission,
   clearDailySubmissions,
   getSubmissionSummaryForKey,
@@ -46,20 +46,20 @@ vi.mock("../clients/database/dailies.js", () => ({
   getDissentersForKey,
   isPlayerIgnoredForCrowdsourcing,
 }));
-vi.mock("../clients/database/players.js", () => ({ upsertPlayerInfo }));
+vi.mock("../clients/database/players.ts", () => ({ upsertPlayerInfo }));
 
-vi.mock("../clients/discord.js", () => ({
+vi.mock("../clients/discord.ts", () => ({
   discordClient: { alert, on: vi.fn() },
 }));
 
-vi.mock("../clients/kol.js", () => ({
+vi.mock("../clients/kol.ts", () => ({
   kolClient: {
     on: vi.fn(),
     players: { resolve: playersResolve },
   },
 }));
 
-vi.mock("./dailyGlobals.js", () => ({
+vi.mock("./dailyGlobals.ts", () => ({
   CONSENSUS_THRESHOLD: 5,
   DAILY_GLOBALS: [
     { key: "snootee", displayName: "Chez Snootée", crowdsourced: true },
@@ -92,12 +92,12 @@ vi.mock("kol.js", async (importOriginal) => ({
   LoathingDate: { gameDayFromRealDate },
 }));
 
-vi.mock("../config.js", async (importOriginal) => {
-  const { config } = await importOriginal<typeof import("../config.js")>();
+vi.mock("../config.ts", async (importOriginal) => {
+  const { config } = await importOriginal<typeof import("../config.ts")>();
   return { config: { ...config, KOL_USER: "oaf", KOL_PASS: "pass" } };
 });
 
-const { handleSubmission, parseSubmission } = await import("./crowdsource.js");
+const { handleSubmission, parseSubmission } = await import("./crowdsource.ts");
 
 function summary(
   topCount: number,

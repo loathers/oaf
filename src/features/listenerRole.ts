@@ -1,7 +1,7 @@
 import { type Client, Events, type GuildMember } from "discord.js";
 
-import { discordClient } from "../clients/discord.js";
-import { config } from "../config.js";
+import { discordClient } from "../clients/discord.ts";
+import { config } from "../config.ts";
 
 async function onJoinServer(member: GuildMember) {
   if (!member || !("guild" in member)) return;

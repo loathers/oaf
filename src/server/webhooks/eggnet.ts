@@ -3,10 +3,10 @@ import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 import * as z from "zod";
 
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
-import { createEmbed, discordClient } from "../../clients/discord.js";
-import { config } from "../../config.js";
-import { fetchWithRetry } from "../../utils/general.js";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
+import { createEmbed, discordClient } from "../../clients/discord.ts";
+import { config } from "../../config.ts";
+import { fetchWithRetry } from "../../utils/general.ts";
 
 const bodySchema = z.object({
   monsterId: z.number(),

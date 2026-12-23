@@ -1,7 +1,7 @@
 import { type LoaderFunctionArgs, useLoaderData } from "react-router";
-import type { VerifiedResponse } from "../../../server/apps/oaf/routes/verified.js";
-import { fetchJson } from "../../api.js";
-import { DiscordUser } from "../components/DiscordUser.js";
+import type { VerifiedResponse } from "../../../server/apps/oaf/routes/verified.ts";
+import { fetchJson } from "../../api.ts";
+import { DiscordUser } from "../components/DiscordUser.tsx";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   return await fetchJson<VerifiedResponse>("/api/admin/verified", {

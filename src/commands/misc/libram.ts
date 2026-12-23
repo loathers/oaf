@@ -4,13 +4,13 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { createEmbed } from "../../clients/discord.js";
+import { createEmbed } from "../../clients/discord.ts";
 import {
   fetchTopics,
   formatTopicEmbed,
   type LibramTopic,
   resolveReference,
-} from "../../features/libram.js";
+} from "../../features/libram.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("libram")

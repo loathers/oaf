@@ -1,6 +1,6 @@
 import { type Response, Router } from "express";
-import { getAllOffersWithBuyers } from "../../../../clients/database/offers.js";
-import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.js";
+import { getAllOffersWithBuyers } from "../../../../clients/database/offers.ts";
+import { dataOfLoathingClient } from "../../../../clients/dataOfLoathing.ts";
 
 export const offersRouter = Router();
 

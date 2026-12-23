@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
-import type { PricesResponse } from "../../server/apps/tulips/routes/prices.js";
-import { RANGES, type Range } from "../../server/apps/tulips/types.js";
-import type { Jsonify } from "../../utils/json.js";
-import { fetchJson } from "../api.js";
-import TulipCard from "./components/TulipCard.js";
+import type { PricesResponse } from "../../server/apps/tulips/routes/prices.ts";
+import { RANGES, type Range } from "../../server/apps/tulips/types.ts";
+import type { Jsonify } from "../../utils/json.ts";
+import { fetchJson } from "../api.ts";
+import TulipCard from "./components/TulipCard.tsx";
 
 type PriceEntry = Jsonify<PricesResponse>["prices"][number];
 type ColorValue = PriceEntry["red"];

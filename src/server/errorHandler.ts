@@ -2,7 +2,7 @@ import type { ErrorRequestHandler } from "express";
 import { StatusCodes } from "http-status-codes";
 import * as z from "zod";
 
-import type { ApiError } from "../utils/json.js";
+import type { ApiError } from "../utils/json.ts";
 
 export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   if (res.headersSent) return next(error);

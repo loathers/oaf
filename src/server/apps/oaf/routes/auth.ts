@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { Router } from "express";
-import type { ApiError } from "../../../../utils/json.js";
-import { signToken, verifyToken } from "../../../../utils/jwt.js";
+import type { ApiError } from "../../../../utils/json.ts";
+import { signToken, verifyToken } from "../../../../utils/jwt.ts";
 
 export type User = {
   id: string;

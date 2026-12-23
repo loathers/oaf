@@ -4,7 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { discordClient } from "../../clients/discord.js";
+import { discordClient } from "../../clients/discord.ts";
 
 const getOwnUserId = () => discordClient.user?.id;
 

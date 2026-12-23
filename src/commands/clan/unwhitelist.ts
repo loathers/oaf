@@ -4,10 +4,10 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 
-import { assertNotRollover, clan } from "../../clients/kol.js";
-import { config } from "../../config.js";
-import { DUNGEON_CLANS } from "../../features/dungeonClans.js";
-import { identifyPlayer } from "../../features/identifyPlayer.js";
+import { assertNotRollover, clan } from "../../clients/kol.ts";
+import { config } from "../../config.ts";
+import { DUNGEON_CLANS } from "../../features/dungeonClans.ts";
+import { identifyPlayer } from "../../features/identifyPlayer.ts";
 
 const PERMITTED_ROLE_IDS = config.WHITELIST_ROLE_IDS.split(",");
 

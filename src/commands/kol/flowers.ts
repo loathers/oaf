@@ -15,10 +15,10 @@ import {
   getLatestFlowerPrices,
   getTriggeredAlerts,
   upsertFlowerAlert,
-} from "../../clients/database/flowers.js";
-import { findPlayerByDiscordId } from "../../clients/database/players.js";
-import { createEmbed, discordClient } from "../../clients/discord.js";
-import { kolClient } from "../../clients/kol.js";
+} from "../../clients/database/flowers.ts";
+import { findPlayerByDiscordId } from "../../clients/database/players.ts";
+import { createEmbed, discordClient } from "../../clients/discord.ts";
+import { kolClient } from "../../clients/kol.ts";
 
 const CHECK_DURATION = { minutes: 1 };
 const floralExchange = new FloralMercantileExchange(kolClient);

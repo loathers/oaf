@@ -11,10 +11,10 @@ import type {
   DailiesResponse,
   DailySubmissionsResponse,
   IgnoreResponse,
-} from "../../../server/apps/oaf/routes/dailies.js";
-import type { Jsonify } from "../../../utils/json.js";
-import { fetchJson } from "../../api.js";
-import IgnoreButton from "../components/IgnoreButton.js";
+} from "../../../server/apps/oaf/routes/dailies.ts";
+import type { Jsonify } from "../../../utils/json.ts";
+import { fetchJson } from "../../api.ts";
+import IgnoreButton from "../components/IgnoreButton.tsx";
 
 type Daily = Jsonify<DailiesResponse>["dailies"][number];
 

@@ -3,9 +3,9 @@ import { Router } from "express";
 import { StatusCodes } from "http-status-codes";
 import * as z from "zod";
 
-import { discordClient } from "../../clients/discord.js";
-import { config } from "../../config.js";
-import { titleCase } from "../../utils/general.js";
+import { discordClient } from "../../clients/discord.ts";
+import { config } from "../../config.ts";
+import { titleCase } from "../../utils/general.ts";
 
 const boardSchema = z.object({
   value: z.string(),

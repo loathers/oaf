@@ -7,8 +7,8 @@ import {
   useNavigation,
 } from "react-router";
 
-import type { MeResponse } from "../../../server/apps/oaf/routes/auth.js";
-import { fetchJson, HttpError } from "../../api.js";
+import type { MeResponse } from "../../../server/apps/oaf/routes/auth.ts";
+import { fetchJson, HttpError } from "../../api.ts";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   try {

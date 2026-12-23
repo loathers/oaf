@@ -9,8 +9,8 @@ import {
 } from "discord.js";
 import { resolveKoLImage } from "kol.js";
 import { dedent } from "ts-dedent";
-import { bufferToDataUri } from "../../utils/general.js";
-import { renderSvg } from "../../utils/svg.js";
+import { bufferToDataUri } from "../../utils/general.ts";
+import { renderSvg } from "../../utils/svg.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("mug")

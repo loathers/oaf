@@ -6,15 +6,15 @@ import {
   RenaissanceTimes,
 } from "kol.js/domains/RenaissanceTimes";
 
-import { getMrStoreItemByName } from "../clients/database/mrStore.js";
-import { getJoustState, setJoustState } from "../clients/database/settings.js";
-import { createEmbed, discordClient } from "../clients/discord.js";
-import { kolClient } from "../clients/kol.js";
-import { config } from "../config.js";
+import { getMrStoreItemByName } from "../clients/database/mrStore.ts";
+import { getJoustState, setJoustState } from "../clients/database/settings.ts";
+import { createEmbed, discordClient } from "../clients/discord.ts";
+import { kolClient } from "../clients/kol.ts";
+import { config } from "../config.ts";
 import {
   getTowerStatus,
   TIME_TWITCHING_TOOLBELT,
-} from "./timeTwitchingTower.js";
+} from "./timeTwitchingTower.ts";
 
 const renaissanceTimes = new RenaissanceTimes(kolClient);
 

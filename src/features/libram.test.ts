@@ -8,7 +8,7 @@ import {
   renderType,
   resolveReference,
   type TypedocRoot,
-} from "./libram.js";
+} from "./libram.ts";
 
 const typedocData = JSON.parse(
   await readFile(

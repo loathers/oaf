@@ -1,6 +1,6 @@
 import { toWikiLink } from "kol.js";
 
-import type { RaffleInfo } from "../../../server/apps/calendar/types.js";
+import type { RaffleInfo } from "../../../server/apps/calendar/types.ts";
 
 type Props = {
   gameday: number;

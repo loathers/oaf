@@ -1,6 +1,6 @@
 import { toWikiLink } from "kol.js";
 
-import { TIME_TWITCHING_TOWER } from "../../../features/timeTwitchingTower.js";
+import { TIME_TWITCHING_TOWER } from "../../../features/timeTwitchingTower.ts";
 
 type Props = {
   gameday: number;

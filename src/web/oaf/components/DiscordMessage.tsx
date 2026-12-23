@@ -1,6 +1,6 @@
-import type { MessageResponse } from "../../../server/apps/oaf/routes/message.js";
-import type { Jsonify } from "../../../utils/json.js";
-import { useApi } from "../../api.js";
+import type { MessageResponse } from "../../../server/apps/oaf/routes/message.ts";
+import type { Jsonify } from "../../../utils/json.ts";
+import { useApi } from "../../api.ts";
 
 const formatDate = (d: Date) => {
   const days = Math.ceil(((Date.now() - d.getTime()) / 1000) * 60 * 60 * 24);

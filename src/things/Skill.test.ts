@@ -1,8 +1,8 @@
 import { Skill as DolSkill } from "data-of-loathing";
 import { beforeAll, expect, test, vi } from "vitest";
 
-import { testDb } from "../__fixtures__/testDb.js";
-import { Skill } from "./Skill.js";
+import { testDb } from "../__fixtures__/testDb.ts";
+import { Skill } from "./Skill.ts";
 
 const blueText = vi.hoisted(() => vi.fn().mockResolvedValue({ blueText: "" }));
 

@@ -6,8 +6,8 @@ import {
 } from "discord.js";
 import { resolveKoLImage } from "kol.js";
 
-import { createEmbed } from "../../clients/discord.js";
-import { itemAutocomplete, itemOption } from "../../utils/commandOptions.js";
+import { createEmbed } from "../../clients/discord.ts";
+import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
 
 interface MuseumResponse {
   name: string;

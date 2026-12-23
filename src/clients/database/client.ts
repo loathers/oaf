@@ -1,8 +1,8 @@
 import { Kysely, PostgresDialect } from "kysely";
 import pg from "pg";
 
-import { config } from "../../config.js";
-import type { DB } from "./types.js";
+import { config } from "../../config.ts";
+import type { DB } from "./types.ts";
 
 function getConnectionString() {
   const url = new URL(config.DATABASE_URL);

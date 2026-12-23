@@ -16,10 +16,10 @@ import {
   DreadsylvaniaDungeon,
 } from "kol.js/domains/Dreadsylvania";
 
-import { createEmbed, discordClient } from "../../clients/discord.js";
-import { kolClient } from "../../clients/kol.js";
-import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.js";
-import { pluralize } from "../../utils/general.js";
+import { createEmbed, discordClient } from "../../clients/discord.ts";
+import { kolClient } from "../../clients/kol.ts";
+import { DUNGEON_RUNNING_CLANS } from "../../features/dungeonClans.ts";
+import { pluralize } from "../../utils/general.ts";
 
 const dungeon = new DreadsylvaniaDungeon(kolClient);
 

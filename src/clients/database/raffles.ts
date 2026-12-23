@@ -1,8 +1,8 @@
 import type { ExpressionBuilder } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 
-import { db } from "./client.js";
-import type { DB } from "./types.js";
+import { db } from "./client.ts";
+import type { DB } from "./types.ts";
 
 export async function findRaffle(gameday: number) {
   return await db

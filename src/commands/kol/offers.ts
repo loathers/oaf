@@ -10,12 +10,12 @@ import {
   deleteOffer,
   getTopOffersForItem,
   upsertOffer,
-} from "../../clients/database/offers.js";
-import { findPlayerByDiscordId } from "../../clients/database/players.js";
-import { dataOfLoathingClient } from "../../clients/dataOfLoathing.js";
-import { createEmbed } from "../../clients/discord.js";
-import { itemAutocomplete, itemOption } from "../../utils/commandOptions.js";
-import { formatPlayer } from "../../utils/discord.js";
+} from "../../clients/database/offers.ts";
+import { findPlayerByDiscordId } from "../../clients/database/players.ts";
+import { dataOfLoathingClient } from "../../clients/dataOfLoathing.ts";
+import { createEmbed } from "../../clients/discord.ts";
+import { itemAutocomplete, itemOption } from "../../utils/commandOptions.ts";
+import { formatPlayer } from "../../utils/discord.ts";
 
 const numberFormat = new Intl.NumberFormat();
 

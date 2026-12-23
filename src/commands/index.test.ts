@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { expect, test } from "vitest";
 
-import { COMMANDS } from "./index.js";
+import { COMMANDS } from "./index.ts";
 
 const INFRASTRUCTURE = ["index.ts", "dispatch.ts"].map(
   (f) => `${import.meta.dirname}/${f}`,

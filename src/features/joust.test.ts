@@ -32,13 +32,13 @@ const { config } = vi.hoisted(() => {
   return { config };
 });
 
-vi.mock("../clients/database/mrStore.js", () => ({ getMrStoreItemByName }));
-vi.mock("../clients/database/settings.js", () => ({
+vi.mock("../clients/database/mrStore.ts", () => ({ getMrStoreItemByName }));
+vi.mock("../clients/database/settings.ts", () => ({
   getJoustState,
   setJoustState,
 }));
 
-vi.mock("../clients/discord.js", () => ({
+vi.mock("../clients/discord.ts", () => ({
   discordClient: {
     alert,
     once: vi.fn(),
@@ -52,11 +52,11 @@ vi.mock("../clients/discord.js", () => ({
   }),
 }));
 
-vi.mock("../clients/kol.js", () => ({
+vi.mock("../clients/kol.ts", () => ({
   kolClient: { isRollover },
 }));
 
-vi.mock("../config.js", () => ({ config }));
+vi.mock("../config.ts", () => ({ config }));
 
 vi.mock("kol.js", () => ({
   LoathingDate: {
@@ -71,7 +71,7 @@ vi.mock("kol.js/domains/RenaissanceTimes", () => ({
   KNIGHTS: ["Open Mic Knight", "Poker Knight", "Wedding Knight"],
 }));
 
-const { checkJoust, nextCheck } = await import("./joust.js");
+const { checkJoust, nextCheck } = await import("./joust.ts");
 
 // System time for checkJoust runs: Jul 25 2026 07:43 UTC
 const NOW = new Date("2026-07-25T07:43:00Z");

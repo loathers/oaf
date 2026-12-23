@@ -1,6 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 
-import { config } from "../config.js";
+import { config } from "../config.ts";
 
 type SearchResponse = {
   items?: { link: string }[];

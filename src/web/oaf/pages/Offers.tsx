@@ -1,6 +1,6 @@
 import { type LoaderFunctionArgs, useLoaderData } from "react-router";
-import type { OffersResponse } from "../../../server/apps/oaf/routes/offers.js";
-import { fetchJson } from "../../api.js";
+import type { OffersResponse } from "../../../server/apps/oaf/routes/offers.ts";
+import { fetchJson } from "../../api.ts";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   return await fetchJson<OffersResponse>("/api/admin/offers", {

@@ -1,6 +1,6 @@
 import type { SlashCommandIntegerOption } from "discord.js";
 
-import { dataOfLoathingClient } from "../clients/dataOfLoathing.js";
+import { dataOfLoathingClient } from "../clients/dataOfLoathing.ts";
 
 export const itemOption =
   (required = true) =>

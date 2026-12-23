@@ -14,12 +14,12 @@ import {
 } from "discord.js";
 import { AuthError, RolloverError } from "kol.js";
 
-import { discordClient } from "../clients/discord.js";
+import { discordClient } from "../clients/discord.ts";
 import {
   handleIgnoreButton,
   IGNORE_BUTTON_PREFIX,
-} from "../features/crowdsource.js";
-import { COMMANDS } from "./index.js";
+} from "../features/crowdsource.ts";
+import { COMMANDS } from "./index.ts";
 
 type SlashCommand = {
   data: Pick<SlashCommandBuilder, "name" | "toJSON">;

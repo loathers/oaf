@@ -28,4 +28,4 @@ COPY . .
 # Build
 RUN yarn build
 
-CMD node --run migrate && node --import tsx ./src/index.ts
+CMD node --run migrate && node ./src/index.ts

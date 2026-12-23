@@ -1,14 +1,14 @@
-import type { CalendarData } from "../../../server/apps/calendar/types.js";
-import DailiesSection from "./DailiesSection.js";
-import DateSection from "./DateSection.js";
-import HolidaysSection from "./HolidaysSection.js";
-import MoonsSection from "./MoonsSection.js";
-import MrStoreSection from "./MrStoreSection.js";
-import PvpSeasonSection from "./PvpSeasonSection.js";
-import RaffleSection from "./RaffleSection.js";
-import TowerSection from "./TowerSection.js";
-import WardrobeSection from "./WardrobeSection.js";
-import YamBatterySection from "./YamBatterySection.js";
+import type { CalendarData } from "../../../server/apps/calendar/types.ts";
+import DailiesSection from "./DailiesSection.tsx";
+import DateSection from "./DateSection.tsx";
+import HolidaysSection from "./HolidaysSection.tsx";
+import MoonsSection from "./MoonsSection.tsx";
+import MrStoreSection from "./MrStoreSection.tsx";
+import PvpSeasonSection from "./PvpSeasonSection.tsx";
+import RaffleSection from "./RaffleSection.tsx";
+import TowerSection from "./TowerSection.tsx";
+import WardrobeSection from "./WardrobeSection.tsx";
+import YamBatterySection from "./YamBatterySection.tsx";
 
 type Props = {
   gameday: number;

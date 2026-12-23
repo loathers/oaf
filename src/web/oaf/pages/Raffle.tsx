@@ -1,7 +1,7 @@
 import { type LoaderFunctionArgs, useLoaderData } from "react-router";
-import type { RaffleResponse } from "../../../server/apps/oaf/routes/raffle.js";
-import type { Jsonify } from "../../../utils/json.js";
-import { fetchJson } from "../../api.js";
+import type { RaffleResponse } from "../../../server/apps/oaf/routes/raffle.ts";
+import type { Jsonify } from "../../../utils/json.ts";
+import { fetchJson } from "../../api.ts";
 
 type Winner = Jsonify<RaffleResponse>["raffles"][number]["winners"][number];
 

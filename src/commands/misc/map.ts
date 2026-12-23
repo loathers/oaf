@@ -13,9 +13,9 @@ import { dedent } from "ts-dedent";
 import {
   getMapPositions,
   updatePlayersByDiscordId,
-} from "../../clients/database/players.js";
-import { bufferToDataUri } from "../../utils/general.js";
-import { renderSvg } from "../../utils/svg.js";
+} from "../../clients/database/players.ts";
+import { bufferToDataUri } from "../../utils/general.ts";
+import { renderSvg } from "../../utils/svg.ts";
 
 export const data = new SlashCommandBuilder()
   .setName("map")

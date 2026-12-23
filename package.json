@@ -6,8 +6,8 @@
   "main": "./src/index.ts",
   "type": "module",
   "scripts": {
-    "start": "node --import tsx ./src/index.ts",
-    "dev": "DEBUG=true tsx watch ./src/index.ts",
+    "start": "node ./src/index.ts",
+    "dev": "DEBUG=true node --watch ./src/index.ts",
     "format": "biome format --write .",
     "migrate": "kysely migrate:latest",
     "migrate:make": "kysely migrate:make",
@@ -67,7 +67,6 @@
     "husky": "^9.1.7",
     "kysely-ctl": "^0.22.0",
     "lint-staged": "^17.7.1",
-    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

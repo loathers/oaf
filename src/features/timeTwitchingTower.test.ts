@@ -1,7 +1,7 @@
 import { LoathingDate } from "kol.js";
 import { describe, expect, it } from "vitest";
 
-import { getTowerOpenGamedays, getTowerStatus } from "./timeTwitchingTower.js";
+import { getTowerOpenGamedays, getTowerStatus } from "./timeTwitchingTower.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const rollover = (gameday: number) =>

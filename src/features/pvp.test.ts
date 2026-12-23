@@ -19,16 +19,16 @@ const { getCurrentSeason } = vi.hoisted(() => ({ getCurrentSeason: vi.fn() }));
 
 const { on } = vi.hoisted(() => ({ on: vi.fn() }));
 
-vi.mock("../clients/database/pvp.js", () => ({
+vi.mock("../clients/database/pvp.ts", () => ({
   getLatestPvpSeason,
   upsertPvpSeason,
 }));
 
-vi.mock("../clients/discord.js", () => ({
+vi.mock("../clients/discord.ts", () => ({
   discordClient: { alert, on: vi.fn() },
 }));
 
-vi.mock("../clients/kol.js", () => ({ kolClient: { on } }));
+vi.mock("../clients/kol.ts", () => ({ kolClient: { on } }));
 
 vi.mock("kol.js/domains/Pvp", () => ({
   Pvp: class {
@@ -36,7 +36,7 @@ vi.mock("kol.js/domains/Pvp", () => ({
   },
 }));
 
-const { init } = await import("./pvp.js");
+const { init } = await import("./pvp.ts");
 
 init();
 const rolloverCall = on.mock.calls.find(([event]) => event === "rollover");

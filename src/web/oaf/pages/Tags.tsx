@@ -1,8 +1,8 @@
 import { type LoaderFunctionArgs, useLoaderData } from "react-router";
-import type { TagsResponse } from "../../../server/apps/oaf/routes/tags.js";
-import { fetchJson } from "../../api.js";
-import { DynamicDiscordMessage } from "../components/DiscordMessage.js";
-import { DiscordUser } from "../components/DiscordUser.js";
+import type { TagsResponse } from "../../../server/apps/oaf/routes/tags.ts";
+import { fetchJson } from "../../api.ts";
+import { DynamicDiscordMessage } from "../components/DiscordMessage.tsx";
+import { DiscordUser } from "../components/DiscordUser.tsx";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   return await fetchJson<TagsResponse>("/api/admin/tags", {

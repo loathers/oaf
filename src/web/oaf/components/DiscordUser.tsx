@@ -1,5 +1,5 @@
-import type { UserResponse } from "../../../server/apps/oaf/routes/user.js";
-import { useApi } from "../../api.js";
+import type { UserResponse } from "../../../server/apps/oaf/routes/user.ts";
+import { useApi } from "../../api.ts";
 
 type Props = {
   id: string;

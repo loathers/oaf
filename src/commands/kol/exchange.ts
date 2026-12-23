@@ -4,7 +4,7 @@ import {
   time,
 } from "discord.js";
 
-import { createEmbed } from "../../clients/discord.js";
+import { createEmbed } from "../../clients/discord.ts";
 
 interface HistoricalExchangeResponse {
   rate: number;

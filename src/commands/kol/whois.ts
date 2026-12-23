@@ -10,14 +10,14 @@ import {
 } from "discord.js";
 import type { KoLElement } from "kol.js";
 
-import { upsertPlayerInfo } from "../../clients/database/players.js";
-import { createEmbed, discordClient } from "../../clients/discord.js";
-import { greenboxClient } from "../../clients/greenbox.js";
-import { snapshotClient } from "../../clients/snapshot.js";
-import { findPlayer, identifyPlayer } from "../../features/identifyPlayer.js";
-import { ELEMENT_EMOJI, formatPlayer } from "../../utils/discord.js";
-import { toMuseumLink, toSamsaraLink } from "../../utils/general.js";
-import { renderSvg } from "../../utils/svg.js";
+import { upsertPlayerInfo } from "../../clients/database/players.ts";
+import { createEmbed, discordClient } from "../../clients/discord.ts";
+import { greenboxClient } from "../../clients/greenbox.ts";
+import { snapshotClient } from "../../clients/snapshot.ts";
+import { findPlayer, identifyPlayer } from "../../features/identifyPlayer.ts";
+import { ELEMENT_EMOJI, formatPlayer } from "../../utils/discord.ts";
+import { toMuseumLink, toSamsaraLink } from "../../utils/general.ts";
+import { renderSvg } from "../../utils/svg.ts";
 
 function decorateName(name: string, effect: KoLElement | null) {
   if (!effect) return bold(name);

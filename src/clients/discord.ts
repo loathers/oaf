@@ -22,7 +22,7 @@ import {
 import { resolveKoLImage } from "kol.js";
 import { isErrorLike, serializeError } from "serialize-error";
 
-import { config } from "../config.js";
+import { config } from "../config.ts";
 
 function safeStringify(value: unknown): string {
   return JSON.stringify(value, (_key, v: unknown) =>

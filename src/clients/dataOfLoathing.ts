@@ -8,7 +8,7 @@ import {
 } from "data-of-loathing";
 import type { EmbedBuilder } from "discord.js";
 import { cleanString, toWikiLink } from "kol.js";
-import { pizzaTree } from "../features/pizza.js";
+import { pizzaTree } from "../features/pizza.ts";
 import {
   Effect,
   Familiar,
@@ -16,9 +16,9 @@ import {
   Monster,
   Skill,
   type Thing,
-} from "../things/index.js";
-import { createEmbed } from "./discord.js";
-import { wikiClient } from "./wiki.js";
+} from "../things/index.ts";
+import { createEmbed } from "./discord.ts";
+import { wikiClient } from "./wiki.ts";
 
 export class DataOfLoathingClient {
   #client = createClient();
