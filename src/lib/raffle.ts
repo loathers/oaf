@@ -184,9 +184,10 @@ function renderWinners(ctx: Context, raffle: RaffleResult, members: Player[]) {
     formatPlayer(members.find((m) => m.playerId === p.id) ?? p, p.id);
 
   return raffle.yesterday.map((winner) => {
-    const itemName =
-      ctx.dol.findItemById(winner.item)?.name ??
-      `Unknown item (#${winner.item})`;
+    const item = ctx.dol.findItemById(winner.item);
+    const itemName = item
+      ? hyperlink(item.name, ctx.dol.getWikiLink(item))
+      : `Unknown item (#${winner.item})`;
     return `${winner.place === 1 ? "🥇" : "🥈"} - ${bold(itemName)} won by ${renderWinner(winner.player)} (with ${numberFormat.format(winner.tickets)} tickets)`;
   });
 }

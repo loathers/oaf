@@ -134,7 +134,7 @@ describe("postRaffleOnRollover", () => {
     const lines = textOf(sentComponents()[0])?.split("\n") ?? [];
     expect(lines[0]).toBe("# Raffle Winners");
     expect(lines[2]).toMatch(
-      /^🥇 - \*\*Mr\. Accessory\*\* won by .*gausie \(#1197090\).* <@456> \(with 1,500 tickets\)$/,
+      /^🥇 - \*\*\[Mr\. Accessory\]\(https:\/\/wiki\.example\)\*\* won by .*gausie \(#1197090\).* <@456> \(with 1,500 tickets\)$/,
     );
     expect(lines[3]).toMatch(
       /^🥈 - \*\*Unknown item \(#3\)\*\* won by .*other \(#2\).*\(with 1,500 tickets\)$/,
