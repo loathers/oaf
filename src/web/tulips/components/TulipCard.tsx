@@ -46,23 +46,55 @@ function isOHLCEntry(e: HistoryEntry): e is OHLCEntry {
   return "open" in e;
 }
 
+function getDirection(change: number | null) {
+  if (change === null || change === 0) return "flat";
+  return change > 0 ? "up" : "down";
+}
+
+const changeFormat = new Intl.NumberFormat(undefined, {
+  signDisplay: "exceptZero",
+});
+const percentFormat = new Intl.NumberFormat(undefined, {
+  style: "percent",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "exceptZero",
+});
+
+// Intl emits a hyphen-minus; a true minus matches the width of the plus
+function withMinus(s: string) {
+  return s.replace("-", "\u2212");
+}
+
+function tooltipDateOptions(range: Range): Intl.DateTimeFormatOptions {
+  const date = { month: "short", day: "numeric", year: "numeric" } as const;
+  switch (range) {
+    case "1D":
+    case "1W":
+      return { ...date, hour: "numeric", minute: "2-digit" };
+    case "1M":
+    case "YTD":
+      return { ...date, hour: "numeric" };
+    default:
+      return date;
+  }
+}
+
+const AXIS_TICK = { fill: "var(--muted)", fontSize: 12 };
+
 export default function TulipCard({
   name,
   color,
-  dotColor,
   current,
   first,
   history,
-  dataKey,
   range,
 }: {
   name: string;
   color: string;
-  dotColor: string;
   current: number;
   first: number | null;
   history: HistoryEntry[];
-  dataKey: string;
   range: Range;
 }) {
   const bucketed = history.some(isOHLCEntry);
@@ -79,67 +111,43 @@ export default function TulipCard({
     [null, null],
   );
   const change = first !== null ? current - first : null;
-  const pctChange = change !== null && first ? (change / first) * 100 : null;
-  const direction =
-    change === null ? "flat" : change > 0 ? "up" : change < 0 ? "down" : "flat";
+  const ratio = change !== null && first ? change / first : null;
+  const direction = getDirection(change);
 
   return (
-    <div className={`tulip-card ${direction}`}>
-      <div className="tulip-header">
-        <span className="tulip-dot" style={{ background: dotColor }} />
-        <span className="tulip-name">{name}</span>
-        <span className="tulip-ticker">{dataKey.toUpperCase()}</span>
-      </div>
-      <div className="tulip-price">{numberFormat.format(current)}</div>
-      <div className="tulip-meta">
+    <section className="tulip-card">
+      <h2 className="tulip-name">{name}</h2>
+      <div className="tulip-price">
+        {numberFormat.format(current)}
         <span className="tulip-unit">Chroner</span>
+      </div>
+      <div className="tulip-meta">
         {change !== null && (
           <span className={`tulip-change ${direction}`}>
-            {direction === "up"
-              ? "\u25B2"
-              : direction === "down"
-                ? "\u25BC"
-                : ""}{" "}
-            {change > 0 ? "+" : ""}
-            {numberFormat.format(change)}
-            {pctChange !== null && (
-              <>
-                {" "}
-                ({pctChange > 0 ? "+" : ""}
-                {pctChange.toFixed(2)}%)
-              </>
-            )}
+            {withMinus(changeFormat.format(change))}
+            {ratio !== null && ` (${withMinus(percentFormat.format(ratio))})`}
           </span>
         )}
         {high !== null && low !== null && (
           <span className="tulip-range">
-            L: {numberFormat.format(low)} / H: {numberFormat.format(high)}
+            L {numberFormat.format(low)} / H {numberFormat.format(high)}
           </span>
         )}
       </div>
       <div className="tulip-chart">
-        <ResponsiveContainer width="100%" height={200}>
-          <AreaChart data={chartData}>
-            <defs>
-              <linearGradient
-                id={`gradient-${dataKey}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={color} stopOpacity={0.3} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.15} />
-              </linearGradient>
-            </defs>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={chartData}
+            margin={{ top: 5, right: 0, bottom: 0, left: 0 }}
+          >
             <XAxis
               dataKey="timestamp"
               type="number"
               scale="time"
               domain={["dataMin", "dataMax"]}
-              tick={{ fill: "#4a4a6a", fontSize: 10 }}
+              tick={AXIS_TICK}
               tickLine={false}
-              axisLine={{ stroke: "#1a1a3e" }}
+              axisLine={{ stroke: "var(--rule)" }}
               minTickGap={40}
               tickFormatter={(v: number) =>
                 formatTime(new Date(v).toISOString(), range)
@@ -156,7 +164,7 @@ export default function TulipCard({
                   return Math.ceil(m + (m * 0.05 || 1));
                 },
               ]}
-              tick={{ fill: "#4a4a6a", fontSize: 10 }}
+              tick={AXIS_TICK}
               tickLine={false}
               axisLine={false}
               width={45}
@@ -169,27 +177,21 @@ export default function TulipCard({
                 return (
                   <div className="tulip-tooltip">
                     <p className="tulip-tooltip-label">
-                      {new Date(entry.time).toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        ...(range === "1D" || range === "1W"
-                          ? { hour: "numeric", minute: "2-digit" }
-                          : range === "1M" || range === "YTD"
-                            ? { hour: "numeric" }
-                            : {}),
-                      })}
+                      {new Date(entry.time).toLocaleDateString(
+                        undefined,
+                        tooltipDateOptions(range),
+                      )}
                     </p>
                     {isOHLCEntry(entry) ? (
                       <p className="tulip-tooltip-value" style={{ color }}>
-                        O: {numberFormat.format(entry.open)} H:{" "}
-                        {numberFormat.format(entry.high)} L:{" "}
-                        {numberFormat.format(entry.low)} C:{" "}
-                        {numberFormat.format(entry.value)} meat
+                        O {numberFormat.format(entry.open)} H{" "}
+                        {numberFormat.format(entry.high)} L{" "}
+                        {numberFormat.format(entry.low)} C{" "}
+                        {numberFormat.format(entry.value)} Chroner
                       </p>
                     ) : (
                       <p className="tulip-tooltip-value" style={{ color }}>
-                        {numberFormat.format(entry.value)} meat
+                        {numberFormat.format(entry.value)} Chroner
                       </p>
                     )}
                   </div>
@@ -203,7 +205,8 @@ export default function TulipCard({
                 stroke={color}
                 strokeOpacity={0.4}
                 strokeWidth={1}
-                fill={`url(#gradient-${dataKey})`}
+                fill={color}
+                fillOpacity={0.15}
                 dot={false}
                 isAnimationActive={false}
                 tooltipType="none"
@@ -215,12 +218,12 @@ export default function TulipCard({
               stroke={color}
               strokeWidth={1.5}
               fill="none"
-              dot={{ r: 1.5, fill: color, stroke: "none" }}
+              dot={false}
               isAnimationActive={false}
             />
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </section>
   );
 }

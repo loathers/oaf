@@ -4,6 +4,7 @@ import type { PricesResponse } from "../../server/apps/tulips/routes/prices.ts";
 import { RANGES, type Range } from "../../server/apps/tulips/types.ts";
 import type { Jsonify } from "../../utils/json.ts";
 import { fetchJson } from "../api.ts";
+import ThemeToggle from "./components/ThemeToggle.tsx";
 import TulipCard from "./components/TulipCard.tsx";
 
 type PriceEntry = Jsonify<PricesResponse>["prices"][number];
@@ -24,24 +25,9 @@ function toClose(v: ColorValue | null): number | null {
 const RANGE_KEYS = Object.keys(RANGES) as Range[];
 
 const tulips = [
-  {
-    name: "Red Tulips",
-    color: "#ef4444",
-    dotColor: "#ef4444",
-    key: "red" as const,
-  },
-  {
-    name: "White Tulips",
-    color: "#94a3b8",
-    dotColor: "#e2e8f0",
-    key: "white" as const,
-  },
-  {
-    name: "Blue Tulips",
-    color: "#3b82f6",
-    dotColor: "#3b82f6",
-    key: "blue" as const,
-  },
+  { name: "Red Tulips", color: "var(--tulip-red)", key: "red" as const },
+  { name: "White Tulips", color: "var(--tulip-white)", key: "white" as const },
+  { name: "Blue Tulips", color: "var(--tulip-blue)", key: "blue" as const },
 ];
 
 export default function App() {
@@ -49,7 +35,6 @@ export default function App() {
   const [range, setRange] = useState<Range>("1M");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const fetchPrices = useCallback(async () => {
     try {
@@ -58,7 +43,6 @@ export default function App() {
       );
       setPrices(data.prices);
       setError(null);
-      setLastUpdated(new Date());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to fetch prices");
     } finally {
@@ -67,7 +51,6 @@ export default function App() {
   }, [range]);
 
   useEffect(() => {
-    setLoading(true);
     void fetchPrices();
     const id = setInterval(() => void fetchPrices(), 60_000);
     return () => clearInterval(id);
@@ -79,42 +62,41 @@ export default function App() {
 
   return (
     <div className="container">
-      <h1>Floral Mercantile Exchange</h1>
-      <div className="range-bar">
-        {RANGE_KEYS.map((r) => (
-          <button
-            type="button"
-            key={r}
-            className={`range-btn ${r === range ? "active" : ""}`}
-            onClick={() => setRange(r)}
-          >
-            {r}
-          </button>
-        ))}
-        {lastUpdated && (
-          <span className="last-updated">
-            {lastUpdated.toLocaleTimeString()}
-          </span>
-        )}
-      </div>
-      {error && <div className="error-state">{error}</div>}
+      <header className="masthead">
+        <h1>Floral Mercantile Exchange</h1>
+        <div className="range-bar">
+          {RANGE_KEYS.map((r) => (
+            <button
+              type="button"
+              key={r}
+              className={`toggle-btn ${r === range ? "active" : ""}`}
+              aria-pressed={r === range}
+              onClick={() => setRange(r)}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      </header>
+      {error && (
+        <div className="error-state">
+          Couldn’t load prices ({error}). Retrying every minute.
+        </div>
+      )}
       {range === "10Y" && (
         <p className="data-note">
           Live collection started Aug 2025. Earlier data imported from previous
           tools and may contain gaps.
         </p>
       )}
-      {loading ? (
-        <div className="loading-state">Loading...</div>
-      ) : (
-        <div className="ticker-grid">
+      {loading && <div className="loading-state">Loading...</div>}
+      {!loading && prices.length > 0 && (
+        <main>
           {tulips.map((t) => (
             <TulipCard
               key={t.key}
               name={t.name}
               color={t.color}
-              dotColor={t.dotColor}
-              dataKey={t.key}
               current={toClose(current?.[t.key] ?? 0)}
               first={toClose(first?.[t.key] ?? null)}
               range={range}
@@ -136,8 +118,9 @@ export default function App() {
               })}
             />
           ))}
-        </div>
+        </main>
       )}
+      <ThemeToggle />
     </div>
   );
 }
