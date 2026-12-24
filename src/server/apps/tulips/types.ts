@@ -20,13 +20,12 @@ export function formatTime(dateStr: string, range: Range): string {
       return date.toLocaleDateString(undefined, {
         month: "short",
         day: "numeric",
-        hour: "numeric",
       });
     case "1Y":
     case "10Y":
       return date.toLocaleDateString(undefined, {
         month: "short",
-        year: "2-digit",
+        year: "numeric",
       });
   }
 }
